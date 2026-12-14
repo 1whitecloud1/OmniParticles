@@ -1,0 +1,143 @@
+// One Gradle task; two capped local QA clients. Never use with normal Minecraft.
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import org.gradle.api.tasks.JavaExec
+
+allprojects { p -> p.afterEvaluate {
+    if (p != p.rootProject) return
+    if (!p.hasProperty('omniQa') ||
+            p.findProperty('omniObserve') != 'host' || p.hasProperty('omniPlay') ||
+            p.hasProperty('omniThirdPartyQa') || p.hasProperty('omniGeckoQa') || p.hasProperty('omniIrisQa') ||
+            p.gradle.startParameter.taskNames != ['runClient'])
+        throw new GradleException('Loopback fixture requires only -PomniQa -PomniObserve=host runClient')
+    def fixture = new File(p.projectDir.canonicalFile, 'run')
+    def checked = { File f ->
+        if (f.absoluteFile != f.canonicalFile) throw new GradleException('Refuse redirected QA path '+f)
+        f
+    }
+    def host = checked(new File(fixture,'omni-observe-host'))
+    def guest = checked(new File(fixture,'omni-observe-guest'))
+    p.neoForge.runs.named('client').configure {
+        gameDirectory = host
+        systemProperty 'omniparticles.observerPair','true'
+        systemProperty 'omniparticles.observeRedSheep',p.hasProperty('omniObserveRedSheep').toString()
+        systemProperty 'omniparticles.observeRelations',p.hasProperty('omniObserveRelations').toString()
+        systemProperty 'omniparticles.observeRescue',p.hasProperty('omniObserveRescue').toString()
+        jvmArgument '-Xmx1800m'
+        jvmArgument '-XX:ActiveProcessorCount=3'
+    }
+
+    def child = new AtomicReference<Process>()
+    def thread = new AtomicReference<Thread>()
+    def failure = new AtomicReference<Throwable>()
+    def guestLaunch = new AtomicReference<Map>()
+    def quote = { String arg -> '"' + arg.replace('\\','\\\\').replace('"','\\"') + '"' }
+    def read = { File file -> file.exists() ? file.getText('UTF-8') : '' }
+    def hostLog = checked(new File(host,'logs/latest.log'))
+    def guestLog = checked(new File(guest,'logs/latest.log'))
+    def outcome = checked(new File(guest,'console.log'))
+    def argv = checked(new File(guest,'java.args'))
+    def program = checked(new File(guest,'program.args'))
+    def stopChild = {
+        def current = child.get()
+        if (current != null && current.isAlive()) {
+            current.destroy()
+            if (!current.waitFor(8, TimeUnit.SECONDS)) current.destroyForcibly()
+        }
+    }
+    def terminal = {
+        String a=read(hostLog), b=read(guestLog)
+        if (!a.contains('OMNI_OBSERVE_RESULT role=host pass=true') ||
+            !b.contains('OMNI_OBSERVE_RESULT role=guest pass=true'))
+            throw new GradleException('Loopback roles did not both pass; inspect isolated latest.log files', failure.get())
+        println 'OMNI_LOOPBACK_VERIFIED host='+hostLog+' guest='+guestLog
+    }
+
+    p.tasks.withType(JavaExec).matching { it.name == 'runClient' }.configureEach { t ->
+        doFirst {
+            if (t.gameDirectory.get().asFile.canonicalFile != host)
+                throw new GradleException('Refuse non-isolated configured host')
+            if (!System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows'))
+                throw new GradleException('This low-load loopback profile is set up for Windows')
+            [host,guest].each { dir ->
+                checked(dir).mkdirs()
+                checked(new File(dir,'logs')).mkdirs()
+                def options = checked(new File(dir,'options.txt'))
+                options.setText('version:3955\nlang:en_us\nrenderDistance:4\nsimulationDistance:5\nmaxFps:30\nenableVsync:false\npauseOnLostFocus:false\nonboardAccessibility:false\nfullscreen:false\nguiScale:2\n','UTF-8')
+            }
+            [hostLog,guestLog].each { f ->
+                if (f.exists() && !f.delete()) throw new GradleException('Cannot rotate QA log '+f)
+            }
+            final String javaExecutable = (t.executable ?: t.javaLauncher.get().executablePath.asFile.absolutePath).toString()
+            // ModDevGradle uses Java @files; keep each a top-level argument because
+            // Java does not expand @file tokens nested inside another @file.
+            File vm = checked(new File(p.buildDir, 'moddev/clientRunVmArgs.txt'))
+            File game = checked(new File(p.buildDir, 'moddev/clientRunProgramArgs.txt'))
+            List<String> gameLines = read(game).readLines()
+            def token = { String s -> s.trim().replace('"', '') }
+            def flags = gameLines.collect(token)
+            def name = flags.indexOf('--username')
+            def dir = flags.indexOf('--gameDir')
+            if (name < 0 || name+1 >= flags.size() || flags[name+1] != 'OmniHost' ||
+                    dir < 0 || dir+1 >= flags.size() || flags[dir+1] != '.' ||
+                    flags.count('--username') != 1 || flags.count('--gameDir') != 1 ||
+                    flags.any { it in ['--accessToken','--clientId','--xuid','--userProperties','--uuid'] })
+                throw new GradleException('Refuse non-isolated or authenticated development arguments')
+            if (!vm.isFile() || !read(vm).contains('-Domniparticles.observerRole=host'))
+                throw new GradleException('Refuse missing observerRole host')
+            gameLines[name+1] = 'OmniWitness'
+            program.setText(gameLines.join(System.lineSeparator()) + System.lineSeparator(), 'UTF-8')
+            def options = t.jvmArgumentProviders.collectMany { it.asArguments().collect { a -> a.toString() } }
+            if (options.any { it.startsWith('@') }) throw new GradleException('Unexpected nested JVM argument file')
+            def args = options + ['-Domniparticles.observerRole=guest','-Xmx1800m','-classpath',t.classpathProvider.asPath,t.mainClass.get()]
+            guestLaunch.set([
+                executable: javaExecutable,
+                vm: vm.absolutePath,
+                args: args.collect { quote(it.toString()) }.join(System.lineSeparator()),
+                env: (t.environment + t.environmentProperty.get()).collectEntries { k,v -> [k.toString(),v.toString()] }.asImmutable()
+            ].asImmutable())
+            def monitor = new Thread({
+                try {
+                    long until = System.nanoTime()+TimeUnit.SECONDS.toNanos(180)
+                    while (!read(hostLog).contains('OMNI_OBSERVE_LISTEN loopback:25947')) {
+                        if (System.nanoTime()>until) throw new GradleException('Host did not open loopback within 180 seconds')
+                        Thread.sleep(350)
+                    }
+                    Map launch = guestLaunch.get()
+                    if (launch == null) throw new GradleException('Forge provided no isolated guest command')
+                    argv.setText(launch.args,'UTF-8')
+                    def pb = new ProcessBuilder(launch.executable, '@'+launch.vm, '@'+argv.absolutePath, '@'+program.absolutePath)
+                    pb.directory(guest)
+                    pb.environment().putAll(launch.env)
+                    pb.redirectErrorStream(true)
+                    pb.redirectOutput(outcome)
+                    def process = pb.start()
+                    child.set(process)
+                    if (!process.waitFor(220,TimeUnit.SECONDS)) throw new GradleException('Loopback guest exceeded 220 seconds')
+                    if (process.exitValue()!=0) throw new GradleException('Loopback guest exit '+process.exitValue())
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt()
+                } catch (Exception e) {
+                    failure.set(e)
+                    // Keep this visible before the host watchdog fires. Don't dump
+                    // the launch argv/environment (they can hold launcher identity).
+                    System.err.println('OMNI_LOOPBACK_SUPERVISOR_ERROR '+e.class.simpleName+': '+e.message)
+                } finally {
+                    stopChild()
+                    if(argv.exists())argv.delete()
+                }
+            } as Runnable, 'omni-loopback-guest-supervisor')
+            monitor.daemon=true
+            thread.set(monitor)
+            monitor.start()
+        }
+        doLast {
+            thread.get()?.join(12000)
+            terminal()
+        }
+    }
+    p.gradle.buildFinished {
+        thread.get()?.interrupt()
+        stopChild()
+    }
+} }

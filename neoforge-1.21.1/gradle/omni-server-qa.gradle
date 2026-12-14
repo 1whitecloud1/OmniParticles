@@ -1,0 +1,131 @@
+// Opt-in standalone server smoke only. Never accepts or copies Minecraft's EULA.
+// ./gradlew -I gradle/omni-server-qa.gradle -PomniDedicatedQa omniDedicatedPrepare
+// ./gradlew -I gradle/omni-server-qa.gradle -PomniDedicatedQa omniDedicatedPreflight
+// ./gradlew -I gradle/omni-server-qa.gradle -PomniDedicatedQa runServer
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.StandardOpenOption
+import java.nio.charset.StandardCharsets
+
+allprojects { p ->
+    if (p != p.rootProject || !p.providers.gradleProperty('omniDedicatedQa').isPresent()) return
+    p.afterEvaluate {
+        def incompatible = ['omniQa', 'omniPlay', 'omniIrisQa', 'omniObserve', 'omniThirdPartyQa']
+        if (p.findProperty('mod_id') != 'omniparticles' || incompatible.any { p.hasProperty(it) }) {
+            throw new GradleException('Use only the standalone OmniParticles dedicated smoke profile.')
+        }
+
+        final File expectedDir = new File(p.projectDir.canonicalFile, 'run/omni-server-qa').absoluteFile
+        final String worldName = 'omni-dedicated-smoke-world'
+        final Map<String, String> required = [
+                'server-ip':'127.0.0.1', 'server-port':'25949', 'level-name':worldName,
+                'online-mode':'true', 'enable-query':'false', 'enable-rcon':'false',
+                'enable-status':'false', 'view-distance':'4', 'simulation-distance':'5'
+        ]
+        def assertWithin = { File path ->
+            if (path.canonicalFile != path.absoluteFile || Files.isSymbolicLink(path.toPath())) {
+                throw new GradleException('Refusing redirected dedicated QA path: ' + path)
+            }
+        }
+        def readProperties = { File file ->
+            final Properties parsed = new Properties()
+            file.withInputStream { parsed.load(it) }
+            parsed
+        }
+        def assertIsolated = {
+            assertWithin(expectedDir)
+            ['eula.txt', 'server.properties', worldName, 'mods', 'config', 'defaultconfigs', 'logs'].each {
+                assertWithin(new File(expectedDir, it))
+            }
+            final File mods = new File(expectedDir, 'mods')
+            if (mods.isDirectory() && mods.list()?.length) {
+                throw new GradleException('Remove extra mods from the isolated standalone QA directory.')
+            }
+        }
+        def assertEula = {
+            final File eula = new File(expectedDir, 'eula.txt')
+            if (!Files.isRegularFile(eula.toPath(), LinkOption.NOFOLLOW_LINKS)
+                    || readProperties(eula).getProperty('eula', '').trim() != 'true') {
+                throw new GradleException('Dedicated smoke blocked: no accepted Minecraft EULA in ' +
+                        eula + '. Review https://www.minecraft.net/eula and accept personally there if you agree. ' +
+                        'This task never creates, copies or changes that file.')
+            }
+        }
+        def checkReadyFile = {
+            final File props = new File(expectedDir, 'server.properties')
+            if (props.exists()) {
+                if (!Files.isRegularFile(props.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+                    throw new GradleException('Dedicated QA server.properties is not a regular file.')
+                }
+                final Properties current = readProperties(props)
+                final List<String> wrong = required.findAll { k, v -> current.getProperty(k) != v }.keySet().toList()
+                if (!wrong.isEmpty()) {
+                    throw new GradleException('Dedicated QA server.properties differs from the loopback-only profile: ' + wrong)
+                }
+            }
+            props
+        }
+
+        p.tasks.register('omniDedicatedPrepare') {
+            group = 'verification'
+            description = 'Prepare only the isolated server directory and an unaccepted EULA file.'
+            doLast {
+                assertIsolated()
+                Files.createDirectories(expectedDir.toPath())
+                assertIsolated()
+                final File eula = new File(expectedDir, 'eula.txt')
+                if (!eula.exists()) {
+                    try {
+                        Files.writeString(eula.toPath(),
+                                '# Review the Minecraft EULA: https://www.minecraft.net/eula\n' +
+                                '# Only change this value yourself if you accept the agreement.\n' +
+                                'eula=false\n',
+                                StandardCharsets.ISO_8859_1, StandardOpenOption.CREATE_NEW)
+                    } catch (java.nio.file.FileAlreadyExistsException ignored) {
+                        // A concurrent creator wins; never replace or update an existing file.
+                    }
+                }
+                assertWithin(eula)
+                if (!Files.isRegularFile(eula.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+                    throw new GradleException('Dedicated QA eula.txt is not a regular file: ' + eula)
+                }
+                logger.lifecycle('Minecraft EULA: https://www.minecraft.net/eula; opt-in file: ' + eula)
+            }
+        }
+        p.tasks.register('omniDedicatedPreflight') {
+            group = 'verification'
+            description = 'Check isolation and user-provided EULA without launching or writing files.'
+            doLast {
+                assertIsolated()
+                assertEula()
+                checkReadyFile()
+                logger.lifecycle('OmniParticles dedicated QA preflight: loopback 127.0.0.1:25949; acceptance present.')
+            }
+        }
+
+        p.sourceSets.main.java.srcDir 'src/qaServer/java'
+        p.neoForge.runs.named('server').configure {
+            gameDirectory = expectedDir
+            systemProperty 'omniparticles.dedicatedQa', 'true'
+            jvmArgument '-XX:ActiveProcessorCount=2'
+            jvmArgument '-Xmx1800m'
+        }
+        p.tasks.named('jar').configure {
+            doFirst { throw new GradleException('Omit -PomniDedicatedQa when building a distribution.') }
+        }
+        p.tasks.named('runServer').configure {
+            dependsOn p.tasks.named('omniDedicatedPreflight')
+            doFirst {
+                // Revalidate before the child can bind (the preflight task may also run independently).
+                assertIsolated()
+                assertEula()
+                final File props = checkReadyFile()
+                if (!props.exists()) {
+                    final String body = required.collect { k, v -> k + '=' + v }.join('\n') + '\n'
+                    Files.writeString(props.toPath(), body, StandardCharsets.ISO_8859_1, StandardOpenOption.CREATE_NEW)
+                }
+                logger.lifecycle('OMNI_DEDICATED_QA_BIND 127.0.0.1:25949 isolated=' + expectedDir)
+            }
+        }
+    }
+}

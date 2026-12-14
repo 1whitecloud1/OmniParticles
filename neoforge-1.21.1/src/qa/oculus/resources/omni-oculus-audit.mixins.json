@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.whitecloud233.modid.omniparticles.qa.oculus.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["FinalColorProbeMixin"],
+  "injectors": {"defaultRequire": 1}
+}

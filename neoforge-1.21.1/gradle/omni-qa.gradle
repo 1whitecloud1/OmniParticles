@@ -1,0 +1,76 @@
+// Opt-in developer profiles; no downloaded mods, no ordinary player profiles and no release entry points.
+def nativeQa = providers.gradleProperty('omniQa').isPresent()
+def manual = providers.gradleProperty('omniPlay').isPresent()
+def role = providers.gradleProperty('omniObserve').getOrElse('')
+def phases = providers.gradleProperty('omniPhase').getOrElse('SMOKE').trim().toUpperCase(Locale.ROOT)
+def iris = providers.gradleProperty('omniIrisQa').isPresent()
+if (nativeQa && manual || role && (!nativeQa || !(role in ['host','guest']))) {
+    throw new GradleException('Select one of -PomniPlay or -PomniQa [ -PomniObserve=host|guest ].')
+}
+if (nativeQa && !(phases ==~ /[A-Z0-9_, ]{1,256}/)) {
+    throw new GradleException('omniPhase must be one or more comma-separated scenario names.')
+}
+if (iris && (!nativeQa || role || phases == 'SMOKE') || phases.contains('SHADER_OCULUS_') && !iris) {
+    throw new GradleException('Shaderpack diagnostics require -PomniQa -PomniIrisQa -PomniPhase=<scene>.')
+}
+if (nativeQa) {
+    sourceSets.main.java.srcDir(!role && phases == 'SMOKE' ? 'src/qa121/java' : 'src/qa/java')
+}
+if (iris) {
+    sourceSets.main.java.srcDir('src/qa/oculus/java')
+    sourceSets.main.resources.srcDir('src/qa/oculus/resources')
+    // Only this development profile loads the framebuffer probe Mixin.
+    tasks.named('jar').configure {
+        doFirst { throw new GradleException('Omit -PomniIrisQa when building a distribution.') }
+    }
+}
+if (nativeQa || manual) {
+    def qaDir = role ? "run/omni-observe-${role}" : iris ? 'run/omni-oculus/omni-qa' :
+            nativeQa ? 'run/omni-qa' : 'run/omni-play'
+    def qaName = role == 'host' ? 'OmniHost' : role == 'guest' ? 'OmniWitness' :
+            providers.gradleProperty('omniName').getOrElse('OmniQA')
+    if (!(qaName ==~ /[a-zA-Z0-9_]{1,16}/)) throw new GradleException('Invalid dev player name')
+    neoForge.runs.named('client').configure {
+        gameDirectory = project.file(qaDir)
+        systemProperty 'omniparticles.qa', 'true'
+        if (role) {
+            systemProperty 'omniparticles.observerRole', role
+        } else if (nativeQa) {
+            systemProperty 'omniparticles.nativeQa', 'true'
+            systemProperty 'omniparticles.qa.phases', phases
+            def fixtures = providers.gradleProperty('omniFixtureIds').getOrElse('')
+            if (fixtures) systemProperty 'omniparticles.externalFixture.ids', fixtures
+        }
+        if (iris) {
+            def pack = providers.gradleProperty('omniPack').getOrElse('off')
+            systemProperty 'omniparticles.audit.profile', pack == 'off' ? 'off' : 'iris'
+            systemProperty 'omniparticles.audit.packUtf8', pack.getBytes('UTF-8').encodeBase64().toString()
+            systemProperty 'omniparticles.audit.vectors', 'true'
+        }
+        programArguments.addAll(['--username', qaName, '--width', '1100', '--height', '660'])
+        jvmArgument '-XX:ActiveProcessorCount=3'
+        jvmArgument '-Xmx2200m'
+    }
+    neoForge.runs.named('server').configure { gameDirectory = project.file('run/omni-server') }
+    tasks.matching { it.name == 'runClient' }.configureEach {
+        doFirst {
+            def expected = new File(projectDir.canonicalFile, qaDir).absoluteFile
+            if (expected.canonicalFile != expected) {
+                throw new GradleException('Refusing a linked non-QA game directory')
+            }
+        }
+    }
+}
+
+// Compiles every dev fixture into a separate directory without starting a client,
+// requiring a shaderpack, or mixing QA classes into a release build.
+tasks.register('compileOmniScenarios', JavaCompile) {
+    group = 'verification'
+    description = 'Compile the isolated single-player, observer, and optional Iris probe scenarios.'
+    dependsOn(tasks.named('classes'))
+    source(fileTree('src/qa/java'), fileTree('src/qa121/java'), fileTree('src/qa/oculus/java'))
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    destinationDirectory = layout.buildDirectory.dir('classes/java/omniScenarios')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    options.compilerArgs.add('-proc:none')
+}

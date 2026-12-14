@@ -1,0 +1,6 @@
+{
+  "multipart": [
+    {"when": {"lit": "false"}, "apply": {"model": "minecraft:block/block"}},
+    {"when": {"lit": "true"}, "apply": {"model": "minecraft:block/block"}}
+  ]
+}

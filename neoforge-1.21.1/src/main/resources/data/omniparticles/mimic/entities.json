@@ -1,0 +1,2346 @@
+{
+  "source": "@2d VoxelMorphScripts/entity_specs.py",
+  "revision": "61ececf0a57e916d99a5e2b2760715758fd7fb18142059627e0b594832e066d2",
+  "entries": [
+    {
+      "id": "pig",
+      "number": 1,
+      "name": "猪",
+      "figure": "pig",
+      "width": 0.9,
+      "height": 0.9,
+      "eye": 0.75,
+      "health": 10,
+      "type": "minecraft:pig",
+      "main": "rootcrops",
+      "alt": "",
+      "traits": [
+        "pig_ride",
+        "pig_lightning"
+      ]
+    },
+    {
+      "id": "cow",
+      "number": 2,
+      "name": "牛",
+      "figure": "cow",
+      "width": 0.9,
+      "height": 1.4,
+      "eye": 1.22,
+      "health": 10,
+      "type": "minecraft:cow",
+      "main": "bellow",
+      "alt": "",
+      "traits": [
+        "milk",
+        "heavy"
+      ]
+    },
+    {
+      "id": "mooshroom",
+      "number": 3,
+      "name": "哞菇",
+      "figure": "cow",
+      "width": 0.9,
+      "height": 1.4,
+      "eye": 1.22,
+      "health": 10,
+      "type": "minecraft:mooshroom",
+      "main": "bellow",
+      "alt": "",
+      "traits": [
+        "stew",
+        "mushroom_lightning"
+      ]
+    },
+    {
+      "id": "sheep",
+      "number": 4,
+      "name": "羊",
+      "figure": "sheep",
+      "width": 0.9,
+      "height": 1.3,
+      "eye": 1.1,
+      "health": 8,
+      "type": "minecraft:sheep",
+      "main": "graze",
+      "alt": "",
+      "traits": [
+        "wool"
+      ]
+    },
+    {
+      "id": "chicken",
+      "number": 5,
+      "name": "鸡",
+      "figure": "bird",
+      "width": 0.45,
+      "height": 0.72,
+      "eye": 0.55,
+      "health": 4,
+      "type": "minecraft:chicken",
+      "main": "lay_egg",
+      "alt": "egg_shot",
+      "traits": [
+        "glide",
+        "fallproof"
+      ]
+    },
+    {
+      "id": "rabbit",
+      "number": 6,
+      "name": "兔子",
+      "figure": "rabbit",
+      "width": 0.45,
+      "height": 0.55,
+      "eye": 0.46,
+      "health": 4,
+      "type": "minecraft:rabbit",
+      "main": "hop",
+      "alt": "",
+      "traits": [
+        "spring"
+      ]
+    },
+    {
+      "id": "killer_rabbit",
+      "number": 6,
+      "name": "杀手兔",
+      "figure": "rabbit",
+      "width": 0.45,
+      "height": 0.55,
+      "eye": 0.46,
+      "health": 8,
+      "type": "minecraft:rabbit",
+      "material": "minecraft:iron_sword",
+      "requires": "rabbit",
+      "main": "pounce",
+      "alt": "hop",
+      "traits": [
+        "spring"
+      ]
+    },
+    {
+      "id": "horse",
+      "number": 7,
+      "name": "马",
+      "figure": "horse",
+      "width": 1.4,
+      "height": 1.6,
+      "eye": 1.48,
+      "health": 24,
+      "type": "minecraft:horse",
+      "main": "mount_jump",
+      "alt": "",
+      "traits": [
+        "equine",
+        "spear",
+        "horse_armor"
+      ]
+    },
+    {
+      "id": "donkey",
+      "number": 8,
+      "name": "驴",
+      "figure": "donkey",
+      "width": 1.32,
+      "height": 1.55,
+      "eye": 1.4,
+      "health": 20,
+      "type": "minecraft:donkey",
+      "main": "mount_jump",
+      "alt": "cargo",
+      "traits": [
+        "equine",
+        "cargo15"
+      ]
+    },
+    {
+      "id": "mule",
+      "number": 9,
+      "name": "骡",
+      "figure": "donkey",
+      "width": 1.32,
+      "height": 1.58,
+      "eye": 1.43,
+      "health": 24,
+      "type": "minecraft:mule",
+      "main": "mount_jump",
+      "alt": "cargo",
+      "traits": [
+        "equine",
+        "cargo15"
+      ]
+    },
+    {
+      "id": "skeleton_horse",
+      "number": 10,
+      "name": "骷髅马",
+      "figure": "donkey",
+      "width": 1.35,
+      "height": 1.6,
+      "eye": 1.4,
+      "health": 15,
+      "type": "minecraft:skeleton_horse",
+      "main": "mount_jump",
+      "alt": "",
+      "traits": [
+        "equine",
+        "waterbreath",
+        "bedrun",
+        "undead"
+      ]
+    },
+    {
+      "id": "zombie_horse",
+      "number": 11,
+      "name": "僵尸马",
+      "figure": "horse",
+      "width": 1.35,
+      "height": 1.6,
+      "eye": 1.4,
+      "health": 20,
+      "type": "minecraft:zombie_horse",
+      "main": "mount_jump",
+      "alt": "",
+      "traits": [
+        "equine",
+        "spear",
+        "undead",
+        "sunburn",
+        "darkrun"
+      ]
+    },
+    {
+      "id": "camel",
+      "number": 12,
+      "name": "骆驼",
+      "figure": "camel",
+      "width": 1.7,
+      "height": 2.375,
+      "eye": 2.12,
+      "health": 32,
+      "type": "minecraft:camel",
+      "main": "dash",
+      "alt": "rest",
+      "traits": [
+        "camel_ride",
+        "surface_swim"
+      ]
+    },
+    {
+      "id": "camel_husk",
+      "number": 13,
+      "name": "骆驼尸壳",
+      "figure": "camel",
+      "width": 1.7,
+      "height": 2.375,
+      "eye": 2.12,
+      "health": 32,
+      "main": "dash",
+      "alt": "rest",
+      "traits": [
+        "camel_ride",
+        "surface_swim",
+        "undead",
+        "desert",
+        "no_hunger"
+      ]
+    },
+    {
+      "id": "sniffer",
+      "number": 14,
+      "name": "嗅探兽",
+      "figure": "sniffer",
+      "width": 1.9,
+      "height": 1.75,
+      "eye": 1.26,
+      "health": 24,
+      "type": "minecraft:sniffer",
+      "main": "sniff",
+      "alt": "dig_seed",
+      "traits": [
+        "heavy",
+        "large"
+      ]
+    },
+    {
+      "id": "armadillo",
+      "number": 15,
+      "name": "犰狳",
+      "figure": "sheep",
+      "width": 0.7,
+      "height": 0.65,
+      "eye": 0.5,
+      "health": 12,
+      "main": "curl",
+      "alt": "scute",
+      "traits": [
+        "armored_roll"
+      ]
+    },
+    {
+      "id": "ocelot",
+      "number": 16,
+      "name": "豹猫",
+      "figure": "cat",
+      "width": 0.6,
+      "height": 0.7,
+      "eye": 0.6,
+      "health": 10,
+      "type": "minecraft:ocelot",
+      "main": "pounce",
+      "alt": "",
+      "traits": [
+        "fallproof",
+        "scare_creeper",
+        "fishheal"
+      ]
+    },
+    {
+      "id": "cat",
+      "number": 17,
+      "name": "猫",
+      "figure": "cat",
+      "width": 0.6,
+      "height": 0.7,
+      "eye": 0.6,
+      "health": 10,
+      "type": "minecraft:cat",
+      "main": "rest",
+      "alt": "",
+      "traits": [
+        "fallproof",
+        "scare_creeper",
+        "scare_phantom",
+        "cat_nap"
+      ]
+    },
+    {
+      "id": "parrot",
+      "number": 18,
+      "name": "鹦鹉",
+      "figure": "bird",
+      "width": 0.5,
+      "height": 0.85,
+      "eye": 0.7,
+      "health": 6,
+      "type": "minecraft:parrot",
+      "main": "shoulder",
+      "alt": "alarm",
+      "traits": [
+        "hover",
+        "birdsong"
+      ]
+    },
+    {
+      "id": "bat",
+      "number": 19,
+      "name": "蝙蝠",
+      "figure": "bat",
+      "width": 0.48,
+      "height": 0.55,
+      "eye": 0.4,
+      "health": 6,
+      "type": "minecraft:bat",
+      "main": "echo",
+      "alt": "",
+      "traits": [
+        "hover",
+        "ceiling"
+      ]
+    },
+    {
+      "id": "squid",
+      "number": 20,
+      "name": "鱿鱼",
+      "figure": "squid",
+      "width": 0.8,
+      "height": 0.85,
+      "eye": 0.6,
+      "health": 10,
+      "type": "minecraft:squid",
+      "main": "ink",
+      "alt": "",
+      "traits": [
+        "swim",
+        "waterbound"
+      ]
+    },
+    {
+      "id": "glow_squid",
+      "number": 21,
+      "name": "发光鱿鱼",
+      "figure": "squid",
+      "width": 0.8,
+      "height": 0.85,
+      "eye": 0.6,
+      "health": 10,
+      "type": "minecraft:glow_squid",
+      "main": "glow_ink",
+      "alt": "",
+      "traits": [
+        "swim",
+        "waterbound",
+        "luminous",
+        "reactive_ink"
+      ]
+    },
+    {
+      "id": "cod",
+      "number": 22,
+      "name": "鳕鱼",
+      "figure": "fish",
+      "width": 0.5,
+      "height": 0.32,
+      "eye": 0.24,
+      "health": 6,
+      "type": "minecraft:cod",
+      "main": "scatter",
+      "alt": "dash",
+      "traits": [
+        "swim",
+        "waterbound",
+        "reactive_scatter"
+      ]
+    },
+    {
+      "id": "salmon",
+      "number": 22,
+      "name": "鲑鱼",
+      "figure": "fish",
+      "width": 0.62,
+      "height": 0.43,
+      "eye": 0.3,
+      "health": 6,
+      "type": "minecraft:salmon",
+      "main": "scatter",
+      "alt": "dash",
+      "traits": [
+        "swim",
+        "waterbound",
+        "waterfall",
+        "reactive_scatter"
+      ]
+    },
+    {
+      "id": "tropicalfish",
+      "number": 23,
+      "name": "热带鱼",
+      "figure": "fish",
+      "width": 0.44,
+      "height": 0.42,
+      "eye": 0.28,
+      "health": 6,
+      "type": "minecraft:tropical_fish",
+      "main": "scatter",
+      "alt": "dash",
+      "traits": [
+        "swim",
+        "waterbound"
+      ]
+    },
+    {
+      "id": "pufferfish",
+      "number": 24,
+      "name": "河豚",
+      "figure": "spiny",
+      "width": 0.44,
+      "height": 0.46,
+      "eye": 0.31,
+      "health": 6,
+      "type": "minecraft:pufferfish",
+      "main": "inflate",
+      "alt": "",
+      "traits": [
+        "swim",
+        "waterbound",
+        "puffer"
+      ]
+    },
+    {
+      "id": "dolphin",
+      "number": 25,
+      "name": "海豚",
+      "figure": "fish",
+      "width": 0.9,
+      "height": 0.63,
+      "eye": 0.44,
+      "health": 10,
+      "type": "minecraft:dolphin",
+      "main": "dolphin_sense",
+      "alt": "dash",
+      "traits": [
+        "swim",
+        "dolphin_wake"
+      ]
+    },
+    {
+      "id": "turtle",
+      "number": 26,
+      "name": "海龟",
+      "figure": "turtle",
+      "width": 1.2,
+      "height": 0.5,
+      "eye": 0.38,
+      "health": 30,
+      "type": "minecraft:turtle",
+      "main": "tuck",
+      "alt": "",
+      "traits": [
+        "swim",
+        "turtle_back"
+      ]
+    },
+    {
+      "id": "axolotl",
+      "number": 27,
+      "name": "美西螈",
+      "figure": "cat",
+      "width": 0.72,
+      "height": 0.45,
+      "eye": 0.35,
+      "health": 14,
+      "type": "minecraft:axolotl",
+      "main": "feign",
+      "alt": "",
+      "traits": [
+        "swim",
+        "feign_guard",
+        "sea_combat"
+      ]
+    },
+    {
+      "id": "tadpole",
+      "number": 28,
+      "name": "蝌蚪",
+      "figure": "fish",
+      "width": 0.25,
+      "height": 0.25,
+      "eye": 0.16,
+      "health": 6,
+      "type": "minecraft:tadpole",
+      "main": "dash",
+      "alt": "",
+      "traits": [
+        "swim",
+        "waterbound"
+      ]
+    },
+    {
+      "id": "frog",
+      "number": 29,
+      "name": "青蛙",
+      "figure": "frog",
+      "width": 0.62,
+      "height": 0.58,
+      "eye": 0.42,
+      "health": 10,
+      "type": "minecraft:frog",
+      "main": "tongue",
+      "alt": "hop",
+      "traits": [
+        "waterbreath",
+        "spring"
+      ]
+    },
+    {
+      "id": "nautilus",
+      "number": 30,
+      "name": "鹦鹉螺",
+      "figure": "shell",
+      "width": 1,
+      "height": 0.9,
+      "eye": 0.63,
+      "health": 15,
+      "main": "dash",
+      "alt": "",
+      "traits": [
+        "swim",
+        "waterbound",
+        "nautilus_ride",
+        "shell_armor"
+      ]
+    },
+    {
+      "id": "allay",
+      "number": 31,
+      "name": "悦灵",
+      "figure": "fairy",
+      "width": 0.5,
+      "height": 0.65,
+      "eye": 0.49,
+      "health": 20,
+      "type": "minecraft:allay",
+      "main": "collect_filter",
+      "alt": "cargo",
+      "traits": [
+        "hover",
+        "collect",
+        "birdsong",
+        "luminous"
+      ]
+    },
+    {
+      "id": "happy_ghast",
+      "number": 32,
+      "name": "快乐恶魂",
+      "figure": "ghast",
+      "width": 4,
+      "height": 4,
+      "eye": 3.12,
+      "health": 20,
+      "main": "mount_toggle",
+      "alt": "",
+      "traits": [
+        "hover",
+        "happy_ride",
+        "large"
+      ]
+    },
+    {
+      "id": "ghastling",
+      "number": 32,
+      "name": "小恶魂",
+      "figure": "ghast",
+      "width": 0.85,
+      "height": 0.9,
+      "eye": 0.65,
+      "health": 10,
+      "main": "dash",
+      "alt": "",
+      "traits": [
+        "hover"
+      ]
+    },
+    {
+      "id": "villager",
+      "number": 33,
+      "name": "村民",
+      "figure": "human",
+      "width": 0.6,
+      "height": 1.9,
+      "eye": 1.68,
+      "health": 20,
+      "type": "minecraft:villager",
+      "main": "profession",
+      "alt": "",
+      "traits": [
+        "village"
+      ]
+    },
+    {
+      "id": "wandering_trader",
+      "number": 34,
+      "name": "流浪商人",
+      "figure": "human",
+      "width": 0.6,
+      "height": 1.9,
+      "eye": 1.68,
+      "health": 20,
+      "type": "minecraft:wandering_trader",
+      "main": "vanish",
+      "alt": "llama_decoy",
+      "traits": [
+        "dusk"
+      ]
+    },
+    {
+      "id": "snow_golem",
+      "number": 35,
+      "name": "雪傀儡",
+      "figure": "snowman",
+      "width": 0.7,
+      "height": 1.85,
+      "eye": 1.64,
+      "health": 4,
+      "type": "minecraft:snow_golem",
+      "main": "snow_shot",
+      "alt": "",
+      "traits": [
+        "trail_snow",
+        "snow_pumpkin",
+        "coldproof"
+      ]
+    },
+    {
+      "id": "iron_golem",
+      "number": 36,
+      "name": "铁傀儡",
+      "figure": "golem",
+      "width": 1.35,
+      "height": 2.7,
+      "eye": 2.4,
+      "health": 100,
+      "type": "minecraft:iron_golem",
+      "main": "uppercut",
+      "alt": "",
+      "traits": [
+        "heavy",
+        "fallproof",
+        "iron_repair",
+        "village",
+        "large"
+      ]
+    },
+    {
+      "id": "copper_golem",
+      "number": 37,
+      "name": "铜傀儡",
+      "figure": "golem",
+      "width": 0.65,
+      "height": 1.23,
+      "eye": 1.04,
+      "health": 12,
+      "main": "switches",
+      "alt": "",
+      "traits": [
+        "oxidation",
+        "copper_scrape"
+      ]
+    },
+    {
+      "id": "wolf",
+      "number": 40,
+      "name": "狼",
+      "figure": "cat",
+      "width": 0.7,
+      "height": 0.88,
+      "eye": 0.7,
+      "health": 12,
+      "type": "minecraft:wolf",
+      "main": "pounce",
+      "alt": "",
+      "traits": [
+        "scare_skeleton",
+        "wolf_armor"
+      ]
+    },
+    {
+      "id": "polar_bear",
+      "number": 41,
+      "name": "北极熊",
+      "figure": "bear",
+      "width": 1.35,
+      "height": 1.4,
+      "eye": 1.16,
+      "health": 30,
+      "type": "minecraft:polar_bear",
+      "main": "uppercut",
+      "alt": "",
+      "traits": [
+        "coldproof",
+        "heavy",
+        "icefoot"
+      ]
+    },
+    {
+      "id": "panda",
+      "number": 42,
+      "name": "熊猫",
+      "figure": "bear",
+      "width": 1.3,
+      "height": 1.28,
+      "eye": 1,
+      "health": 20,
+      "type": "minecraft:panda",
+      "main": "panda_move",
+      "alt": "rest",
+      "traits": [
+        "panda_mood"
+      ]
+    },
+    {
+      "id": "llama",
+      "number": 43,
+      "name": "羊驼",
+      "figure": "camel",
+      "width": 0.9,
+      "height": 1.87,
+      "eye": 1.62,
+      "health": 22,
+      "type": "minecraft:llama",
+      "main": "spit",
+      "alt": "cargo",
+      "traits": [
+        "llama_ride",
+        "cargo_llama",
+        "caravan"
+      ]
+    },
+    {
+      "id": "trader_llama",
+      "number": 43,
+      "name": "行商羊驼",
+      "figure": "camel",
+      "width": 0.9,
+      "height": 1.87,
+      "eye": 1.62,
+      "health": 22,
+      "type": "minecraft:trader_llama",
+      "main": "spit",
+      "alt": "cargo",
+      "traits": [
+        "llama_ride",
+        "cargo_llama",
+        "caravan"
+      ]
+    },
+    {
+      "id": "goat",
+      "number": 44,
+      "name": "山羊",
+      "figure": "horned",
+      "width": 0.9,
+      "height": 1.28,
+      "eye": 1.15,
+      "health": 10,
+      "type": "minecraft:goat",
+      "main": "ram",
+      "alt": "hop",
+      "traits": [
+        "spring",
+        "coldproof",
+        "softfall"
+      ]
+    },
+    {
+      "id": "fox",
+      "number": 45,
+      "name": "狐狸",
+      "figure": "cat",
+      "width": 0.65,
+      "height": 0.7,
+      "eye": 0.54,
+      "health": 10,
+      "type": "minecraft:fox",
+      "main": "pounce",
+      "alt": "carry_item",
+      "traits": [
+        "berry_safe"
+      ]
+    },
+    {
+      "id": "bee",
+      "number": 46,
+      "name": "蜜蜂",
+      "figure": "bee",
+      "width": 0.62,
+      "height": 0.54,
+      "eye": 0.41,
+      "health": 10,
+      "type": "minecraft:bee",
+      "main": "sting",
+      "alt": "regen_sting",
+      "traits": [
+        "hover",
+        "pollinate"
+      ]
+    },
+    {
+      "id": "spider",
+      "number": 47,
+      "name": "蜘蛛",
+      "figure": "spider",
+      "width": 1.35,
+      "height": 0.87,
+      "eye": 0.64,
+      "health": 16,
+      "type": "minecraft:spider",
+      "main": "climb",
+      "alt": "",
+      "traits": [
+        "wall_crawl",
+        "web_walk",
+        "nightvision",
+        "spider_faction"
+      ]
+    },
+    {
+      "id": "cave_spider",
+      "number": 48,
+      "name": "洞穴蜘蛛",
+      "figure": "spider",
+      "width": 0.7,
+      "height": 0.5,
+      "eye": 0.39,
+      "health": 12,
+      "type": "minecraft:cave_spider",
+      "main": "climb",
+      "alt": "",
+      "traits": [
+        "wall_crawl",
+        "web_walk",
+        "nightvision",
+        "poison_bite",
+        "spider_faction"
+      ]
+    },
+    {
+      "id": "enderman",
+      "number": 49,
+      "name": "末影人",
+      "figure": "human",
+      "width": 0.61,
+      "height": 2.9,
+      "eye": 2.61,
+      "health": 40,
+      "type": "minecraft:enderman",
+      "main": "blink",
+      "alt": "carry_block",
+      "traits": [
+        "evade_arrow",
+        "water_hurts",
+        "ender"
+      ]
+    },
+    {
+      "id": "zombie",
+      "number": 50,
+      "name": "僵尸",
+      "figure": "human",
+      "width": 0.61,
+      "height": 1.95,
+      "eye": 1.71,
+      "health": 20,
+      "type": "minecraft:zombie",
+      "main": "break_door",
+      "alt": "",
+      "traits": [
+        "undead",
+        "sunburn",
+        "hunger_bite"
+      ]
+    },
+    {
+      "id": "husk",
+      "number": 51,
+      "name": "尸壳",
+      "figure": "human",
+      "width": 0.61,
+      "height": 1.95,
+      "eye": 1.71,
+      "health": 20,
+      "type": "minecraft:husk",
+      "main": "break_door",
+      "alt": "",
+      "traits": [
+        "undead",
+        "desert",
+        "hunger_bite"
+      ]
+    },
+    {
+      "id": "drowned",
+      "number": 52,
+      "name": "溺尸",
+      "figure": "human",
+      "width": 0.61,
+      "height": 1.95,
+      "eye": 1.71,
+      "health": 20,
+      "type": "minecraft:drowned",
+      "main": "trident_shot",
+      "alt": "",
+      "traits": [
+        "undead",
+        "sunburn",
+        "swim"
+      ]
+    },
+    {
+      "id": "zombie_villager",
+      "number": 53,
+      "name": "僵尸村民",
+      "figure": "human",
+      "width": 0.61,
+      "height": 1.95,
+      "eye": 1.72,
+      "health": 20,
+      "type": "minecraft:zombie_villager",
+      "main": "bellow",
+      "alt": "",
+      "traits": [
+        "undead",
+        "sunburn",
+        "cure"
+      ]
+    },
+    {
+      "id": "zombie_nautilus",
+      "number": 54,
+      "name": "僵尸鹦鹉螺",
+      "figure": "shell",
+      "width": 1,
+      "height": 0.9,
+      "eye": 0.63,
+      "health": 15,
+      "main": "dash",
+      "alt": "",
+      "traits": [
+        "swim",
+        "waterbound",
+        "nautilus_ride",
+        "shell_armor",
+        "undead"
+      ]
+    },
+    {
+      "id": "skeleton",
+      "number": 55,
+      "name": "骷髅",
+      "figure": "skeleton",
+      "width": 0.61,
+      "height": 1.99,
+      "eye": 1.74,
+      "health": 20,
+      "type": "minecraft:skeleton",
+      "main": "bow_shot",
+      "alt": "",
+      "traits": [
+        "undead",
+        "sunburn",
+        "archer"
+      ]
+    },
+    {
+      "id": "stray",
+      "number": 56,
+      "name": "流浪者",
+      "figure": "skeleton",
+      "width": 0.61,
+      "height": 1.99,
+      "eye": 1.74,
+      "health": 20,
+      "type": "minecraft:stray",
+      "main": "bow_shot",
+      "alt": "",
+      "traits": [
+        "undead",
+        "sunburn",
+        "coldproof",
+        "slow_arrow"
+      ]
+    },
+    {
+      "id": "bogged",
+      "number": 57,
+      "name": "沼骸",
+      "figure": "skeleton",
+      "width": 0.61,
+      "height": 1.99,
+      "eye": 1.74,
+      "health": 16,
+      "main": "bow_shot",
+      "alt": "",
+      "traits": [
+        "undead",
+        "sunburn",
+        "toxic_arrow",
+        "bog_shear"
+      ]
+    },
+    {
+      "id": "parched",
+      "number": 58,
+      "name": "旱骨",
+      "figure": "skeleton",
+      "width": 0.61,
+      "height": 1.99,
+      "eye": 1.74,
+      "health": 20,
+      "main": "bow_shot",
+      "alt": "",
+      "traits": [
+        "undead",
+        "weak_arrow",
+        "desert"
+      ]
+    },
+    {
+      "id": "creeper",
+      "number": 59,
+      "name": "苦力怕",
+      "figure": "creeper",
+      "width": 0.61,
+      "height": 1.7,
+      "eye": 1.46,
+      "health": 20,
+      "type": "minecraft:creeper",
+      "main": "fuse",
+      "alt": "fake_fuse",
+      "traits": [
+        "quiet",
+        "charged"
+      ]
+    },
+    {
+      "id": "slime",
+      "number": 60,
+      "name": "史莱姆",
+      "figure": "gel",
+      "width": 1.04,
+      "height": 1.04,
+      "eye": 0.68,
+      "health": 16,
+      "type": "minecraft:slime",
+      "main": "split",
+      "alt": "hop",
+      "traits": [
+        "fallproof",
+        "spring",
+        "reactive_split"
+      ]
+    },
+    {
+      "id": "silverfish",
+      "number": 61,
+      "name": "蠹虫",
+      "figure": "worm",
+      "width": 0.42,
+      "height": 0.3,
+      "eye": 0.21,
+      "health": 8,
+      "type": "minecraft:silverfish",
+      "main": "burrow",
+      "alt": "call_silverfish",
+      "traits": [
+        "stone_skin"
+      ]
+    },
+    {
+      "id": "endermite",
+      "number": 62,
+      "name": "末影螨",
+      "figure": "worm",
+      "width": 0.38,
+      "height": 0.3,
+      "eye": 0.21,
+      "health": 8,
+      "type": "minecraft:endermite",
+      "main": "dash",
+      "alt": "",
+      "traits": [
+        "lure_ender"
+      ]
+    },
+    {
+      "id": "phantom",
+      "number": 63,
+      "name": "幻翼",
+      "figure": "wing",
+      "width": 0.92,
+      "height": 0.53,
+      "eye": 0.41,
+      "health": 20,
+      "type": "minecraft:phantom",
+      "main": "dive",
+      "alt": "",
+      "traits": [
+        "hover",
+        "sunburn"
+      ]
+    },
+    {
+      "id": "strider",
+      "number": 64,
+      "name": "炽足兽",
+      "figure": "strider",
+      "width": 0.9,
+      "height": 1.7,
+      "eye": 1.45,
+      "health": 20,
+      "type": "minecraft:strider",
+      "main": "dash",
+      "alt": "",
+      "traits": [
+        "fireproof",
+        "lava_walk",
+        "strider_ride"
+      ]
+    },
+    {
+      "id": "piglin",
+      "number": 65,
+      "name": "猪灵",
+      "figure": "human",
+      "width": 0.65,
+      "height": 1.94,
+      "eye": 1.68,
+      "health": 16,
+      "type": "minecraft:piglin",
+      "main": "barter",
+      "alt": "",
+      "traits": [
+        "piglin_faction",
+        "fear_soul"
+      ]
+    },
+    {
+      "id": "piglin_brute",
+      "number": 66,
+      "name": "猪灵蛮兵",
+      "figure": "golem",
+      "width": 0.68,
+      "height": 1.95,
+      "eye": 1.7,
+      "health": 50,
+      "type": "minecraft:piglin_brute",
+      "main": "cleave",
+      "alt": "",
+      "traits": [
+        "piglin_faction",
+        "heavy"
+      ]
+    },
+    {
+      "id": "zombie_piglin",
+      "number": 67,
+      "name": "僵尸猪灵",
+      "figure": "human",
+      "width": 0.65,
+      "height": 1.94,
+      "eye": 1.7,
+      "health": 20,
+      "type": "minecraft:zombified_piglin",
+      "main": "uppercut",
+      "alt": "",
+      "traits": [
+        "undead",
+        "fireproof",
+        "call_piglins"
+      ]
+    },
+    {
+      "id": "hoglin",
+      "number": 68,
+      "name": "疣猪兽",
+      "figure": "horned",
+      "width": 1.4,
+      "height": 1.4,
+      "eye": 1.1,
+      "health": 40,
+      "type": "minecraft:hoglin",
+      "main": "ram",
+      "alt": "",
+      "traits": [
+        "heavy",
+        "fear_fungus",
+        "zoglin_timer"
+      ]
+    },
+    {
+      "id": "zoglin",
+      "number": 69,
+      "name": "僵尸疣猪兽",
+      "figure": "horned",
+      "width": 1.4,
+      "height": 1.4,
+      "eye": 1.1,
+      "health": 40,
+      "type": "minecraft:zoglin",
+      "main": "uppercut",
+      "alt": "ram",
+      "traits": [
+        "heavy",
+        "fireproof",
+        "undead"
+      ]
+    },
+    {
+      "id": "ghast",
+      "number": 70,
+      "name": "恶魂",
+      "figure": "ghast",
+      "width": 4,
+      "height": 4,
+      "eye": 3,
+      "health": 10,
+      "type": "minecraft:ghast",
+      "main": "large_fire",
+      "alt": "reflect_fire",
+      "traits": [
+        "hover",
+        "fireproof",
+        "large"
+      ]
+    },
+    {
+      "id": "blaze",
+      "number": 71,
+      "name": "烈焰人",
+      "figure": "blaze",
+      "width": 0.62,
+      "height": 1.8,
+      "eye": 1.57,
+      "health": 20,
+      "type": "minecraft:blaze",
+      "main": "blaze_volley",
+      "alt": "",
+      "traits": [
+        "hover",
+        "fireproof",
+        "water_hurts",
+        "hot_contact"
+      ]
+    },
+    {
+      "id": "magma_cube",
+      "number": 72,
+      "name": "岩浆怪",
+      "figure": "gel",
+      "width": 1.04,
+      "height": 1.04,
+      "eye": 0.7,
+      "health": 16,
+      "type": "minecraft:magma_cube",
+      "main": "split",
+      "alt": "hop",
+      "traits": [
+        "fireproof",
+        "fallproof",
+        "spring",
+        "reactive_split",
+        "magma_land"
+      ]
+    },
+    {
+      "id": "wither_skeleton",
+      "number": 73,
+      "name": "凋灵骷髅",
+      "figure": "skeleton",
+      "width": 0.73,
+      "height": 2.4,
+      "eye": 2.16,
+      "health": 20,
+      "type": "minecraft:wither_skeleton",
+      "main": "cleave",
+      "alt": "",
+      "traits": [
+        "undead",
+        "fireproof",
+        "wither_bite"
+      ]
+    },
+    {
+      "id": "shulker",
+      "number": 74,
+      "name": "潜影贝",
+      "figure": "clam",
+      "width": 1,
+      "height": 1,
+      "eye": 0.83,
+      "health": 30,
+      "type": "minecraft:shulker",
+      "main": "seeker",
+      "alt": "blink",
+      "traits": [
+        "surface",
+        "shell_guard"
+      ]
+    },
+    {
+      "id": "pillager",
+      "number": 75,
+      "name": "掠夺者",
+      "figure": "human",
+      "width": 0.62,
+      "height": 1.95,
+      "eye": 1.68,
+      "health": 24,
+      "type": "minecraft:pillager",
+      "main": "crossbow",
+      "alt": "menace",
+      "traits": [
+        "illager"
+      ]
+    },
+    {
+      "id": "vindicator",
+      "number": 76,
+      "name": "卫道士",
+      "figure": "human",
+      "width": 0.62,
+      "height": 1.95,
+      "eye": 1.68,
+      "health": 24,
+      "type": "minecraft:vindicator",
+      "main": "cleave",
+      "alt": "dash",
+      "traits": [
+        "illager",
+        "johnny"
+      ]
+    },
+    {
+      "id": "evoker",
+      "number": 77,
+      "name": "唤魔者",
+      "figure": "human",
+      "width": 0.62,
+      "height": 1.95,
+      "eye": 1.68,
+      "health": 24,
+      "type": "minecraft:evoker",
+      "main": "fang_line",
+      "alt": "summon_vex",
+      "traits": [
+        "illager",
+        "totem_cue"
+      ]
+    },
+    {
+      "id": "vex",
+      "number": 78,
+      "name": "恼鬼",
+      "figure": "fairy",
+      "width": 0.48,
+      "height": 0.73,
+      "eye": 0.54,
+      "health": 14,
+      "type": "minecraft:vex",
+      "main": "phase_dash",
+      "alt": "",
+      "traits": [
+        "phase_flight",
+        "illager"
+      ]
+    },
+    {
+      "id": "ravager",
+      "number": 79,
+      "name": "劫掠兽",
+      "figure": "horned",
+      "width": 1.94,
+      "height": 2.2,
+      "eye": 1.87,
+      "health": 100,
+      "type": "minecraft:ravager",
+      "main": "roar",
+      "alt": "ram",
+      "traits": [
+        "heavy",
+        "large",
+        "illager",
+        "ravager_ride",
+        "trample"
+      ]
+    },
+    {
+      "id": "witch",
+      "number": 80,
+      "name": "女巫",
+      "figure": "witch",
+      "width": 0.63,
+      "height": 1.95,
+      "eye": 1.69,
+      "health": 26,
+      "type": "minecraft:witch",
+      "main": "witch_throw",
+      "alt": "brew",
+      "traits": [
+        "self_brew"
+      ]
+    },
+    {
+      "id": "illusioner",
+      "number": 81,
+      "name": "幻术师",
+      "figure": "witch",
+      "width": 0.63,
+      "height": 1.95,
+      "eye": 1.69,
+      "health": 24,
+      "type": "minecraft:illusioner",
+      "material": "minecraft:bow",
+      "requires": "evoker",
+      "main": "illusions",
+      "alt": "bow_shot",
+      "traits": [
+        "illager"
+      ]
+    },
+    {
+      "id": "breeze",
+      "number": 82,
+      "name": "旋风人",
+      "figure": "wind",
+      "width": 0.63,
+      "height": 1.77,
+      "eye": 1.48,
+      "health": 30,
+      "main": "breeze_shot",
+      "alt": "hop",
+      "traits": [
+        "spring",
+        "reflect_arrow"
+      ],
+      "type": "omniparticles:breeze"
+    },
+    {
+      "id": "creaking",
+      "number": 83,
+      "name": "嘎枝",
+      "figure": "skeleton",
+      "width": 0.65,
+      "height": 2.43,
+      "eye": 2.11,
+      "health": 20,
+      "main": "pounce",
+      "alt": "bind_heart",
+      "traits": [
+        "gaze"
+      ]
+    },
+    {
+      "id": "warden",
+      "number": 84,
+      "name": "监守者",
+      "figure": "golem",
+      "width": 0.95,
+      "height": 2.9,
+      "eye": 2.49,
+      "health": 100,
+      "type": "minecraft:warden",
+      "main": "sonic",
+      "alt": "uppercut",
+      "traits": [
+        "heavy",
+        "boss",
+        "hearing",
+        "dark_pulse"
+      ]
+    },
+    {
+      "id": "guardian",
+      "number": 85,
+      "name": "守卫者",
+      "figure": "spiny",
+      "width": 0.85,
+      "height": 0.85,
+      "eye": 0.6,
+      "health": 30,
+      "type": "minecraft:guardian",
+      "main": "laser",
+      "alt": "tuck",
+      "traits": [
+        "swim",
+        "spike_guard",
+        "flop"
+      ]
+    },
+    {
+      "id": "elder_guardian",
+      "number": 86,
+      "name": "远古守卫者",
+      "figure": "spiny",
+      "width": 1.99,
+      "height": 1.99,
+      "eye": 1.46,
+      "health": 80,
+      "type": "minecraft:elder_guardian",
+      "main": "laser",
+      "alt": "fatigue",
+      "traits": [
+        "swim",
+        "spike_guard",
+        "flop",
+        "boss"
+      ]
+    },
+    {
+      "id": "wither",
+      "number": 87,
+      "name": "凋灵",
+      "figure": "wither",
+      "width": 0.95,
+      "height": 3.05,
+      "eye": 2.5,
+      "health": 100,
+      "type": "minecraft:wither",
+      "main": "wither_volley",
+      "alt": "",
+      "traits": [
+        "hover",
+        "boss",
+        "wither_phase",
+        "undead"
+      ]
+    },
+    {
+      "id": "ender_dragon",
+      "number": 88,
+      "name": "末影龙",
+      "figure": "dragon",
+      "width": 3.2,
+      "height": 2.8,
+      "eye": 2.27,
+      "health": 100,
+      "type": "minecraft:ender_dragon",
+      "main": "dragon_shot",
+      "alt": "dive",
+      "traits": [
+        "hover",
+        "boss",
+        "dragon_heal",
+        "dragon_crush"
+      ]
+    },
+    {
+      "id": "armor_stand",
+      "number": 89,
+      "name": "盔甲架",
+      "figure": "stand",
+      "width": 0.52,
+      "height": 1.94,
+      "eye": 1.58,
+      "health": 20,
+      "type": "minecraft:armor_stand",
+      "main": "stand_pose",
+      "alt": "cargo",
+      "traits": [
+        "stand_lock",
+        "display_gear"
+      ]
+    },
+    {
+      "id": "ender_crystal",
+      "number": 90,
+      "name": "末地水晶",
+      "figure": "crystal",
+      "width": 0.96,
+      "height": 1.47,
+      "eye": 0.99,
+      "health": 20,
+      "type": "minecraft:end_crystal",
+      "main": "",
+      "alt": "",
+      "traits": [
+        "crystal_heal",
+        "crystal_burst",
+        "float"
+      ]
+    },
+    {
+      "id": "boat",
+      "number": 91,
+      "name": "木船／竹筏",
+      "figure": "boat",
+      "width": 1.38,
+      "height": 0.58,
+      "eye": 0.46,
+      "health": 20,
+      "type": "minecraft:boat",
+      "main": "mount_toggle",
+      "alt": "",
+      "traits": [
+        "boat_transport"
+      ]
+    },
+    {
+      "id": "chest_boat",
+      "number": 91,
+      "name": "运输船／运输竹筏",
+      "figure": "boat",
+      "width": 1.38,
+      "height": 0.69,
+      "eye": 0.52,
+      "health": 20,
+      "type": "minecraft:chest_boat",
+      "main": "mount_toggle",
+      "alt": "cargo",
+      "traits": [
+        "boat_transport",
+        "cargo27"
+      ]
+    },
+    {
+      "id": "minecart",
+      "number": 92,
+      "name": "矿车",
+      "figure": "cart",
+      "width": 0.98,
+      "height": 0.7,
+      "eye": 0.52,
+      "health": 20,
+      "type": "minecraft:minecart",
+      "main": "rail_dash",
+      "alt": "",
+      "traits": [
+        "rails",
+        "rail_ride"
+      ]
+    },
+    {
+      "id": "chest_minecart",
+      "number": 92,
+      "name": "箱子矿车",
+      "figure": "cart",
+      "width": 0.98,
+      "height": 0.91,
+      "eye": 0.58,
+      "health": 20,
+      "type": "minecraft:chest_minecart",
+      "main": "rail_dash",
+      "alt": "cargo",
+      "traits": [
+        "rails",
+        "rail_ride",
+        "cargo27"
+      ]
+    },
+    {
+      "id": "hopper_minecart",
+      "number": 92,
+      "name": "漏斗矿车",
+      "figure": "cart",
+      "width": 0.98,
+      "height": 0.79,
+      "eye": 0.53,
+      "health": 20,
+      "type": "minecraft:hopper_minecart",
+      "main": "rail_dash",
+      "alt": "cargo",
+      "traits": [
+        "rails",
+        "rail_ride",
+        "cargo5",
+        "collect"
+      ]
+    },
+    {
+      "id": "tnt_minecart",
+      "number": 92,
+      "name": "TNT 矿车",
+      "figure": "cart",
+      "width": 0.98,
+      "height": 0.89,
+      "eye": 0.6,
+      "health": 20,
+      "type": "minecraft:tnt_minecart",
+      "main": "fuse",
+      "alt": "rail_dash",
+      "traits": [
+        "rails",
+        "rail_ride",
+        "rail_fuse"
+      ]
+    },
+    {
+      "id": "furnace_minecart",
+      "number": 92,
+      "name": "动力矿车",
+      "figure": "cart",
+      "width": 0.98,
+      "height": 0.87,
+      "eye": 0.55,
+      "health": 20,
+      "type": "minecraft:furnace_minecart",
+      "material": "minecraft:furnace",
+      "requires": "minecart",
+      "main": "fuel_rail",
+      "alt": "",
+      "traits": [
+        "rails",
+        "rail_ride"
+      ]
+    },
+    {
+      "id": "command_block_minecart",
+      "number": 92,
+      "name": "命令方块矿车",
+      "figure": "cart",
+      "width": 0.98,
+      "height": 0.91,
+      "eye": 0.57,
+      "health": 20,
+      "type": "minecraft:command_block_minecart",
+      "main": "rail_dash",
+      "alt": "",
+      "traits": [
+        "rails",
+        "rail_ride"
+      ]
+    },
+    {
+      "id": "tnt",
+      "number": 93,
+      "name": "点燃的 TNT",
+      "figure": "cube",
+      "width": 0.95,
+      "height": 0.95,
+      "eye": 0.7,
+      "health": 20,
+      "type": "minecraft:tnt",
+      "main": "",
+      "alt": "",
+      "traits": [
+        "entry_fuse"
+      ]
+    },
+    {
+      "id": "falling_block",
+      "number": 94,
+      "name": "下落方块",
+      "figure": "cube",
+      "width": 0.94,
+      "height": 0.94,
+      "eye": 0.7,
+      "health": 20,
+      "type": "minecraft:falling_block",
+      "main": "drop_weight",
+      "alt": "",
+      "traits": [
+        "fall_weight"
+      ]
+    },
+    {
+      "id": "xp_orb",
+      "number": 95,
+      "name": "经验球",
+      "figure": "orb",
+      "width": 0.27,
+      "height": 0.29,
+      "eye": 0.19,
+      "health": 20,
+      "type": "minecraft:experience_orb",
+      "main": "magnet",
+      "alt": "",
+      "traits": [
+        "float",
+        "luminous"
+      ]
+    },
+    {
+      "id": "item",
+      "number": 96,
+      "name": "掉落物",
+      "figure": "relic",
+      "width": 0.33,
+      "height": 0.37,
+      "eye": 0.24,
+      "health": 20,
+      "type": "minecraft:item",
+      "main": "bait",
+      "alt": "",
+      "traits": [
+        "float",
+        "pickup_bait"
+      ]
+    },
+    {
+      "id": "fireworks_rocket",
+      "number": 97,
+      "name": "烟花火箭",
+      "figure": "dart",
+      "width": 0.42,
+      "height": 0.66,
+      "eye": 0.4,
+      "health": 20,
+      "type": "minecraft:firework_rocket",
+      "item": "minecraft:firework_rocket",
+      "main": "fireworks",
+      "alt": "firework_color",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "arrow",
+      "number": 98,
+      "name": "箭矢",
+      "figure": "dart",
+      "width": 0.27,
+      "height": 0.43,
+      "eye": 0.28,
+      "health": 20,
+      "type": "minecraft:arrow",
+      "item": "minecraft:arrow",
+      "main": "self_arrow",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "thrown_trident",
+      "number": 98,
+      "name": "三叉戟",
+      "figure": "dart",
+      "width": 0.36,
+      "height": 0.67,
+      "eye": 0.43,
+      "health": 20,
+      "type": "minecraft:trident",
+      "item": "minecraft:trident",
+      "main": "riptide",
+      "alt": "",
+      "traits": [
+        "float",
+        "waterbreath"
+      ]
+    },
+    {
+      "id": "ender_pearl",
+      "number": 99,
+      "name": "末影珍珠",
+      "figure": "orb",
+      "width": 0.31,
+      "height": 0.34,
+      "eye": 0.21,
+      "health": 20,
+      "type": "minecraft:ender_pearl",
+      "item": "minecraft:ender_pearl",
+      "main": "self_pearl",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "eye_of_ender_signal",
+      "number": 99,
+      "name": "末影之眼",
+      "figure": "orb",
+      "width": 0.33,
+      "height": 0.35,
+      "eye": 0.22,
+      "health": 20,
+      "type": "minecraft:eye_of_ender",
+      "item": "minecraft:ender_eye",
+      "main": "stronghold",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "lightning_bolt",
+      "number": 100,
+      "name": "闪电束",
+      "figure": "lightning",
+      "width": 0.29,
+      "height": 0.77,
+      "eye": 0.45,
+      "health": 20,
+      "type": "minecraft:lightning_bolt",
+      "main": "strike",
+      "alt": "",
+      "traits": [
+        "luminous"
+      ]
+    },
+    {
+      "id": "area_effect_cloud",
+      "number": 101,
+      "name": "药水云／龙息云",
+      "figure": "cloud",
+      "width": 0.35,
+      "height": 0.29,
+      "eye": 0.19,
+      "health": 20,
+      "type": "minecraft:area_effect_cloud",
+      "main": "cloud_effect",
+      "alt": "",
+      "traits": [
+        "cloud_field"
+      ]
+    },
+    {
+      "id": "painting",
+      "number": 102,
+      "name": "画",
+      "figure": "frame",
+      "width": 0.5,
+      "height": 1,
+      "eye": 0.79,
+      "health": 20,
+      "type": "minecraft:painting",
+      "item": "minecraft:painting",
+      "main": "bait",
+      "alt": "",
+      "traits": [
+        "surface",
+        "wall_bait"
+      ]
+    },
+    {
+      "id": "frame",
+      "number": 102,
+      "name": "物品展示框",
+      "figure": "frame",
+      "width": 0.5,
+      "height": 0.65,
+      "eye": 0.47,
+      "health": 20,
+      "type": "minecraft:item_frame",
+      "item": "minecraft:item_frame",
+      "main": "cargo",
+      "alt": "",
+      "traits": [
+        "surface",
+        "display_frame"
+      ]
+    },
+    {
+      "id": "glow_frame",
+      "number": 102,
+      "name": "荧光展示框",
+      "figure": "frame",
+      "width": 0.5,
+      "height": 0.65,
+      "eye": 0.47,
+      "health": 20,
+      "type": "minecraft:glow_item_frame",
+      "item": "minecraft:glow_item_frame",
+      "main": "cargo",
+      "alt": "",
+      "traits": [
+        "surface",
+        "display_frame",
+        "luminous"
+      ]
+    },
+    {
+      "id": "snowball",
+      "number": 103,
+      "name": "雪球",
+      "figure": "orb",
+      "width": 0.28,
+      "height": 0.31,
+      "eye": 0.2,
+      "health": 20,
+      "type": "minecraft:snowball",
+      "item": "minecraft:snowball",
+      "main": "self_snow",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "egg",
+      "number": 104,
+      "name": "投出的蛋",
+      "figure": "orb",
+      "width": 0.24,
+      "height": 0.34,
+      "eye": 0.2,
+      "health": 20,
+      "type": "minecraft:egg",
+      "item": "minecraft:egg",
+      "main": "self_egg",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "xp_bottle",
+      "number": 105,
+      "name": "附魔之瓶",
+      "figure": "relic",
+      "width": 0.3,
+      "height": 0.4,
+      "eye": 0.26,
+      "health": 20,
+      "type": "minecraft:experience_bottle",
+      "item": "minecraft:experience_bottle",
+      "main": "self_xp",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "fishing_hook",
+      "number": 106,
+      "name": "钓鱼钩",
+      "figure": "relic",
+      "width": 0.27,
+      "height": 0.43,
+      "eye": 0.28,
+      "health": 20,
+      "type": "minecraft:fishing_bobber",
+      "item": "minecraft:fishing_rod",
+      "main": "self_hook",
+      "alt": "reel",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "llama_spit",
+      "number": 107,
+      "name": "羊驼唾沫",
+      "figure": "cloud",
+      "width": 0.34,
+      "height": 0.32,
+      "eye": 0.22,
+      "health": 20,
+      "type": "minecraft:llama_spit",
+      "main": "self_spit",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "fireball",
+      "number": 108,
+      "name": "恶魂火球",
+      "figure": "orb",
+      "width": 0.61,
+      "height": 0.66,
+      "eye": 0.43,
+      "health": 20,
+      "type": "minecraft:fireball",
+      "main": "self_fire",
+      "alt": "",
+      "traits": [
+        "fireproof",
+        "float"
+      ]
+    },
+    {
+      "id": "small_fireball",
+      "number": 109,
+      "name": "小火球",
+      "figure": "orb",
+      "width": 0.31,
+      "height": 0.36,
+      "eye": 0.23,
+      "health": 20,
+      "type": "minecraft:small_fireball",
+      "main": "self_ember",
+      "alt": "",
+      "traits": [
+        "fireproof",
+        "float"
+      ]
+    },
+    {
+      "id": "dragon_fireball",
+      "number": 110,
+      "name": "龙息弹",
+      "figure": "orb",
+      "width": 0.49,
+      "height": 0.52,
+      "eye": 0.35,
+      "health": 20,
+      "type": "minecraft:dragon_fireball",
+      "main": "self_dragon",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "wither_skull",
+      "number": 111,
+      "name": "黑色凋灵头颅",
+      "figure": "cube",
+      "width": 0.47,
+      "height": 0.47,
+      "eye": 0.33,
+      "health": 20,
+      "type": "minecraft:wither_skull",
+      "main": "self_skull",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "wither_skull_dangerous",
+      "number": 112,
+      "name": "蓝色凋灵头颅",
+      "figure": "cube",
+      "width": 0.52,
+      "height": 0.52,
+      "eye": 0.34,
+      "health": 20,
+      "type": "minecraft:wither_skull",
+      "main": "self_blue",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "shulker_bullet",
+      "number": 113,
+      "name": "潜影弹",
+      "figure": "spiny",
+      "width": 0.34,
+      "height": 0.36,
+      "eye": 0.27,
+      "health": 20,
+      "type": "minecraft:shulker_bullet",
+      "main": "self_seeker",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "wind_charge_projectile",
+      "number": 114,
+      "name": "风弹",
+      "figure": "wind",
+      "width": 0.34,
+      "height": 0.38,
+      "eye": 0.26,
+      "health": 20,
+      "main": "self_wind",
+      "alt": "",
+      "traits": [
+        "float"
+      ],
+      "type": "omniparticles:wind_charge_projectile",
+      "item": "omniparticles:wind_charge"
+    },
+    {
+      "id": "breeze_wind_charge_projectile",
+      "number": 115,
+      "name": "旋风人风弹",
+      "figure": "wind",
+      "width": 0.46,
+      "height": 0.49,
+      "eye": 0.34,
+      "health": 20,
+      "main": "self_breeze",
+      "alt": "",
+      "traits": [
+        "float"
+      ],
+      "type": "omniparticles:breeze_wind_charge_projectile"
+    },
+    {
+      "id": "splash_potion",
+      "number": 116,
+      "name": "喷溅药水",
+      "figure": "relic",
+      "width": 0.31,
+      "height": 0.39,
+      "eye": 0.25,
+      "health": 20,
+      "type": "minecraft:potion",
+      "item": "minecraft:splash_potion",
+      "main": "self_splash",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "lingering_potion",
+      "number": 117,
+      "name": "滞留药水",
+      "figure": "relic",
+      "width": 0.31,
+      "height": 0.39,
+      "eye": 0.25,
+      "health": 20,
+      "type": "minecraft:potion",
+      "item": "minecraft:lingering_potion",
+      "main": "self_lingering",
+      "alt": "",
+      "traits": [
+        "float"
+      ]
+    },
+    {
+      "id": "ominous_item_spawner",
+      "number": 118,
+      "name": "不祥之物生成器",
+      "figure": "crystal",
+      "width": 0.46,
+      "height": 0.67,
+      "eye": 0.47,
+      "health": 20,
+      "main": "ominous_drop",
+      "alt": "",
+      "traits": [
+        "float",
+        "luminous"
+      ]
+    },
+    {
+      "id": "evocation_fang",
+      "number": 119,
+      "name": "唤魔尖牙",
+      "figure": "fang",
+      "width": 0.54,
+      "height": 0.65,
+      "eye": 0.42,
+      "health": 20,
+      "type": "minecraft:evoker_fangs",
+      "main": "fang_bite",
+      "alt": "",
+      "traits": []
+    },
+    {
+      "id": "leash_knot",
+      "number": 120,
+      "name": "拴绳结",
+      "figure": "relic",
+      "width": 0.34,
+      "height": 0.39,
+      "eye": 0.26,
+      "health": 20,
+      "type": "minecraft:leash_knot",
+      "main": "leash_anchor",
+      "alt": "",
+      "traits": [
+        "surface"
+      ]
+    },
+    {
+      "id": "elder_guardian_ghost",
+      "number": 121,
+      "name": "远古守卫者虚影",
+      "figure": "spiny",
+      "width": 0.8,
+      "height": 0.82,
+      "eye": 0.6,
+      "health": 20,
+      "main": "fatigue",
+      "alt": "dash",
+      "traits": [
+        "hover"
+      ]
+    },
+    {
+      "id": "moving_block",
+      "number": 122,
+      "name": "活塞移动方块",
+      "figure": "cube",
+      "width": 0.92,
+      "height": 0.92,
+      "eye": 0.67,
+      "health": 20,
+      "type": "minecraft:falling_block",
+      "main": "push_cell",
+      "alt": "",
+      "traits": []
+    },
+    {
+      "id": "shield",
+      "number": 123,
+      "name": "盾牌",
+      "figure": "frame",
+      "width": 0.52,
+      "height": 1.08,
+      "eye": 0.75,
+      "health": 20,
+      "type": "minecraft:item",
+      "item": "minecraft:shield",
+      "main": "tuck",
+      "alt": "",
+      "traits": [
+        "shield_guard"
+      ]
+    }
+  ]
+}
