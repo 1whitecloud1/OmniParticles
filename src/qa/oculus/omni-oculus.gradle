@@ -1,0 +1,50 @@
+// Opt-in, local ForgeGradle investigation. No production runtime dependency or normal game files.
+import java.security.MessageDigest
+
+allprojects { p -> p.afterEvaluate {
+    if (p != p.rootProject || p.name != 'omniparticles' || !p.hasProperty('omniQa') || !p.hasProperty('omniPhase') || p.hasProperty('omniThirdPartyQa') || p.hasProperty('omniObserve'))
+        throw new GradleException('Oculus audit requires the OmniParticles root, -PomniQa -PomniPhase=... and no other test profile')
+    def profile = p.findProperty('omniOculusProfile') ?: 'off'
+    def allowed = [off:['ComplementaryReimagined_r5.4.zip','13af6c439ef8651916b18d2d658f134b07ce3c2e835d23d37d5d24c5d43284de'],
+                   complementary:['ComplementaryReimagined_r5.4.zip','13af6c439ef8651916b18d2d658f134b07ce3c2e835d23d37d5d24c5d43284de'],
+                   makeup:['MakeUp-UltraFast-9.1c.zip','b08000a015077d3b07e8da94f4a9e005e7f2a11d78230be8d44117cbb2ca7885']]
+    if(!allowed.containsKey(profile)) throw new GradleException("Unknown isolated Oculus audit profile: "+profile)
+    def verify = { File f, String wanted ->
+        if(!f.isFile()) throw new GradleException("Missing QA input "+f)
+        def digest=MessageDigest.getInstance('SHA-256')
+        f.withInputStream { stream -> byte[] buf=new byte[65536]; for(int n=stream.read(buf); n>=0; n=stream.read(buf)) {if(n)digest.update(buf,0,n)} }
+        if(digest.digest().encodeHex().toString()!=wanted) throw new GradleException("Unexpected SHA-256 "+f.name)
+    }
+    def root = new File(gradle.gradleUserHomeDir,'caches/forge_gradle/deobf_dependencies/poem/probe')
+    [oculus:'bdb4dc39185c1b829d84efa70d8a305990ca029e4c1aba43afe0fc5d08b6f632',
+     embeddium:'5a469a53c58b28a9c5d6f7828e50a7c68b760a9c84e74580c305cf9b18fde72f'].each { name, hash ->
+        def file=new File(root,name+'/1_mapped_official_1.20.1/'+name+'-1_mapped_official_1.20.1.jar')
+        verify(file,hash); p.dependencies.add('runtimeOnly',p.files(file))
+    }
+    // Override with -PomniOculusPacks=<directory> for external test fixtures.
+    def packs = p.file(p.findProperty('omniOculusPacks') ?: 'shaderpacks')
+    def pack = new File(packs, allowed[profile][0])
+    verify(pack,allowed[profile][1])
+    def game=p.file('run/omni-oculus/omni-qa')
+    p.sourceSets.main.java.srcDir 'src/qa/oculus/java'
+    p.sourceSets.main.resources.srcDir 'src/qa/oculus/resources'
+    p.minecraft.runs.client {
+        workingDirectory game
+        property 'omniparticles.audit.profile',profile
+        property 'omniparticles.audit.pack',profile=='off'?'off':pack.name
+        args '--mixin.config','omni-oculus-audit.mixins.json'
+        jvmArgs '-XX:ActiveProcessorCount=4'
+    }
+    p.tasks.matching { it.name=='runClient' }.configureEach {
+        doFirst {
+            File real=game.canonicalFile
+            if(real!=new File(p.projectDir.canonicalFile,'run/omni-oculus/omni-qa').absoluteFile) throw new GradleException('Refuse symlinked non-QA run directory')
+            new File(real,'config').mkdirs()
+            p.copy { from pack; into new File(real,'shaderpacks') }
+            new File(real,'config/oculus.properties').setText('enableShaders='+(profile!='off')+'\nshaderPack='+pack.name+'\n','UTF-8')
+            new File(real,'options.txt').setText('lang:en_us\nrenderDistance:8\nsimulationDistance:6\nmaxFps:60\npauseOnLostFocus:false\nguiScale:2\nonboardAccessibility:false\nenableVsync:false\n','UTF-8')
+            println 'OMNI_OCULUS_AUDIT isolated='+real+'  oculus=1.8.0 embeddium=0.3.31 profile='+profile+' pack='+pack.name
+        }
+        doLast { p.copy { from new File(game,'logs/latest.log'); into new File(p.buildDir,'reports/omni-oculus/'+profile) } }
+    }
+} }
