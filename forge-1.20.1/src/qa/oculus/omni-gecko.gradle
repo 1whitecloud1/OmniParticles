@@ -1,0 +1,60 @@
+// QA-only init script. Use the same pinned dependencies in both world-render controls.
+import java.security.MessageDigest
+
+allprojects { p -> p.afterEvaluate {
+    if (p != p.rootProject) return
+    def flags = ['omniQa', 'omniThirdPartyQa', 'omniGeckoQa', 'omniGeckoMobs']
+    if (p.name != 'omniparticles' || !flags.every { p.hasProperty(it) } ||
+            p.hasProperty('omniPlay') || p.hasProperty('omniObserve') ||
+            p.findProperty('omniPhase') != 'SHADER_EXTERNAL_MOB' ||
+            p.gradle.startParameter.taskNames != ['runClient'])
+        throw new GradleException('Gecko/Oculus fixture requires isolated SHADER_EXTERNAL_MOB runClient only')
+    def mode = p.findProperty('omniGeckoShaders')
+    if (!(mode in ['off','on'])) throw new GradleException('Set -PomniGeckoShaders=off or =on')
+    def verify = { File f, String wanted ->
+        if(!f.isFile()) throw new GradleException("Missing QA input "+f)
+        def digest=MessageDigest.getInstance('SHA-256')
+        f.withInputStream { stream -> byte[] buf=new byte[65536]; for(int n=stream.read(buf); n>=0; n=stream.read(buf)) {if(n)digest.update(buf,0,n)} }
+        if(digest.digest().encodeHex().toString()!=wanted) throw new GradleException("Unexpected SHA-256 "+f.name)
+    }
+    def root = new File(gradle.gradleUserHomeDir,'caches/forge_gradle/deobf_dependencies/poem/probe')
+    [oculus:'bdb4dc39185c1b829d84efa70d8a305990ca029e4c1aba43afe0fc5d08b6f632',
+     embeddium:'5a469a53c58b28a9c5d6f7828e50a7c68b760a9c84e74580c305cf9b18fde72f'].each { name, hash ->
+        def file=new File(root,name+'/1_mapped_official_1.20.1/'+name+'-1_mapped_official_1.20.1.jar')
+        verify(file,hash); p.dependencies.add('runtimeOnly',p.files(file))
+    }
+    def packName = 'photon_v1.3b.zip'
+    def pack = p.file('shaderpacks/' + packName)
+    def packHash = '120897768eaa8cb1f14a3e98f88dff009ae3204ee3b96904a4fe8586edfc1ead'
+    verify(pack,packHash)
+    def game = new File(p.projectDir.canonicalFile, 'run/omni-gecko-oculus/' + mode + '/omni-qa')
+    def checked = { File f ->
+        if (f.canonicalFile != f.absoluteFile) throw new GradleException('Refuse redirected fixture: ' + f)
+        f
+    }
+    p.minecraft.runs.client {
+        workingDirectory checked(game)
+        property 'omniparticles.geckoFixture.shaders', mode
+        jvmArgs '-XX:ActiveProcessorCount=4', '-Xmx3G'
+    }
+    p.tasks.matching { it.name == 'runClient' }.configureEach {
+        doFirst {
+            def config = checked(new File(checked(game),'config/oculus.properties'))
+            def local = checked(new File(game,'shaderpacks/' + packName))
+            def options = checked(new File(game,'options.txt'))
+            def overrides = checked(new File(local.parentFile,packName + '.txt'))
+            config.parentFile.mkdirs()
+            local.parentFile.mkdirs()
+            java.nio.file.Files.copy(pack.toPath(),local.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            verify(local,packHash)
+            // Photon low/medium disable entity shadows; pin this single QA-side override.
+            overrides.setText('ENTITY_SHADOWS=true\n','UTF-8')
+            def props = new Properties()
+            props.setProperty('enableShaders',(mode == 'on').toString())
+            props.setProperty('shaderPack',packName)
+            config.withOutputStream { props.store(it,'isolated GeckoLib/Oculus QA') }
+            options.setText('lang:en_us\nrenderDistance:8\nsimulationDistance:6\nmaxFps:60\npauseOnLostFocus:false\nguiScale:2\nonboardAccessibility:false\nenableVsync:false\n','UTF-8')
+            println 'OMNI_GECKO_OCULUS_FIXTURE requested='+mode+' entityShadows=true pack='+packName+' sha256='+packHash
+        }
+    }
+} }
