@@ -121,7 +121,8 @@ final class SqueezeMotion {
         if ("squeeze".equals(MorphSessions.current(p).style())) FormTransitions.style(p, "");
         if (before != null) {
             SqueezeTripWire.end(p);
-            if (!arrived) Forms.notice(p, "squeeze_changed");
+            if (arrived) com.whitecloud233.modid.omniparticles.growth.Growth.unlock(p, "small");
+            else Forms.notice(p, "squeeze_changed");
         }
     }
 

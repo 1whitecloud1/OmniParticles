@@ -37,7 +37,7 @@ public final class ElementSurplus {
         boolean enabled = !data.getBoolean(COMPRESSION);
         data.putBoolean(COMPRESSION,enabled);
         syncGrowth(player,load(player));
-        InfusionActions.notice(player,compressed(player) ? "盈余体型已压缩" : "盈余体型解除压缩");
+        InfusionActions.notice(player,compressed(player) ? "element.omniparticles.surplus.compressed" : "element.omniparticles.surplus.expanded");
     }
 
     private static boolean compressed(ServerPlayer player){
@@ -61,7 +61,7 @@ public final class ElementSurplus {
     public static int creditAmbient(ServerPlayer player, int value) {
         if (MorphSessions.current(player).nativeBody()) return 0;
         var ledger = load(player);
-        int accepted = ledger.creditAmbient(value, player.isCreative());
+        int accepted = ledger.creditAmbient(value, com.whitecloud233.modid.omniparticles.settings.RoomRules.party(player));
         int beforeStage = new Surplus(ledger.balance()-accepted,0).stage();
         if (accepted > 0) { save(player, ledger); syncGrowth(player,ledger); }
         if(ledger.stage()>beforeStage)SurplusVisuals.grow(player,ledger.stage());
@@ -76,10 +76,19 @@ public final class ElementSurplus {
         if (accepted > 0) {
             save(player, ledger);
             syncGrowth(player,ledger);
-            player.displayClientMessage(Component.literal("盈余 +" + accepted + "｜" + ledger.balance() + "/6000"), true);
+            player.displayClientMessage(Component.translatable("element.omniparticles.surplus.gain", accepted, ledger.balance()), true);
             if(ledger.stage()>previousStage)SurplusVisuals.grow(player,ledger.stage());
         }
         return accepted;
+    }
+
+    public static boolean spend(ServerPlayer player, int amount) {
+        if (amount == 0) return true;
+        var ledger = load(player);
+        if (!ledger.spend(amount)) return false;
+        save(player, ledger);
+        syncGrowth(player, ledger);
+        return true;
     }
 
     static int drainForPurge(ServerPlayer player) {

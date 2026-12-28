@@ -6,6 +6,8 @@ import com.whitecloud233.modid.omniparticles.form.MorphSessions;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.List;
+import java.util.function.Predicate;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,6 +28,10 @@ public final class ElementCombat {
     private static final Map<ServerLevel, World> LEVELS = new IdentityHashMap<>();
     private ElementCombat() {}
 
+    public static boolean isReaction(net.minecraft.world.damagesource.DamageSource source) {
+        return source.is(ReactionEffect.DAMAGE);
+    }
+
     static final class World {
         final Map<UUID, AuraLedger> ledgers = new HashMap<>();
         final ReactionTimeline timeline = new ReactionTimeline();
@@ -42,25 +48,57 @@ public final class ElementCombat {
         }
     }
 
+    public static boolean catalyst(ServerPlayer p, LivingEntity actor, Element element) {
+        World state = LEVELS.get(p.serverLevel());
+        if (state == null || element == null || actor == null) return false;
+        var row = state.ledgers.get(actor.getUUID());
+        return row != null && row.active(p.level().getGameTime()*3).stream().anyMatch(e -> e != element);
+    }
+
+    public static boolean wetted(ServerPlayer p, LivingEntity actor) {
+        World state = LEVELS.get(p.serverLevel());
+        return actor != null && (actor.isInWaterRainOrBubble() || state != null && state.hasAura(actor,Element.WATER));
+    }
+
     @SubscribeEvent
     public static void onHit(CombatHit hit) {
+        if (hit.separateContact()) return;
         var player = hit.getAttacker();
         var target = hit.getTarget();
         if (!(hit.getActualDamage() > 0) || !CombatRelations.eligible(player,target,false)
                 || MorphSessions.current(player).nativeBody()) return;
 
-        var level = player.serverLevel();
-        var state = LEVELS.computeIfAbsent(level, ignored -> new World());
-        state.status.breakCocoon(player,target);
-        state.recentlyFought.put(player.getUUID(),level.getGameTime()+40);
-        ElementSurplus.confirmedCombat(player);
-        CrossFormChain.contact(player);
+        recordHit(player, target, true);
         if (hit.hasCoatingSnapshot()) {
             var recipe = hit.coatingId() == null ? null : Element.byId(hit.coatingId()).orElse(null);
             applyCoat(player,target,hit.getPosition(),recipe,hit.coatingStrength());
         } else {
             afflict(player,target,hit.getPosition());
         }
+    }
+
+    private static void recordHit(ServerPlayer player, LivingEntity target, boolean heavy) {
+        var level = player.serverLevel();
+        var state = LEVELS.computeIfAbsent(level, ignored -> new World());
+        if (heavy) state.status.breakCocoon(player,target);
+        state.recentlyFought.put(player.getUUID(),level.getGameTime()+40);
+        ElementSurplus.confirmedCombat(player);
+        CrossFormChain.contact(player);
+    }
+
+    public static AuraLedger.Reading reading(LivingEntity target) {
+        var state = LEVELS.get(target.level());
+        var row = state == null ? null : state.ledgers.get(target.getUUID());
+        return row == null ? AuraLedger.Reading.EMPTY : row.reading(target.level().getGameTime() * 3);
+    }
+
+    /** An explicitly priced contact. Returns only reactions committed by this transition. */
+    public static List<AuraLedger.Trigger> contact(ServerPlayer player, LivingEntity target, net.minecraft.world.phys.Vec3 at,
+            Element element, float factor, boolean direct, boolean heavy, Predicate<LivingEntity> movement) {
+        if (at == null || MorphSessions.current(player).nativeBody() || !CombatRelations.eligible(player,target,direct))
+            return List.of();
+        recordHit(player, target, heavy);
+        return applyCoat(player, target, at, element, factor, movement);
     }
 
     /** Element contact from a committed active form action, not from a client-supplied hit. */
@@ -71,11 +109,16 @@ public final class ElementCombat {
     }
 
     private static void applyCoat(ServerPlayer player, LivingEntity target, net.minecraft.world.phys.Vec3 at, Element element, float factor) {
-        if (element == null || !Float.isFinite(factor) || factor<=0) return;
+        applyCoat(player, target, at, element, factor, ignored -> true);
+    }
+
+    private static List<AuraLedger.Trigger> applyCoat(ServerPlayer player, LivingEntity target, net.minecraft.world.phys.Vec3 at,
+                                                      Element element, float factor, Predicate<LivingEntity> movement) {
+        if (element == null || !Float.isFinite(factor) || factor<=0) return List.of();
         var level = player.serverLevel();
         var state = LEVELS.computeIfAbsent(level, ignored -> new World());
         var triggers = state.ledger(target).contact(level.getGameTime()*3,player.getUUID(),element);
-        if (triggers.isEmpty()) return;
+        if (triggers.isEmpty()) return triggers;
         int extra = 0;
         float reach = Math.min(3,factor);
         float power = reach * CrossFormChain.reactionFactor(player);
@@ -86,7 +129,7 @@ public final class ElementCombat {
             var electric=cast.reaction()==Reaction.ELECTRO_CONDUCT?ElectricConduct.plan(cast,state):null;
             var visualOrigin=cast.at();
             var visualEnd=i==0?(electric==null?ReactionShader.visualEnd(cast,visualOrigin):electric.tail()):null;
-            extra += ReactionEffects.perform(cast,state,i==0,electric);
+            extra += ReactionEffects.perform(cast,state,i==0,electric,movement);
             if (i==0) {
                 Reaction secondary=ternary ? triggers.get(1).reaction() : null;
                 ReactionShader.emit(cast,element,secondary,visualOrigin,visualEnd,electric==null?0:electric.rounds());
@@ -97,13 +140,14 @@ public final class ElementCombat {
         }
         ElementSurplus.creditCombat(player,(ternary ? 180 : 70) + extra,ternary);
         CrossFormChain.reaction(player,ternary);
+        return triggers;
     }
 
     static void surfaceReaction(ReactionEffect cast) {
         var state=LEVELS.computeIfAbsent(cast.level(), ignored -> new World());
         var electric=cast.reaction()==Reaction.ELECTRO_CONDUCT?ElectricConduct.plan(cast,state):null;
         var end=electric==null?ReactionShader.visualEnd(cast,cast.at()):electric.tail();
-        ReactionEffects.perform(cast,state,true,electric);
+        ReactionEffects.perform(cast,state,true,electric,ignored -> true);
         ReactionShader.emit(cast,cast.reaction().first(),null,cast.at(),end,electric==null?0:electric.rounds());
         ElementPackets.cue(cast,null);
     }

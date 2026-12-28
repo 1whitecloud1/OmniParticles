@@ -262,6 +262,7 @@ final class SwarmMotion {
             }
         }
         int harvested=WorkerFields.use(p,true);
+        if (harvested > 0) com.whitecloud233.modid.omniparticles.growth.Growth.unlock(p, "scout");
         gather(p);
         if (hits>0)Forms.formCredit(p,Math.min(125,hits*25),true);
         VariantHooks.emit(p,"worker_burst",middle,p.getLookAngle());
@@ -279,7 +280,7 @@ final class SwarmMotion {
         boolean activated=release || held>=10;
         double radius=(activated?5:4)*FormDimensions.effectiveScale(player,MorphSessions.current(player));
         AABB range = new AABB(center, center).inflate(radius);
-        int count = 0;
+        int count = 0, items = 0;
         for (var stack : player.level().getEntities(player,range,
                 e -> e.isAlive()&&(e instanceof ItemEntity||e instanceof net.minecraft.world.entity.ExperienceOrb
                     || e instanceof net.minecraft.world.entity.projectile.AbstractArrow
@@ -289,6 +290,8 @@ final class SwarmMotion {
             stack.setDeltaMovement(release ? view.scale(.85).add(0, .30, 0)
                     : center.subtract(stack.position()).normalize().scale(.26).add(0, .17, 0));
             stack.hurtMarked = true;
+            if (activated && stack instanceof ItemEntity && ++items == 3)
+                com.whitecloud233.modid.omniparticles.growth.Growth.unlock(player, "singularity");
             // Native item leases and pickup rules are untouched.
         }
         int hits=0;
@@ -341,7 +344,11 @@ final class SwarmMotion {
             if(actor instanceof ItemEntity item&&actor.distanceToSqr(p)<=2.25){
                 int before=item.getItem().getCount();
                 item.playerTouch(p);
-                if(!item.isAlive()||item.getItem().getCount()<before)Forms.formCredit(p,20,false);
+                if (!item.isAlive() || item.getItem().getCount() < before) {
+                    com.whitecloud233.modid.omniparticles.growth.Growth.unlock(p, "scout");
+                    com.whitecloud233.modid.omniparticles.growth.Growth.relay(p, "swarm");
+                    if (com.whitecloud233.modid.omniparticles.study.StudyHarvest.workerCredit(p,item)) Forms.formCredit(p,20,false);
+                }
             }
             limit--;
         }

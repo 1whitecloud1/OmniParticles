@@ -4,7 +4,12 @@ import com.whitecloud233.modid.omniparticles.combat.OrganTelemetry.WingPhase;
 import com.whitecloud233.modid.omniparticles.elements.Element;
 import com.whitecloud233.modid.omniparticles.elements.ElementSurplus;
 import net.minecraft.resources.ResourceLocation;
+import com.whitecloud233.modid.omniparticles.tuning.Tuning;
+import java.util.UUID;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -23,6 +28,9 @@ final class OrganWing {
     final FeatherFlights feathers = new FeatherFlights();
     private OrganSlots slots;
     private OrganShaderFx.Wake wake;
+    private WingRain rain;
+    private long weatherDue, shoreDue;
+    private boolean outdoors, shore, weatherFlap, readyReported;
     private boolean gust, flying, air;
     private int flaps;
     private WingPhase mode=WingPhase.READY;
@@ -62,10 +70,12 @@ final class OrganWing {
     }
 
     void detach(ServerPlayer player, boolean clear) {
+        if (clear || aiming()) clearRain(player);
         slots = null;
         stop();
         bare = shield = shieldReady = safe = soft = 0;
-        flaps = 0; air = false;
+        flaps = 0; air = weatherFlap = readyReported = outdoors = shore = false;
+        weatherDue = shoreDue = 0;
         if (clear) feathers.clear(player);
         else feathers.detach(player);
         if(wake!=null)OrganShaderFx.stop(player,OrganShaderFx.WING_WAKE);
@@ -74,7 +84,75 @@ final class OrganWing {
         speed(player,false);
     }
 
-    void resetMotion() { stop(); flaps = 0; air = false; }
+    void resetMotion() { stop(); flaps = 0; air = weatherFlap = false; }
+
+    boolean aiming() { return rain != null && rain.aiming(); }
+    boolean raining() { return rain != null; }
+    int objects() { return feathers.size() + (raining() ? 1 : 0); }
+
+    String secondary(ServerPlayer player) {
+        return WingRainRules.secondary(gust, feathers.stuck(), WingRain.outdoors(player));
+    }
+
+    String rainPhase(ServerPlayer owner, CombatCooldowns cd) {
+        if (!outdoors) return "ready";
+        int left = cd.remainingTicks(owner, WingRain.KEY);
+        return left > 0 ? "rain_wait_" + ((left + 19) / 20) : "rain_ready";
+    }
+
+    void rainFeedback(ServerPlayer owner, CombatCooldowns cd, long now) {
+        if (!outdoors || raining() || now < shield || gust || feathers.stuck() || free() <= 0
+                || readyReported || now % 6 != 0 || cd.cooling(owner, WingRain.KEY)) return;
+        readyReported = true;
+        CombatCooldowns.notice(owner, "combat.omniparticles.rain.ready");
+    }
+
+    void beginRain(ServerPlayer player, CombatCooldowns cd, long now, boolean blocked) {
+        WingRain cast = WingRain.begin(player, this, cd, now, blocked);
+        if (cast == null) return;
+        rain = cast;
+        stop();
+        flying = true;
+        airAt = flapAt = now;
+        pilot(WingPhase.FLIGHT, 0, false);
+    }
+
+    void cancelRain(ServerPlayer owner) {
+        if (aiming()) {
+            clearRain(owner);
+            stop();
+        }
+    }
+
+    private void clearRain(ServerPlayer owner) {
+        if (rain != null) OrganShaderFx.stop(owner, WingRainRules.SLOT);
+        rain = null;
+    }
+
+    private void hover(ServerPlayer player, long now) {
+        Vec3 before = player.getDeltaMovement();
+        double climb = Mth.clamp((rain.altitude() - player.getY()) * .34, -.15, .34);
+        double up = before.y + Mth.clamp(climb - before.y, -.22, .30);
+        SpecialMotion.velocity(player, new Vec3(before.x * .45, up, before.z * .45));
+        if (up >= -.2 && before.y >= -.3) soft = now + 2;
+        pilot(WingPhase.FLIGHT, 0, false);
+    }
+
+    private boolean nearShore(ServerPlayer player, long now) {
+        if (now >= shoreDue) {
+            shoreDue = now + SpecialMotion.ticks(9);
+            shore = false;
+            var below = player.blockPosition().below();
+            for (var direction : Direction.Plane.HORIZONTAL) {
+                var pos = below.relative(direction);
+                if (player.level().hasChunkAt(pos) && player.level().getFluidState(pos).is(FluidTags.WATER)) {
+                    shore = true;
+                    break;
+                }
+            }
+        }
+        return shore;
+    }
 
     private static int capacity(CombatTuning mod) { return mod.stage() >= 3 ? 20 : mod.stage() == 2 ? 16 : 12; }
 
@@ -109,7 +187,8 @@ final class OrganWing {
 
     void launch(ServerPlayer player, CombatCooldowns cd, int bits, long now) {
         if (slots == null || slots.free() == 0 || gust || shield > now || !SpecialMotion.allowed(player)
-                || player.isInWaterOrBubble() || !cd.ready(player,"wing_gust")) return;
+                || player.isInWaterOrBubble() || !cd.ready(player,"wing_gust")
+                || !com.whitecloud233.modid.omniparticles.growth.Growth.canFly(player)) return;
         cd.startTicks(player,"wing_gust",SpecialMotion.ticks(45));
         var mod = CombatTuning.now(player);
         Vec3 origin = player.position().add(0,.24,0), aim = SpecialMotion.steer(player,bits,true);
@@ -121,10 +200,11 @@ final class OrganWing {
         pilot(WingPhase.FLIGHT,up,true);
         if (mod.is(Element.PULSE)) safe = now + mod.duration(90);
         SpecialMotion.velocity(player,aim.scale(.72).add(0,up,0));
-        double radius = mod.radius(4.5);
+        double radius = mod.radius(Tuning.number(player, "gust_radius"));
+        float damage = (float) Tuning.number(player, "gust_damage");
         for (var target : CombatWorld.enemies(player,origin,radius))
             if (aim.dot(CombatWorld.center(target).subtract(origin).normalize()) > .35
-                    && CombatWorld.coated(player,target,"wings_gust",2,origin,false,false,mod))
+                    && CombatWorld.coated(player,target,"wings_gust",damage,origin,false,false,mod))
                 CombatWorld.push(target,origin,.7,.12);
         int destroyed = 0;
         for (var projectile : player.serverLevel().getEntitiesOfClass(Projectile.class,new AABB(origin,origin).inflate(radius),
@@ -174,14 +254,30 @@ final class OrganWing {
     }
 
     void tick(ServerPlayer player, long now, int bits, int edges, boolean deferMovement) {
+        // A locked sweep outlives a change of equipment. Never gate it on slots or the new pilot.
+        if (rain != null && !aiming() && !rain.tick(player, this, now, false)) clearRain(player);
         feathers.tick(player,now);
         if(wake!=null && !wake.visual(player,now))wake=null;
         if (slots == null) return;
         var mod = CombatTuning.now(player);
         boolean wet = player.isInWaterOrBubble();
-        int interval = SpecialMotion.ticks(18) - (mod.is(Element.STORM) && player.isInWaterOrRain() ? mod.duration(9) : 0);
+        if (now >= weatherDue) {
+            outdoors = WingRain.outdoors(player);
+            weatherDue = now + SpecialMotion.ticks(9);
+            if (!outdoors) readyReported = false;
+        }
+        boolean weather = mod.is(Element.STORM) && (wet || outdoors);
+        boolean charged = weather || mod.is(Element.STORM) && nearShore(player, now);
+        int interval = SpecialMotion.ticks(18) - (charged ? mod.duration(9) : 0);
         slots.advance(capacity(mod),0,false,now,Math.max(1,interval));
         speed(player,bare > now);
+        if (aiming()) {
+            if (!rain.tick(player, this, now, deferMovement || (bits & SpecialMotion.CROUCH) != 0)) clearRain(player);
+            else if (aiming()) {
+                hover(player, now);
+                return; // discard jump edges, not gaze, for the entire gather
+            } else readyReported = false;
+        }
         if (deferMovement || !SpecialMotion.allowed(player) || wet && !mod.is(Element.WATER) || slots.free() == 0) {
             stop(); return;
         }
@@ -189,7 +285,7 @@ final class OrganWing {
         boolean priorAir = air; air = !grounded;
         if (grounded && !wet) {
             if (priorAir && player.isShiftKeyDown() && (player.isSprinting() || player.fallDistance > 3f)) shield(player,mod,now);
-            stop(); flaps = 0;
+            stop(); flaps = 0; weatherFlap = false;
             return;
         }
         Vec3 before = player.getDeltaMovement();
@@ -207,10 +303,19 @@ final class OrganWing {
                 && (form.equals("swarm") || form.equals("ribbon"))) return;
         Vec3 aim = SpecialMotion.steer(player,bits,gust);
         boolean held=(bits&SpecialMotion.JUMP)!=0;
+        if (!wet && (gust || held || (edges & SpecialMotion.JUMP) != 0)
+                && !com.whitecloud233.modid.omniparticles.growth.Growth.canFly(player)) {
+            com.whitecloud233.modid.omniparticles.growth.Growth.power(player);
+            coast(now);
+            return;
+        }
         if((edges&SpecialMotion.JUMP)!=0&&!gust&&!wet) {
             // A tap and a hold share the impulse, but only a hold owns the cruise rhythm.
-            if(flaps<(mod.overdrive()?3:2)) {
-                ++flaps;flying=true;launchUntil=now+SpecialMotion.ticks(6);altitude=Double.NaN;coast=0;
+            boolean bonus = weather && !weatherFlap;
+            if (bonus || flaps < (mod.overdrive() ? 3 : 2)) {
+                if (bonus) weatherFlap = true;
+                else ++flaps;
+                flying=true;launchUntil=now+SpecialMotion.ticks(6);altitude=Double.NaN;coast=0;
                 flapAt=now;airAt=held?now:-1;
                 double lift=.42+.2*slots.count()/slots.maximum();
                 pilot(held?WingPhase.FLIGHT:WingPhase.FLAP,lift,held&&player.isSprinting());
@@ -229,9 +334,20 @@ final class OrganWing {
             airAt=-1;flying=true;speed=.58;up=aim.lengthSqr()>.01?player.getLookAngle().y*.58:before.y;
             if (now % 20 == 0) player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING,40,0));
         } else if (gust || flying && held) {
+            if (!com.whitecloud233.modid.omniparticles.growth.Growth.power(player)) {
+                coast(now);
+                SpecialMotion.velocity(player, new Vec3(before.x, Math.max(-.16, Math.min(0, before.y)), before.z));
+                return;
+            }
             phase=WingPhase.FLIGHT;
             if(airAt<0)airAt=now;
             flying = true;
+            if (!gust && CombatLinks.steady(player)) {
+                altitude = player.getY();
+                SpecialMotion.velocity(player, Vec3.ZERO);
+                pilot(WingPhase.FLIGHT,0,false);
+                return;
+            }
             double tilt = player.getLookAngle().y;
             double t = Math.max(0,(Math.abs(tilt)-.13)/.87);
             if (t > 0) altitude = Double.NaN;

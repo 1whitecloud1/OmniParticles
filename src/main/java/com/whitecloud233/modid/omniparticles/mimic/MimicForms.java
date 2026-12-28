@@ -2,12 +2,14 @@ package com.whitecloud233.modid.omniparticles.mimic;
 
 import com.whitecloud233.modid.omniparticles.form.MorphSessions;
 import com.whitecloud233.modid.omniparticles.form.MorphState;
+import com.whitecloud233.modid.omniparticles.growth.Growth;
 import com.whitecloud233.modid.omniparticles.network.OmniIntents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -61,9 +63,21 @@ public final class MimicForms {
 
     static boolean locked(ServerPlayer p) { return GRID.containsKey(p); }
 
+    public static String species(ServerPlayer p) {
+        if (!ENTITY.equals(MorphSessions.current(p).form())) return "";
+        var id = net.minecraft.resources.ResourceLocation.tryParse(MimicMemory.active(p).getString("Type"));
+        return id != null && "minecraft".equals(id.getNamespace()) ? id.getPath() : "";
+    }
+
+    /** Upkeep forms do not also receive the ordinary passive mass refill. */
+    public static boolean heavy(ServerPlayer p) {
+        return MimicGrowth.drain(MimicHabitat.active(p)) > 0 && Growth.enabled(p);
+    }
+
     public static boolean reflectsArrow(ServerPlayer p) {
         var species=MimicHabitat.active(p);
-        return species!=null && species.has("reflect_arrow");
+        return species!=null && (species.has("reflect_arrow") || species.has("shell_guard")
+            && ("shell".equals(MimicAppearance.posture(MimicMemory.active(p)))));
     }
 
     static boolean mimic(String form) { return BLOCK.equals(form) || ENTITY.equals(form); }
@@ -76,12 +90,16 @@ public final class MimicForms {
         }
         if (!MimicAppearance.usable(tag)) return false;
         CompoundTag previous = MimicMemory.active(player);
+        var before = MorphSessions.current(player);
         MimicMemory.select(player, tag);
         String version = Integer.toHexString(tag.hashCode());
         boolean accepted;
         ENTERING.add(player);
         try { accepted = MorphSessions.transition(player, MimicAppearance.form(tag), 1F, version); }
-        finally { ENTERING.remove(player); }
+        catch (RuntimeException failure) {
+            if (MorphSessions.current(player) == before) MimicMemory.select(player, previous);
+            throw failure;
+        } finally { ENTERING.remove(player); }
         if (!accepted) {
             MimicMemory.select(player, previous);
             return false;
@@ -98,14 +116,17 @@ public final class MimicForms {
         return true;
     }
 
-    static boolean manualEnter(ServerPlayer player,CompoundTag tag){
-        if(!enter(player,tag))return false;AutoEcology.manual(player);return true;
+    static boolean manualEnter(ServerPlayer player, CompoundTag tag) {
+        if (!MimicGrowth.change(player, tag, false)) return false;
+        AutoEcology.manual(player);
+        return true;
     }
 
     private static boolean allow(ServerPlayer player, MorphState before, MorphState candidate) {
         CompoundTag tag = MimicMemory.active(player);
+        if (!candidate.form().equals(MimicAppearance.form(tag)) || !MimicAppearance.usable(tag)) return false;
+        if (!ENTERING.contains(player) && before.nativeBody() && !MimicUpkeep.restore(player, tag)) return false;
         return (!player.isPassenger() || AutoEcology.boatDiveInProgress(player)) && !player.isVehicle() && candidate.scale() == 1F
-            && candidate.form().equals(MimicAppearance.form(tag)) && MimicAppearance.usable(tag)
             && fits(player, tag, player.position());
     }
 
@@ -119,22 +140,28 @@ public final class MimicForms {
     private static void next(ServerPlayer player, String arg, OmniIntents.Phase phase) {
         if (phase != OmniIntents.Phase.PRESS && phase != OmniIntents.Phase.TAP) return;
         ListTag list = MimicMemory.catalog(player);
-        if (list.isEmpty()) { MimicSampling.notify(player, "长按采样键，对准同一实体 0.6 秒后登记"); return; }
+        if (list.isEmpty()) { MimicSampling.notify(player, "mimic.omniparticles.form.learn"); return; }
         int current = -1;
         if (ENTITY.equals(MorphSessions.current(player).form())) {
             String id = MimicAppearance.key(MimicMemory.active(player));
             for (int i = 0; i < list.size(); i++)
                 if (id.equals(MimicAppearance.key(list.getCompound(i)))) { current = i; break; }
         }
+        boolean paid = Growth.enabled(player);
         for (int i = 1; i <= list.size(); i++) {
             CompoundTag tag = list.getCompound((current + i) % list.size());
             if (!ENTITY.equals(MimicAppearance.form(tag)) || !MimicAppearance.usable(tag)) continue;
+            if (paid) {
+                if (!fits(player, tag, player.position()) || !Growth.canMimic(player, MimicGrowth.target(tag), MimicGrowth.kind(tag))) continue;
+                manualEnter(player, tag);
+                return; // Never purchase another entry on a refused order.
+            }
             if (manualEnter(player, tag)) {
-                MimicSampling.notify(player, "拟态：" + MimicAppearance.label(tag).getString());
+                MimicSampling.notify(player, "mimic.omniparticles.form.changed", MimicAppearance.label(tag));
                 return;
             }
         }
-        MimicSampling.notify(player, "已登记的形态暂不可用或周围净空不足");
+        MimicSampling.notify(player, "mimic.omniparticles.form.unavailable");
     }
 
     private static void lock(ServerPlayer player, String ignored, OmniIntents.Phase phase) {
@@ -142,7 +169,7 @@ public final class MimicForms {
         if (GRID.remove(player) != null) {
             StationVisitors.revoke(player);
             MimicCircuits.release(player);
-            MimicSampling.notify(player, "已解除锁格");
+            MimicSampling.notify(player, "mimic.omniparticles.grid.release");
             return;
         }
         BlockPos cell = player.blockPosition();
@@ -150,14 +177,14 @@ public final class MimicForms {
         if (!player.onGround() || Math.abs(target.y - player.getY()) > .07
             || !player.level().getBlockState(cell.below()).isFaceSturdy(player.level(), cell.below(), net.minecraft.core.Direction.UP)
             || !fits(player, MimicMemory.active(player), target)) {
-            MimicSampling.notify(player, "请移至有落脚空间的平整地面");
+            MimicSampling.notify(player, "mimic.omniparticles.grid.ground");
             return;
         }
         player.connection.teleport(target.x, target.y, target.z, player.getYRot(), player.getXRot());
         player.setDeltaMovement(Vec3.ZERO);
         GRID.put(player, target);
         MimicSampling.notify(player, StationVisitors.supported(MimicBlockEffects.current(player))
-                ? "已锁格，潜行按副动作可向同队共享工作站" : "已锁格，再按一次解除");
+                ? "mimic.omniparticles.grid.share" : "mimic.omniparticles.grid.lock");
     }
 
     private static void changed(MorphSessions.Change change) {
@@ -179,7 +206,8 @@ public final class MimicForms {
         CompoundTag tag = after ? MimicMemory.active(player) : new CompoundTag();
         if (after) {
             for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(48),
-                    m -> m.getTarget() == player && disguised(player, m))) mob.setTarget(null);
+                    m -> m.getTarget() == player || m.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, player)))
+                forgetMaskedTarget(mob, player);
         }
         if (!player.hasDisconnected()) MimicSync.publish(player, tag);
     }
@@ -191,7 +219,16 @@ public final class MimicForms {
         return MimicHabitat.disguised(player, mob);
     }
 
-    @SubscribeEvent
+    private static void forgetMaskedTarget(Mob mob, ServerPlayer player) {
+        if (!disguised(player, mob)) return;
+        var brain = mob.getBrain();
+        if (brain.isMemoryValue(MemoryModuleType.ATTACK_TARGET, player))
+            brain.eraseMemory(MemoryModuleType.ATTACK_TARGET);
+        if (mob.getTarget() == player) mob.setTarget(null);
+        mob.getNavigation().stop();
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     public static void targeting(LivingChangeTargetEvent event) {
         if (event.getNewAboutToBeSetTarget() instanceof ServerPlayer player && event.getEntity() instanceof Mob mob
                 && disguised(player, mob)) event.setNewAboutToBeSetTarget(null);
@@ -217,6 +254,7 @@ public final class MimicForms {
     public static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         MimicSampling.tick(player);
+        MimicUpkeep.tick(player);
         MimicVisitorActions.tick(player);
         MimicVisitorArmor.tick(player);
         MimicEntityActions.tick(player);
@@ -309,7 +347,19 @@ public final class MimicForms {
         if (event.getEntity() instanceof ServerPlayer player) cleanup(player);
     }
 
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void bossHit(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+        if (event.getNewDamage() > 0 && event.getEntity() instanceof ServerPlayer p)
+            MimicUpkeep.hit(p, event.getSource().getEntity());
+    }
+
+    @SubscribeEvent
+    public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) MimicUpkeep.clear(p);
+    }
+
     private static void cleanup(ServerPlayer player) {
+        MimicUpkeep.clear(player);
         MimicVisitorActions.clear(player);
         MimicVisitorArmor.clear(player);
         GRID.remove(player);

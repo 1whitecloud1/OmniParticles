@@ -18,7 +18,6 @@ public final class CrossFormChain {
     private static final int[] SURPLUS = {0,20,35,55,80,120};
     private static final float[] POWER = {1,1,1,1.1f,1.2f,1.2f};
     private static final float[] COOLDOWN = {1,1,.85f,.75f,.65f,.55f};
-    private static final String[] LABELS = {"","一相","二相","三相","四相","万象共鸣"};
 
     private CrossFormChain() {}
     private static final class Chain {
@@ -63,6 +62,7 @@ public final class CrossFormChain {
         if (row.lastHit == time && form.equals(row.last)) return;
         if (row.pending.equals(form) && !form.equals(row.last) && row.combatUntil > time) {
             advance(player,row,1);
+            com.whitecloud233.modid.omniparticles.growth.Growth.relay(player, form);
             ElementSurplus.creditCombat(player,25,false);
         }
         row.pending = "";
@@ -89,7 +89,7 @@ public final class CrossFormChain {
                 ElementSurplus.creditCombat(player,SURPLUS[before],false);
             }
         }
-        if (before != current) player.displayClientMessage(Component.literal("跨态连招 · "+LABELS[current]),true);
+        if (before != current) player.displayClientMessage(Component.translatable("element.omniparticles.chain." + current),true);
         if (current == 5 && before < 5 && time >= row.maxEffect) {
             row.maxEffect = time + 160;
             var level = player.serverLevel();

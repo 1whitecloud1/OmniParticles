@@ -14,7 +14,7 @@ import java.util.List;
 public final class MorphSettingsScreen extends Screen {
     private static String tr(String key){return Component.translatable(key).getString();}
     private final Screen parent;private final BedrockUiScene scene=new BedrockUiScene("morph_menu");
-    private static final List<String> FILTERS=List.of("drawer.omniparticles.settings.1","drawer.omniparticles.settings.2","drawer.omniparticles.settings.3","drawer.omniparticles.settings.4","drawer.omniparticles.settings.5");
+    private static final List<String> FILTERS=List.of("drawer.omniparticles.settings.1","drawer.omniparticles.settings.coop");
     private boolean device;private int filter,page; private String down="";private List<Row> rows=List.of();
     private record Row(String key,String label,String kind,boolean available,String marker){}
     public MorphSettingsScreen(String section,Screen parent){super(Component.translatable("drawer.omniparticles.settings.6"));this.parent=parent;device="touch".equals(section);}
@@ -27,12 +27,12 @@ public final class MorphSettingsScreen extends Screen {
         var result=new ArrayList<Row>();
         if(device){for(var r:LayoutChoices.ROWS)result.add(new Row(r.id(),tr(r.label())+"  "+LayoutPrefs.caption(r.id()),"layout",true,"cycle"));}
         else {
-            String group=filter==0?"":AutoPreferences.ROWS.get(filter-1).id();
+            String group=filter==0?"":"coop";
             for(var r:AutoPreferences.ROWS)if(r.group().equals(group))
                 result.add(new Row(r.id(),tr(r.label())+" · "+(!RoomView.ready()?"…":RoomView.auto(r.id())?tr("drawer.omniparticles.settings.7"):tr("drawer.omniparticles.settings.8")),"auto",RoomView.writable(),!RoomView.ready()?"cycle":RoomView.auto(r.id())?"on":"off"));
-            if(RoomView.host()&&(filter==0||group.equals("terrain")))
+            if(RoomView.host()&&filter==0)
                 result.add(new Row("absorb_breaks_blocks",tr("drawer.omniparticles.absorb")+" · "+(RoomView.absorb()?tr("drawer.omniparticles.settings.7"):tr("drawer.omniparticles.settings.8")),"room",true,RoomView.absorb()?"on":"off"));
-            if(RoomView.host()&&(filter==0||group.equals("work")))
+            if(RoomView.host()&&filter==0)
                 result.add(new Row("swell_decay",tr("drawer.omniparticles.decay")+" · "+RoomView.decayLabel(),"room",true,switch(RoomView.decayOverride()){case 1->"on";case 0->"off";default->"cycle";}));
         }
         return result;
@@ -45,7 +45,7 @@ public final class MorphSettingsScreen extends Screen {
         for(String k:List.of("blocks","entities","star","variant","choose","selection","pick_hint","traits","shell","core",
            "mode","terrain","friendly_damage","room_label","shell_ray","core_ray","shell_book","core_book","free","loadout","preview","deck_journal","deck_recipes"))visible(k,false);
         for(String k:List.of("deck_settings","auto","touch","back"))visible(k,true);
-        visible("auto/mark",!device);visible("touch/mark",device);visible("prev",pages>1);visible("next",pages>1);visible("filter",!device);visible("all",!device);
+        visible("auto/mark",!device);visible("touch/mark",device);visible("prev",pages>1);visible("next",pages>1);visible("filter",!device);visible("all",!device&&filter==0);
         label("title",tr("drawer.omniparticles.settings.6"));label("page",(page+1)+" / "+pages);label("filter/caption",tr(FILTERS.get(filter)));
         label("deck_settings/note",device?tr("drawer.omniparticles.settings.9"):tr("drawer.omniparticles.settings.10"));
         for(int i=0;i<8;i++){String id="row"+i;int j=page*8+i;visible(id,j<rows.size());if(j>=rows.size())continue;

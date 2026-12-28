@@ -27,7 +27,10 @@ final class OrganHalo {
         int slots, power, pulse;
         long born, end, next, visualSent=Long.MIN_VALUE;
         CombatTuning mod;
-        boolean heal;
+        boolean heal, beamBonus;
+        boolean active(ServerPlayer owner, long now) {
+            return !heal && now < Math.min(end,born+40) && CombatWorld.canHit(owner,target,false);
+        }
         Mark(LivingEntity target,int visual) { this.target=target;this.visual=visual; }
     }
     private static final class Ring {
@@ -121,12 +124,39 @@ final class OrganHalo {
         else if (slots != null) slots.give(bits);
     }
 
+    boolean consumeMark(ServerPlayer p, LivingEntity target) {
+        for (var mark : marks) {
+            if (mark.target == target && mark.beamBonus && mark.active(p,SpecialMotion.now(p))) {
+                mark.beamBonus = false;
+                OrganShaderFx.beam(p,p.position(),target.position(),OrganShaderFx.VOLLEY,1,mark.mod);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    Vec3 steer(ServerPlayer p, Vec3 start, Vec3 aim, double reach) {
+        if (guarding()) return aim;
+        double best=.995;
+        Vec3 result=aim;
+        for (var mark : marks) {
+            if (!mark.active(p,SpecialMotion.now(p))) continue;
+            Vec3 eye=mark.target.getEyePosition(), delta=eye.subtract(start);
+            double score=delta.normalize().dot(aim);
+            if (score>best && delta.lengthSqr()<=reach*reach && CombatWorld.clear(p,start,eye)) {
+                best=score;
+                result=delta.normalize();
+            }
+        }
+        return result;
+    }
+
     void toggle(ServerPlayer owner, CombatCooldowns cd, long now) {
         if (slots == null || !cd.ready(owner,"halo_mode")) return;
         cd.startTicks(owner,"halo_mode",SpecialMotion.ticks(10));
         guard = !guard;
         if(ring!=null) {ring.guard=guard;show(owner,ring,now);}
-        CombatCooldowns.notice(owner,guard ? "背生神环 · 守护" : "背生神环 · 进攻");
+        CombatCooldowns.notice(owner,guard ? "combat.omniparticles.halo.guard" : "combat.omniparticles.halo.attack");
         CombatFx.sound(owner,owner.position(),SoundEvents.AMETHYST_BLOCK_CHIME,.65f,guard?.85f:1.35f);
     }
 
@@ -152,7 +182,13 @@ final class OrganHalo {
         if (slots == null || slots.free()==0 || ring != null) return;
         var mod = CombatTuning.now(owner);
         LivingEntity target = CombatWorld.aimed(owner,mod.radius(18),.96);
-        if (target == null) return;
+        if (target == null) {
+            if (cd.ready(owner,"prism_mark") && com.whitecloud233.modid.omniparticles.study.ArmsStudies.practice(owner,"halo",mod.radius(18))) {
+                cd.startTicks(owner,"prism_mark",SpecialMotion.ticks(60));
+                shotAt = now;
+            }
+            return;
+        }
         var group = marks.stream().filter(mark -> mark.target == target && !mark.heal).findFirst().orElse(null);
         int room = group == null ? (marks.size() < 3 ? 3 : 0) : 3 - Integer.bitCount(group.slots);
         if (room <= 0 || !cd.ready(owner,"prism_mark")) return;
@@ -161,6 +197,7 @@ final class OrganHalo {
         int stolen = slots.take(room,now);
         group.slots |= stolen; group.power = Integer.bitCount(stolen);
         group.born = now;
+        group.beamBonus = true;
         shotAt=now;
         group.end = now + (mod.is(Element.AMBER) ? mod.duration(90) : SpecialMotion.ticks(60));
         group.pulse = 1;
@@ -212,6 +249,7 @@ final class OrganHalo {
         Vec3 impact=shot.position(), at=ring==null?owner.position():ring.at;
         var attacker=shot.getOwner();
         blockAt=now; alertDirection=impact.subtract(owner.position()).normalize();
+        if (protectedActor == owner) com.whitecloud233.modid.omniparticles.study.ArmsStudies.blocked(owner,alertDirection);
         OrganProjectiles.stop(owner,shot,defend && mod.is(Element.PULSE));
         OrganShaderFx.beam(owner,at,impact,OrganShaderFx.PARRY,1,mod);
         if(slots!=null && foreignSlots.getAsInt()+objects()<OrganArsenal.PROXY_LIMIT)

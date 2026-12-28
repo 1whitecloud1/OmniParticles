@@ -92,10 +92,10 @@ final class AttachmentPose {
         if(rows[0]!=null){
             var r=rows[0];var t=r.pose();
             var wing=WingPilotPose.frame(p,r,motion,now,yaw,worn[0]);int form=wing.lane;
-            int mods=coat(r);
+            int mods=wing.opening>0?8:coat(r); // white overdrive is purely visual
             u[2][3]=form|(wing.flash<<2)|(form==3?128:0)|(Math.max(0,(r.wingMax()-12)/4)<<8)
                 |(mods<<10)|(wing.spread<<15)|(wing.drive<<20);
-            u[3][0]=r.wings();
+            u[3][0]=r.wings()|(wing.opening<<20);
             int shield=form==2?lim(now-t.shieldUntil()*1.5+18,31):31;
             int bare=now<t.bareUntil()*1.5?unit(1-(t.bareUntil()*1.5-now)/75.,63):0;
             u[3][1]=shield|(wing.bank<<5)|(bare<<10)|wing.twist;

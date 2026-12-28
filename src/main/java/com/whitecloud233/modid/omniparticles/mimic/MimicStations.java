@@ -1,6 +1,5 @@
 package com.whitecloud233.modid.omniparticles.mimic;
 
-import com.whitecloud233.modid.omniparticles.form.MorphSessions;
 import com.whitecloud233.modid.omniparticles.network.OmniIntents;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -29,7 +28,12 @@ final class MimicStations {
         if (player.containerMenu != player.inventoryMenu || !player.isAlive()) return;
         var snapshot = MimicAppearance.block(MimicMemory.active(player), false);
         Block block = snapshot.getBlock();
-        String kind = MimicBlockKinds.of(snapshot);
+        String kind = MimicBlockEffects.current(player);
+        if (kind.isEmpty()) {
+            MimicSampling.notify(player, MimicBlockKinds.of(snapshot).isEmpty()
+                    ? "mimic.omniparticles.station.appearance" : "mimic.omniparticles.growth.facade");
+            return;
+        }
         if (MimicBlockEffects.act(player, kind, false)) return;
         openStation(player, block, kind);
     }
@@ -37,10 +41,15 @@ final class MimicStations {
     static void secondary(ServerPlayer player, String arg, OmniIntents.Phase phase) {
         if ((phase != OmniIntents.Phase.PRESS && phase != OmniIntents.Phase.TAP) || player.containerMenu != player.inventoryMenu) return;
         var snapshot = MimicAppearance.block(MimicMemory.active(player), false);
-        String kind = MimicBlockKinds.of(snapshot);
+        String kind = MimicBlockEffects.current(player);
+        if (kind.isEmpty()) {
+            MimicSampling.notify(player, MimicBlockKinds.of(snapshot).isEmpty()
+                    ? "mimic.omniparticles.station.appearance" : "mimic.omniparticles.growth.facade");
+            return;
+        }
         if (StationVisitors.toggle(player,kind)) return;
         if (kind.equals("dropper") || kind.equals("dispenser")) openStation(player, snapshot.getBlock(),kind);
-        else if (!MimicBlockEffects.act(player,kind,true)) MimicSampling.notify(player,"当前方块没有副动作");
+        else if (!MimicBlockEffects.act(player,kind,true)) MimicSampling.notify(player,"mimic.omniparticles.station.secondary");
     }
 
     static void openStation(ServerPlayer player, Block block, String kind) {
@@ -48,6 +57,7 @@ final class MimicStations {
     }
 
     static void openStation(ServerPlayer viewer, ServerPlayer player, Block block, String kind) {
+        if (kind.isEmpty() || !kind.equals(MimicBlockEffects.current(player))) return;
         ContainerLevelAccess access = ContainerLevelAccess.create(player.serverLevel(), player.blockPosition());
         final ServerPlayer stationOwner = player;
         MenuConstructor factory;
@@ -104,7 +114,7 @@ final class MimicStations {
                 @Override public boolean stillValid(Player viewer) { return available(viewer, stationOwner); }
             };
         } else {
-            MimicSampling.notify(player, "当前方块仅支持外观与锁格");
+            MimicSampling.notify(player, "mimic.omniparticles.station.appearance");
             return;
         }
         open(viewer, factory, block.getName());
@@ -148,8 +158,7 @@ final class MimicStations {
 
     private static boolean available(Player viewer, ServerPlayer owner) {
         if (viewer!=owner) return StationVisitors.valid(viewer,owner);
-        return viewer == owner && owner.isAlive() && !owner.isSpectator()
-            && MimicForms.mimic(MorphSessions.current(owner).form());
+        return owner.isAlive() && !owner.isSpectator() && !MimicBlockEffects.current(owner).isEmpty();
     }
 
     static SimpleContainer owned(ServerPlayer player, String kind, int size) {

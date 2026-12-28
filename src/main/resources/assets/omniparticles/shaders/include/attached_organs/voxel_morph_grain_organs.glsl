@@ -237,7 +237,22 @@ void organWings(inout Look look, Grain g, Motion m, Frame f) {
         wingStir(d,motion,index,time);
         if (driveCode>=0. && driveCode<21.) wingFlash(d,el,w.side,driveCode);
         // Over dive: three stacked pairs, each a third of the particles.
-        if (over>.5 && layer<2.5) wingLayer(w,imod(index,3.));
+        if (over>.5 && layer<2.5) {
+            float pair=imod(index,3.);
+            wingLayer(w,pair);
+            // The awakening unfolds the existing white fan from its shoulder.
+            // Preserve the artist's particle table, wing joints and feather slots.
+            float opening=field(f.data.x,1048576.,16.)/15.;
+            if (opening>0.) {
+                float rise=smoothstep(pair*.13,.72+pair*.13,opening);
+                w.scale*=1.+1.55*rise;
+                w.root.y+=(1.-pair)*6.*rise;
+                w.lift+=(1.-pair)*.145*rise;
+                w.sweep+=.16*(1.-rise);
+                d.color=mix(d.color,vec3(.92,.98,1.),.32*rise);
+                d.glow=1.;
+            }
+        }
         if (el<.5) {
             vec3 grey=vec3(dot(source,vec3(.3,.59,.11)));
             d.color*=mix(vec3(1.),mix(grey,source,.6)*.55+.55,.30);

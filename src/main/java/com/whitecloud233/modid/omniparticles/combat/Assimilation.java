@@ -31,6 +31,7 @@ public final class Assimilation {
     static boolean marked(ServerLevel level,LivingEntity mob){var r=LEVELS.get(level);return r!=null&&r.live.containsKey(mob.getUUID());}
     private static final class Body {
         final LivingEntity actor;
+        final Set<UUID> sampled = new HashSet<>();
         final int tier;
         final MobParticleSpecies.Look look;
         final float sourceWidth,sourceHeight;
@@ -86,9 +87,8 @@ public final class Assimilation {
             var level=b.actor.level();var start=b.pos.add(0,.24,0);
             var ground=level.clip(new ClipContext(start,b.pos.add(0,-5,0),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,b.actor));
             b.floor=ground.getType()==HitResult.Type.BLOCK?ground.getLocation().y:b.pos.y;
-            // Visual port only: keep the existing Java eligibility; a confirmed owner kill
-            // may pay once when collected. This deliberately does not import a new hostile-only balance rule.
-            b.reward=killer==b.owner&&b.owner.isAlive()&&!MorphSessions.current(b.owner).nativeBody();
+            b.reward=killer==b.owner&&b.owner.isAlive()&&!MorphSessions.current(b.owner).nativeBody()
+                    && b.actor instanceof net.minecraft.world.entity.monster.Enemy;
             b.mode=PILE;b.born=now;b.until=now+240;b.beam=-1000;b.contact=null;piles.add(b);
         }
     }
@@ -120,6 +120,7 @@ public final class Assimilation {
                 b.guard-=dmg;
                 if(b.guard>1e-5f&&!beam&&!breaker){if(!actor.isAlive())room.scatter(b,now,caster);return;}
                 b.mode=LIVE;b.born=now;b.until=now;
+                com.whitecloud233.modid.omniparticles.study.ArmsStudies.broken(caster, actor);
             }
             long renew=Math.max(b.until,now+(beam?120:70));b.until=b.tier>0?Math.min(renew,b.born+120):renew;
             if(beam){b.beam=now;b.loss=Math.max(b.loss,1-actor.getHealth()/Math.max(.0001f,actor.getMaxHealth()));}
@@ -129,9 +130,17 @@ public final class Assimilation {
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void contact(CombatHit e){
         var p=e.getAttacker();var a=e.getTarget();MobDamageBridge.semantic(p,a);
-        if(!micro(p))return;String name=e.getSkill();
-        paid(p.serverLevel(),p,a,p.position(),e.getActualDamage(),p.level().getGameTime(),name.equals("deconstruct"),
-             name.equals("claw_slam")||name.equals("singularity_nova"),e.getPosition());
+        if(!micro(p))return;String name=e.action();
+        paid(p.serverLevel(),p,a,p.position(),e.getActualDamage(),p.level().getGameTime(),name.equals("deconstruct")||name.equals("deconstruct_arc"),
+             name.equals("claw_slam")||name.equals("singularity_nova")||name.equals("cannon_meteor")||name.equals("reaction"),e.getPosition());
+    }
+    static boolean availableSample(ServerPlayer p, UUID actor, boolean consume) {
+        var room = LEVELS.get(p.serverLevel());
+        var live = room == null ? null : room.live.get(actor);
+        if (live == null || live.mode != LIVE || live.until <= p.level().getGameTime() || !live.actor.isAlive()
+                || live.owner != p || live.sampled.contains(p.getUUID())) return false;
+        if (consume) live.sampled.add(p.getUUID());
+        return true;
     }
     static void layers(ServerPlayer source,LivingEntity actor,int count){
         var room=LEVELS.get(source.serverLevel());if(room!=null){
@@ -145,7 +154,10 @@ public final class Assimilation {
         // Native death occurs inside hurt(); wait for final skill/vanilla damage receipt.
         if(b!=null)room.deaths.put(b.actor.getUUID(),new Death(b,level.getGameTime(),e.getSource().getEntity()));
     }
-    static void collect(ServerPlayer owner,Vec3 at,double radius){collect(owner,at,radius,true);}
+    static void collect(ServerPlayer owner,Vec3 at,double radius){
+        com.whitecloud233.modid.omniparticles.study.PracticeTarget.collect(owner,at,radius,false);
+        collect(owner,at,radius,true);
+    }
     private static void collect(ServerPlayer owner,Vec3 at,double radius,boolean core){
         var room=LEVELS.get(owner.serverLevel());if(room==null)return;long now=owner.level().getGameTime();
         for(var pile:room.piles){

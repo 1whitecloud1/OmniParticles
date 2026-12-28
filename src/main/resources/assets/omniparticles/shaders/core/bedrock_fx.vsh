@@ -10115,7 +10115,7 @@ void clawStir(inout Mite d, float i, float time, out float glow) {
 // BEGIN ORIGINAL voxel_morph_fx_organs.h
 // mode 32: what the organs leave outside the body. 256 cubes per proxy, drawn as thin plates
 // and strokes. param: 0 feathers, 1 wing gusts, 2 prisms, 3 halo ward, 4 halo beams,
-// 5 claw slash, 6 claw slam, 7 claw ground. Needs voxel_morph_organ_shapes.h.
+// 5 claw slash, 6 claw slam, 7 claw ground, 8 wing rain. Needs voxel_morph_organ_shapes.h.
 
 // What this cube was asked to be. GLSL inlines every call, so a branch only records its wish
 // and organEffect draws it once at the end: 1 plate, 2 element glyph, 3 stroke of a prism.
@@ -11331,6 +11331,121 @@ void organDust(inout Bit bit, Fx f, bool plate) {
     fxSpark(bit,f,at,size,ink,bit.glow);
 }
 
+// BEGIN ORIGINAL voxel_morph_fx_wing_rain.h
+// Mode 32, parameter 8. The existing wing mesh handles the three pairs.
+// One proxy carries two broken aureoles and 1392 drops. Age is in beats: gather, turn, sweep, bloom.
+// a: heading and width + 128*element. b, c.xyz: seven wall distances in pixels.
+// c.w: range + 1024*half height. See client/grains/wing_rain.py.
+float rainStop(Fx f, float lane) {
+    if (lane<3.5) return lane<1.5 ? (lane<.5?f.b.x:f.b.y) : (lane<2.5?f.b.z:f.b.w);
+    return lane<4.5?f.c.x:(lane<5.5?f.c.y:f.c.z);
+}
+
+// A tapered, camera-facing shard with its long axis fixed in world space.
+// Fade by narrowing the shard: the particle material writes depth.
+void rainFacet(inout Bit bit, Fx f, vec3 p, vec3 axis, float len, float width, vec3 ink) {
+    vec3 eye=(WORLDVIEW*vec4(-p.x,24.-p.y,p.z,1.)).xyz;
+    float nearEye=smoothstep(9.,58.,length(eye)/max(.00001,length(WORLDVIEW[0].xyz)));
+    if (width*nearEye<.035 || len<.04) { bit.gone=true; return; }
+    vec2 uv=faceUV(f.face,f.corner);
+    vec3 u=eyeRight(), v=eyeUp(), n=cross(u,v);
+    vec3 minor=cross(n,axis);
+    float projected=length(minor);
+    minor=projected>.001?minor/projected:v;
+    // A needle pointing straight at the eye keeps a small visible tip.
+    vec3 major=axis*len+cross(minor,n)*width*max(0.,1.-projected*5.);
+    bit.center=p+(.25*nearEye)*(major*(uv.x+uv.y)+minor*width*(uv.y-uv.x));
+    bit.halfSize=vec3(0.);
+    bit.whole=true;
+    bit.color=ink;
+    bit.glow=1.;
+}
+
+void wingRain(inout Bit bit, Fx f) {
+    float t=f.age, i=f.id, k=f.face;
+    vec3 d=f.a.xyz;
+    vec3 side=length(d.xz)>.001?normalize(vec3(-d.z,0.,d.x)):vec3(1.,0.,0.);
+    vec3 up=cross(side,d);
+    float width=mod(f.a.w,128.), height=floor(f.c.w/1024.), reach=mod(f.c.w,1024.);
+    float el=floor(f.a.w/128.);
+    vec3 frost=vec3(.36,.81,1.), pearl=vec3(.96,1.,1.);
+    vec3 accent=el<.5?vec3(1.,.80,.39):wingTone(el,2.);
+    vec3 ink=mix(frost,accent,el<.5?0.:.32);
+    float fire=smoothstep(2.,2.28,t);
+
+    // Two engraved rings pass through each other, then flash out from the lock.
+    if (i<24.) {
+        float j=6.*i+k, ring=floor(j/72.), index=mod(j,72.);
+        float angle=index*PI/36.+(ring-.5)*(t*1.25+fire*2.);
+        vec3 radial=side*cos(angle)+up*sin(angle);
+        vec3 tangent=up*cos(angle)-side*sin(angle);
+        float radius=(22.+ring*16.)*smoothstep(.04,.65,t)+fire*width*.94;
+        float size=smoothstep(.08,.56,t)*(1.-smoothstep(2.04,2.48,t));
+        bool mark=mod(index,6.)<.5;
+        vec3 p=radial*radius-d*(3.+ring*3.-fire*29.);
+        rainFacet(bit,f,p,mark?radial:tangent,mark?8.+ring*6.:radius*.125,
+                  size*(mark?2.5:1.5),mark?accent:mix(ink,pearl,.35+ring*.6));
+        return;
+    }
+
+    // The seed never depends on time: once a drop stops it stays put. A wave
+    // crosses each rank, tipping the drops toward the captured sight vector.
+    float index=(i-24.)*6.+k, lane=mod(index,7.);
+    vec3 seed=grainSeed(index+179.);
+    float x=(lane+seed.x)/7.*2.-1.;
+    float brake=clamp(t*1.8-seed.y*.32,0.,1.);
+    float align=smoothstep(1.+.27*abs(x),1.68+.27*abs(x),t);
+    float flash=1.-smoothstep(0.,.12,abs(align-.8));
+    vec3 down=vec3(0.,-1.,0.);
+    vec3 blade=normalize(mix(down,d,align)+side*(.19*sin(PI*align)));
+    float front=clamp(t-2.,0.,1.);
+    float stopAt=rainStop(f,lane);
+    float y=seed.y*2.-1.;
+    float z=4.+seed.z*40.;
+    float travel=min(stopAt,max(z,front*reach));
+    vec3 p=side*x*width+up*y*height+d*travel;
+    p+=vec3(0.,(1.-brake)*(1.-brake)*height*3.,0.);
+    p+=(1.-align)*(up*(y*.38+.38)*height+side*x*(.43-y*y*.56)*width+d*(seed.x-.5)*65.);
+    float wake=sin(PI*front);
+    float glint=pow(max(0.,cos(17.*t+seed.x*45.)),24.)*brake*(1.-align);
+    float len=mix(10.-brake*7.4+glint*3.,12.+seed.x*7.,align)+wake*(22.+seed.z*38.);
+    float size=(.54+seed.z*.64+glint*.95)*smoothstep(0.,.15+seed.z*.32,t);
+    vec3 color=mix(ink,pearl,.15+.85*seed.z);
+    color=mix(color,accent,flash*.84+glint*.54);
+    float hit=front*reach-stopAt;
+    if (hit>=0. && t>=2.) {
+        // Rosettes, broken tips and drifting flecks at each lane's own wall.
+        float age=t-2.-stopAt/reach;
+        float tier=floor(seed.y*3.);
+        vec3 bud=grainSeed(3.*lane+tier+66.);
+        float bloom=smoothstep(0.,.29+bud.x*.12,age);
+        float fade=1.-smoothstep(.32+bud.z*.32,1.,age);
+        float angle=floor(seed.z*6.)*PI/3.+bud.x*PI+seed.x*.30;
+        vec3 flower=side*cos(angle)+up*sin(angle);
+        vec3 stem=side*((lane+.24+bud.x*.5)/7.*2.-1.)*width+d*stopAt;
+        stem+=up*(tier-1.+(bud.y-.5)*.91)*height*.76;
+        vec3 spike=normalize(flower-d*(.25+seed.y*.8));
+        float r=(3.+seed.x*12.)*(.44+bud.z*.83);
+        p=mix(p,stem+spike*r*bloom,smoothstep(0.,.16,age));
+        blade=spike;
+        len=(3.+r*bloom)*fade;
+        size=(1.+2.5*seed.y)*fade;
+        color=mix(seed.x<.22?accent:ink,pearl,1.-bloom*.85*seed.x);
+        if (seed.x>.74) {
+            p+=spike*(age*26.)-up*(age*age*31.);
+            len=(1.+seed.z*5.)*fade;
+            size=1.6*fade;
+            color=mix(accent,pearl,seed.z);
+        }
+    } else if (t>2.) {
+        // Keep the leading tips on the near side of a wall.
+        len=min(len,2.*travel);
+        p-=d*len*.5;
+    }
+    rainFacet(bit,f,p,blade,len,size,color);
+}
+// END ORIGINAL voxel_morph_fx_wing_rain.h
+
 void organEffect(inout Bit bit, Fx f) {
     // The wide ones thin out within four blocks of anybody's eyes; quills and prisms do not.
     if ((f.param>.5 && f.param<1.5) || f.param>2.5) bit.shy=true;
@@ -11351,8 +11466,11 @@ void organEffect(inout Bit bit, Fx f) {
     organSlam(bit,f);
 #elif OMNI_FIXED_PARAM == 7
     organGround(bit,f);
+#elif OMNI_FIXED_PARAM == 8
+    wingRain(bit,f); return;
 #endif
 #else
+    if (f.param>7.5) { wingRain(bit,f); return; }
     if (f.param<.5) organFeathers(bit,f);
     else if (f.param<1.5) organGust(bit,f);
     else if (f.param<2.5) organPrisms(bit,f);
@@ -11724,21 +11842,7 @@ void main() {
     // small for the first-person view.
     bool built=abs(f.mode-23.)<.5 && f.param>5.5 && f.c.w>.5;
     vec3 seen=(WORLDVIEW*vec4(-bit.center.x,24.-bit.center.y,bit.center.z,1.)).xyz;
-    float modelUnit=max(length(WORLDVIEW[0].xyz),.000001);
-    float pixels=length(seen)/modelUnit;
-    if (abs(f.mode-9.)<.5 && f.id<104.) {
-        // Only the cyan survey burst and ring may pass through the pilot's eye. Keep
-        // their projected size bounded near the camera, without hiding any finds.
-        float depth=-seen.z/modelUnit;
-        if (depth<=1.6) return;
-        float radius=length(bit.halfSize)+.5*length(bit.stretch);
-        float safeRadius=min(.5*(depth-1.6),depth*mix(.055,.18,smoothstep(12.,40.,pixels)));
-        float keep=min(1.,safeRadius/max(radius,.0001));
-        bit.halfSize*=keep;
-        bit.stretch*=keep;
-        bit.alpha*=smoothstep(1.6,9.,pixels);
-        if (bit.alpha<.02) return;
-    }
+    float pixels=length(seen)/max(length(WORLDVIEW[0].xyz),.000001);
     if (own || bit.shy || ((burst || abs(f.mode-27.)<.5 || abs(f.mode-29.)<.5) && !thing && !bit.whole && !built)) {
         // Within four blocks of anyone's eyes the cubes of the bursts and fields thin out, so a
         // shell sweeping past the camera does not wall off the view: the caster's, a team

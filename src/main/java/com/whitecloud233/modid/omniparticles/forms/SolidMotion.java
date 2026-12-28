@@ -2,6 +2,9 @@ package com.whitecloud233.modid.omniparticles.forms;
 
 import com.whitecloud233.modid.omniparticles.form.MorphSessions;
 import com.whitecloud233.modid.omniparticles.form.MorphState;
+import com.whitecloud233.modid.omniparticles.growth.Growth;
+import com.whitecloud233.modid.omniparticles.study.ArmsStudies;
+import com.whitecloud233.modid.omniparticles.study.MotionStudies;
 import com.whitecloud233.modid.omniparticles.variants.VariantHooks;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -37,10 +40,39 @@ final class SolidMotion {
 
     private record Chip(String material, int count, Vec3 position, long until) {}
 
+    int plates() { return plates; }
+
+    boolean unloadPlate(ServerPlayer p) {
+        if (plates <= 0 || plates == 1 && !FormTransitions.style(p, "core")) return false;
+        --plates;
+        VariantHooks.emit(p, "plate_state", p.position(), null, null, plates);
+        return true;
+    }
+
+    private void filled(ServerPlayer p) {
+        Growth.unlock(p, "claw");
+        Growth.relay(p, "shell");
+    }
+
+    boolean studyRoll(ServerPlayer p, Vec3 tangent) {
+        if (tangent == null || !Double.isFinite(tangent.horizontalDistanceSqr()) || tangent.horizontalDistanceSqr() < 1e-6
+                || !FormTransitions.style(p, "rolling")) return false;
+        roll = FormPhysics.flat(tangent);
+        speed = .8;
+        rollUntil = p.level().getGameTime() + 72;
+        rollHits.clear();
+        rollCredit = 0;
+        FormPhysics.motion(p, roll.scale(.52).add(0, Math.max(.09, p.getDeltaMovement().y), 0));
+        return true;
+    }
+
     boolean action(ServerPlayer p, BaseForm form, boolean primary, int held) {
         if (form == BaseForm.SHELL) return primary ? buildShell(p) : burst(p);
         if (form == BaseForm.CUBE && !primary && held >= 10) return brace(p);
         if (form == BaseForm.BALL && !primary) {
+            var prior = MorphSessions.current(p);
+            if (!Growth.preflight(p, "cube", false) || !FormTransitions.base(p, prior,
+                    new MorphState("cube", prior.scale(), "", prior.since()))) return false;
             VariantHooks.emit(p,"brake");
             cargo.unload(p);
             if (!Forms.select(p, BaseForm.CUBE.id())) return false;
@@ -68,9 +100,15 @@ final class SolidMotion {
 
     boolean brace(ServerPlayer p) {
         if ("braced".equals(MorphSessions.current(p).style())) {
-            brace = null;
+            boolean witnessed = groundedBrace(p);
             boolean changed=FormTransitions.style(p, "");
-            if(changed)VariantHooks.emit(p,"unbrace");
+            if (changed) {
+                brace = null;
+                VariantHooks.emit(p,"unbrace");
+                Vec3 pos = p.position();
+                if (witnessed && Growth.known(p, "deconstruct") && FormDimensions.clear(p,
+                        new AABB(pos.x-.95, pos.y, pos.z-.95, pos.x+.95, pos.y+1.9, pos.z+.95))) Growth.unlock(p, "big");
+            }
             return changed;
         }
         if (!FormPhysics.support(p, p.getBoundingBox())) {
@@ -79,6 +117,7 @@ final class SolidMotion {
         }
         if (!FormTransitions.style(p, "braced")) return false;
         brace = p.position();
+        Growth.unlock(p, "deconstruct");
         VariantHooks.emit(p,"brace");
         FormPhysics.motion(p, Vec3.ZERO);
         return true;
@@ -116,6 +155,7 @@ final class SolidMotion {
             if(n>plates && plates==0 && active.style().equals("core")) {
                 if(!FormTransitions.style(p,chip==null?"wood":chip.material()))return;
             }
+            if (n > plates && n == max) filled(p);
             plates=n;
         }
     }
@@ -147,6 +187,11 @@ final class SolidMotion {
                 roll = new Vec3(hitX || !hitZ ? -roll.x : roll.x, 0, hitZ || !hitX ? -roll.z : roll.z).normalize();
                 speed=VariantHooks.emit(p,"bounce",p.position(),roll,null,speed*(FormDimensions.effectiveScale(p,MorphSessions.current(p))<1?1.08:.65));
                 speed=Math.max(.15,Math.min(3.4,speed));
+                AABB contact = box.move(step.scale(i));
+                if (FormDimensions.loaded(p.level(), contact) && p.level().getBlockCollisions(p, contact.deflate(1e-5)).iterator().hasNext()) {
+                    Growth.unlock(p, "wall_hit");
+                    roll = MotionStudies.bounced(p, roll, speed);
+                }
                 next = roll.scale(speed);
                 FormShaderCues.ballBounce(p,bounceFace);
                 break;
@@ -181,13 +226,14 @@ final class SolidMotion {
         speed *= p.isInWater() ? .90 : p.onGround() ? .9695 : .985;
     }
 
-    void spring(ServerPlayer p, Vec3 forward, long now) {
-        if (!"ball".equals(MorphSessions.current(p).form()) || speed <= 0) return;
+    boolean spring(ServerPlayer p, Vec3 forward, long now) {
+        if (!"ball".equals(MorphSessions.current(p).form()) || speed <= 0) return false;
         speed = Math.min(1.95, speed * 1.25 + .20);
         Vec3 direction = forward.lengthSqr() > .1 ? forward : roll;
         FormPhysics.motion(p, direction.scale(speed).add(0, .58, 0));
         rollUntil = Math.max(rollUntil, now + 12);
         FormShaderCues.ballBounce(p,new Vec3(0,-1,0));
+        return true;
     }
 
     private boolean buildShell(ServerPlayer p) {
@@ -212,6 +258,7 @@ final class SolidMotion {
             }
             if(plates==0&&now>=nextShellCredit){nextShellCredit=now+200;Forms.formCredit(p,40,false);}
             plates = scale > 1 ? 5 : 3;
+            filled(p);
             VariantHooks.emit(p,"plate_state",p.position(),null,null,plates);
             FormShaderCues.shellCollect(p,Vec3.atCenterOf(at),material,plates,false);
             return true;
@@ -227,6 +274,7 @@ final class SolidMotion {
         Vec3 origin=chip.position();
         FormShaderCues.shellCollect(p,chip.position(),chip.material(),chip.count(),true);
         plates=Math.min(max,plates+chip.count());
+        if (plates == max) filled(p);
         chip=null;
         VariantHooks.emit(p,"regrowth_credit",p.position(),null,null,1);
         VariantHooks.emit(p,"plate_state",p.position(),null,null,plates);
@@ -283,7 +331,10 @@ final class SolidMotion {
         chip = new Chip(style, Math.min(5, previous + used), p.position(), now + 100);
         var attacker=source.getEntity() instanceof net.minecraft.world.entity.LivingEntity living?living:null;
         VariantHooks.emit(p,"chip",p.position(),null,attacker,used);
-        if (attacker!=null&&FormPhysics.validTarget(p,attacker,false))Forms.formCredit(p,Math.min(165,used*55),true);
+        if (attacker != null && FormPhysics.validTarget(p, attacker, false)) {
+            ArmsStudies.blocked(p, attacker.position().subtract(p.position()));
+            Forms.formCredit(p,Math.min(165,used*55),true);
+        }
         if (plates == 0) FormTransitions.style(p, "core");
         Vec3 threat=source.getSourcePosition();
         FormShaderCues.shellGuard(p,threat==null?p.getLookAngle():threat.subtract(p.position()),style,used);

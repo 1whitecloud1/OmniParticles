@@ -48,6 +48,15 @@ final class MobParticleFrames {
             return new Frame(new float[]{r.tile(),r.scale(),collapse,r.mode()},pair(pixels(r.impulse().scale(.85),yaw),(float)(16*(r.floor()-r.pos().y))),
                     pair(target,gather),pair(via,(pose+(r.rainbow()?128:0))+.5f*fade),0,pose,1,collapse,gather);
         }
+        if (mob == null) {
+            float age = unit((tick-r.born())/7.0);
+            float hit = unit((tick-r.hit())*1.5/14.);
+            float packed = hit + 2*Math.round(15*r.power()) + 32*Math.round(15*age);
+            Vec3 pull = tick-r.beam()<6 ? toward(pos,chest,yaw) : Vec3.ZERO;
+            float loss = r.beam()<0 ? 0 : (.09f+.66f*unit(r.loss()))*smooth((r.until()-tick)*.075)*age;
+            return new Frame(new float[]{r.tile(),r.scale(),(float)(tick/20.),2f},new float[4],pair(pull,loss),
+                    pair(pixels(new Vec3(0,r.height()*.56,-r.width()*.5),yaw),packed),0,0,hit,0,0);
+        }
         track.update(mob);
         float lookX=Mth.lerp(partial,mob.xRotO,mob.getXRot()),rel=Mth.wrapDegrees(Mth.rotLerp(partial,mob.yHeadRotO,mob.yHeadRot)-yaw);
         int flags=(mob.isInWater()?8:0)+16*(Math.round(Mth.clamp(lookX,-75,75))&255)+4096*(Math.round(Mth.clamp(rel,-65,65))&255)+1048576*track.medium;

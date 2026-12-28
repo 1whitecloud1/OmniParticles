@@ -62,6 +62,12 @@ public final class Surplus {
         return Math.max(0,incoming-absorbed);
     }
 
+    public boolean spend(int amount) {
+        if (amount < 0 || amount > balance) return false;
+        balance -= amount;
+        return true;
+    }
+
     public int drain() {
         int old = balance;
         balance = 0;

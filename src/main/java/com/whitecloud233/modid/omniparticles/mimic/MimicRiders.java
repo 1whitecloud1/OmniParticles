@@ -1,6 +1,7 @@
 package com.whitecloud233.modid.omniparticles.mimic;
 
 import com.whitecloud233.modid.omniparticles.form.MorphSessions;
+import com.whitecloud233.modid.omniparticles.growth.Growth;
 import com.whitecloud233.modid.omniparticles.settings.AutoPreferences;
 import com.whitecloud233.modid.omniparticles.settings.PlayerRelations;
 import com.whitecloud233.modid.omniparticles.coop.RescueTether;
@@ -32,9 +33,9 @@ public final class MimicRiders {
         OPEN.put(owner, enabled);
         if (!enabled) {
             owner.ejectPassengers();
-            MimicSampling.notify(owner,"已关闭搭乘");
+            MimicSampling.notify(owner,"mimic.omniparticles.ride.off");
         } else {
-            MimicSampling.notify(owner,"可搭乘：队友右键上船");
+            MimicSampling.notify(owner,"mimic.omniparticles.ride.on");
         }
         return true;
     }
@@ -63,8 +64,8 @@ public final class MimicRiders {
             return definition!=null&&visit(owner,guest,definition);
         }
         if(!"human".equals(state.form())||state.scale()!=1f||!AutoEcology.shoreReady(owner)
-                ||Forms.transiting(owner))return false;
-        // The exact Bedrock Nautilus entity does not exist in Java 1.20.1.
+                ||Forms.transiting(owner)||!acceptsRiders(owner)||owner.distanceToSqr(guest)>20.25||!owner.hasLineOfSight(guest))return false;
+        // Use the supported aquatic mount on this version.
         String biome=owner.level().getBiome(owner.blockPosition()).unwrapKey()
                 .map(k->k.location().getPath()).orElse("");
         String[] choices=owner.isInWater()?new String[]{"dolphin"}:
@@ -74,10 +75,16 @@ public final class MimicRiders {
             var look=AutoEcology.look(owner,key,false);
             if(look==null||!MimicAppearance.usable(look))continue;
             var definition=MimicDefinitions.species(key);
-            if(definition==null||!definition.present()||!MimicForms.manualEnter(owner,look.copy()))continue;
-            if(visit(owner,guest,definition)){CONVOY.put(owner,key);return true;}
-            if(!Forms.select(owner,"human"))CONVOY.put(owner,key);
-            return false;
+            if(definition==null||!definition.present())continue;
+            boolean committed = Growth.mimic(owner,
+                    MimicGrowth.target(look), MimicGrowth.kind(look), true, () -> {
+                        if (!MimicForms.enter(owner, look)) return false;
+                        // A denied native mount that rolls back to human must not spend the owner's mass.
+                        if (!visit(owner, guest, definition) && Forms.select(owner, "human")) return false;
+                        CONVOY.put(owner, key);
+                        return true;
+                    });
+            if (committed) return guest.getVehicle() == owner;
         }
         return false;
     }

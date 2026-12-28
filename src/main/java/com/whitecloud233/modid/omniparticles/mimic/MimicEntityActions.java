@@ -53,11 +53,11 @@ final class MimicEntityActions {
                 long elapsed=now-held.time;
                 if(elapsed>=charge&&elapsed<=160||action.equals("mount_jump")&&elapsed>=0&&elapsed<=160)
                     invoke(p,shape,action,Math.min(1F,elapsed/(float)charge));
-                else MimicSampling.notify(p,"已取消蓄力");
+                else MimicSampling.notify(p,"mimic.omniparticles.ability.cancel");
             }
         } else if(phase==OmniIntents.Phase.PRESS||phase==OmniIntents.Phase.TAP) {
             if(charge==0)invoke(p,shape,action,1);
-            else MimicSampling.notify(p,"请使用实体主／副动作键按住蓄力");
+            else MimicSampling.notify(p,"mimic.omniparticles.ability.charge");
         }
     }
 
@@ -79,10 +79,10 @@ final class MimicEntityActions {
         var rates=MimicMemory.traits(p);
         long now=p.serverLevel().getGameTime();
         String key="cooldown/"+action;
-        if(rates.getLong(key)>now) {MimicSampling.notify(p,"能力冷却中");return;}
+        if(rates.getLong(key)>now) {MimicSampling.notify(p,"mimic.omniparticles.ability.cooldown");return;}
         var price=price(action);
         int mass=com.whitecloud233.modid.omniparticles.settings.RoomRules.party(p)?0:price.mass;
-        if(!MorphResources.spend(p,mass)) {MimicSampling.notify(p,"微粒质量不足");return;}
+        if(!MorphResources.spend(p,mass)) {MimicSampling.notify(p,"mimic.omniparticles.ability.mass");return;}
         boolean success=false;
         boolean implemented=true;
         try {
@@ -96,7 +96,9 @@ final class MimicEntityActions {
             if(!success)MorphResources.refund(p,mass);
         }
         if(success)rates.putLong(key,now+price.ticks);
-        else MimicSampling.notify(p,implemented?"行动条件未满足":"当前 Java 版尚未接入："+action);
+        else if (implemented) MimicSampling.notify(p,"mimic.omniparticles.ability.conditions");
+        else MimicSampling.notify(p,"mimic.omniparticles.ability.unsupported",
+            net.minecraft.network.chat.Component.translatable("mimic.omniparticles.action." + action));
     }
 
     static void tick(ServerPlayer p) {

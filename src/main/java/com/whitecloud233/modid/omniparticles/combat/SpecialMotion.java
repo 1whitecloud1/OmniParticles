@@ -59,7 +59,7 @@ final class SpecialMotion {
         return last;
     }
 
-    static void velocity(LivingEntity actor, Vec3 value) {
+    static void velocity(net.minecraft.world.entity.Entity actor, Vec3 value) {
         if (actor.getDeltaMovement().distanceToSqr(value) < 1e-7) return;
         actor.setDeltaMovement(value);
         actor.hurtMarked = true;

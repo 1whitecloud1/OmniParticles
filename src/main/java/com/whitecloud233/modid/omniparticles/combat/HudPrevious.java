@@ -26,8 +26,8 @@ public final class HudPrevious {
             if(phase!=OmniIntents.Phase.TAP||!arg.isEmpty())return;
             var data=PlayerRecords.read(p);String which=data.getString(PRIOR);
             if(!known(which))which=data.getString(LAST);
-            if(!known(which)){CombatCooldowns.notice(p,"尚无上次特技");return;}
-            String current=SpecialSkills.hudFocus(p,CombatHooks.main(p));
+            if(!known(which)){CombatCooldowns.notice(p,"combat.omniparticles.loadout.no_previous");return;}
+            String main=data.getCompound("omniparticles:combat").getString("selected"),current=SpecialSkills.hudFocus(p,main);
             if(which.equals(current)&&MorphSessions.current(p).form().equals("human")){
                 if(CombatLoadout.HINTS.containsKey(which))CombatHooks.select(p,"off",phase);
                 else SpecialSkills.select(p,"body",phase);

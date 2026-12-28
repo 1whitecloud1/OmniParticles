@@ -78,7 +78,10 @@ public final class NativeQaDriver {
             new Scenario("SHADER_SLIM_ARMS", "SlimArmsSteps", 120),
             new Scenario("SHADER_OCULUS_LANES", "OculusLaneSteps", 230),
             new Scenario("SHADER_OCULUS_SKILL_DEPTH", "OculusSkillDepthSteps", 197),
-            new Scenario("HANDOFF_FOCUS", "MainSkillHandoffSteps", 130));
+            new Scenario("HANDOFF_FOCUS", "MainSkillHandoffSteps", 130),
+            new Scenario("AWAKENING", "AwakeningSteps", 1082),
+            new Scenario("AWAKE_LENS", "AwakeningLensSteps", AwakeningLensSteps.TICKS),
+            new Scenario("AWAKE_DURATION", "AwakeningDurationSteps", AwakeningDurationSteps.TICKS));
     private static final List<Scenario> SCENARIOS = selected();
     private static int titleTicks, playableTicks, phaseIndex, relative = -25;
     private static boolean created, ended, phaseSetUp, unsupported;
@@ -152,8 +155,9 @@ public final class NativeQaDriver {
 
     private static List<Scenario> selected() {
         String only=System.getProperty("omniparticles.qa.phases","").trim();
-        if(only.isEmpty())return ALL_SCENARIOS.stream().filter(s -> !s.phase.equals("PURGE") && !s.phase.equals("HANDOFF_FOCUS")
-                && !s.phase.equals("AUTO_MORPH") && !s.phase.equals("AUTO_FIELD") && !s.phase.startsWith("SHADER_")).toList();
+        if(only.isEmpty())return ALL_SCENARIOS.stream().filter(s -> !s.phase.equals("PURGE") && !s.phase.equals("HANDOFF_FOCUS") && !s.phase.equals("AWAKENING") && !s.phase.equals("AWAKE_LENS")
+                && !s.phase.equals("AWAKE_DURATION") && !s.phase.equals("AUTO_MORPH")
+                && !s.phase.equals("AUTO_FIELD") && !s.phase.startsWith("SHADER_")).toList();
         var names=java.util.Set.copyOf(java.util.Arrays.stream(only.split(","))
                 .map(s -> s.trim().toUpperCase(java.util.Locale.ROOT)).filter(s -> !s.isEmpty()).toList());
         var selection=ALL_SCENARIOS.stream().filter(s -> names.contains(s.phase)).toList();
@@ -177,7 +181,7 @@ public final class NativeQaDriver {
             case "SHADER_PLATFORM" -> PlatformShaderSteps.captureAt(tick);
             case "SHADER_PLATFORM_STATIC" -> PlatformStaticSteps.captureAt(tick);
             case "SHADER_EYES" -> tick==13 || tick==30 || tick==44 || tick==62 || tick==91 || tick==126 || tick==132 || tick==141;
-            case "SHADER_FORMS" -> phaseCapture(tick);
+            case "AWAKENING", "AWAKE_LENS", "AWAKE_DURATION", "SHADER_FORMS" -> phaseCapture(tick);
             case "SHADER_P5_PARITY" -> phaseCapture(tick);
             case "SHADER_UI_HUD" -> phaseCapture(tick);
             case "SHADER_UI_PAGES" -> phaseCapture(tick);

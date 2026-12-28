@@ -2,6 +2,7 @@ package com.whitecloud233.modid.omniparticles.forms;
 
 import com.whitecloud233.modid.omniparticles.form.MorphSessions;
 import com.whitecloud233.modid.omniparticles.form.MorphState;
+import com.whitecloud233.modid.omniparticles.growth.Growth;
 import com.whitecloud233.modid.omniparticles.network.OmniIntents;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -52,6 +53,25 @@ final class FormMotion {
         }
     }
 
+    static int plates(ServerPlayer p) {
+        Session s = RUNNING.get(p);
+        return s != null && "shell".equals(MorphSessions.current(p).form()) ? s.solid.plates() : 0;
+    }
+
+    static boolean unloadPlate(ServerPlayer p) {
+        return plates(p) > 0 && RUNNING.get(p).solid.unloadPlate(p);
+    }
+
+    static boolean studyGrip(ServerPlayer p) {
+        MorphState state = MorphSessions.current(p);
+        return state.form().equals("paper") && !state.style().equals("wall")
+                && row(p).surface.action(p, BaseForm.PAPER, true, 0);
+    }
+
+    static boolean studyRoll(ServerPlayer p, Vec3 tangent) {
+        return MorphSessions.current(p).form().equals("ball") && row(p).solid.studyRoll(p, tangent);
+    }
+
     static boolean transiting(ServerPlayer player) {
         Session s = RUNNING.get(player);
         return s != null && s.squeeze.active();
@@ -63,7 +83,8 @@ final class FormMotion {
             if (row != null) row.pressed[primary ? 0 : 1] = -1;
             return;
         }
-        if (BaseForm.byId(MorphSessions.current(player).form()) != form || player.isPassenger() || transiting(player)) return;
+        if (BaseForm.byId(MorphSessions.current(player).form()) != form || player.isPassenger() || transiting(player)
+                || !Growth.usable(player, MorphSessions.current(player))) return;
         row = row(player);
         int index = primary ? 0 : 1;
         long now = player.level().getGameTime();
@@ -87,6 +108,7 @@ final class FormMotion {
     }
 
     static void posture(ServerPlayer player, BaseForm form) {
+        if (!Growth.usable(player, MorphSessions.current(player))) return;
         if (form == BaseForm.CUBE) row(player).solid.brace(player);
         if (form == BaseForm.PUDDLE) row(player).water.spread(player);
     }
@@ -118,7 +140,7 @@ final class FormMotion {
     static void tick(ServerPlayer p) {
         MorphState active = MorphSessions.current(p);
         BaseForm form = BaseForm.byId(active.form());
-        if (!p.isAlive() || p.isSpectator()) {
+        if (!p.isAlive() || p.isSpectator() || !Growth.usable(p, active)) {
             if (RUNNING.containsKey(p)) reset(p);
             return;
         }
@@ -249,6 +271,11 @@ final class FormMotion {
         s.handoffs.change(change);
         if (formChanged || change.before().scale() != change.after().scale()) s.cancel();
         if (!formChanged) return;
+        if (change.before().form().equals("shell") && change.after().form().equals("human")
+                && com.whitecloud233.modid.omniparticles.growth.Growth.known(player, "shell")
+                && s.solid.plates() >= (FormDimensions.effectiveScale(player, change.before()) > 1f ? 5 : 3)) {
+            com.whitecloud233.modid.omniparticles.study.StudyFacts.record(player, "armored");
+        }
 
         // Independent detached snapshots must be implemented explicitly,
         // never by keeping a former body controller running invisibly.

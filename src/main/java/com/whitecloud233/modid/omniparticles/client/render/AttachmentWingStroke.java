@@ -35,8 +35,8 @@ final class AttachmentWingStroke {
         double[] v={10*l,7+6*Math.sin(s+.8),13*Math.sin(s-1.4),9*Math.sin(s-1.9),-6*l,8*Math.sin(s-1)};
         int[] out=new int[6];for(int i=0;i<6;i++)out[i]=(int)Math.floor(v[i]*g+.5);return out;
     }
-    int[] sample(Payload row,BodyCoatMotion.Sample m,double now,double rotation,int phase) {
-        var t=row.pose();int el=row.element()+1;long event=Math.max(t.flap(),t.gust());
+    int[] sample(Payload row,BodyCoatMotion.Sample m,double now,double rotation,int phase,boolean rain) {
+        var t=row.pose();int el=rain?0:row.element()+1;long event=Math.max(t.flap(),t.gust());
         double dt=now-last;boolean fresh=last<0||dt< -1||dt>12,air=phase==1;
         double k=fresh?1:1-Math.pow(.68,Math.max(0,dt));
         double turn=fresh?0:Mth.wrapDegrees(rotation-yaw)/Math.max(.5,dt);

@@ -30,20 +30,20 @@ final class MimicCircuits {
         long now=p.serverLevel().getGameTime();
         switch(kind) {
             case "lever","redstone_lamp","redstone_block" -> {
-                if (!MimicForms.locked(p)) {MimicSampling.notify(p,"先锁格再输出红石");return true;}
+                if (!MimicForms.locked(p)) {MimicSampling.notify(p,"mimic.omniparticles.circuit.lock");return true;}
                 row.switched=!row.switched;
                 p.playSound(SoundEvents.LEVER_CLICK,.8F,row.switched?1F:.75F);
                 MimicRelay.emit(p,row.switched&& !kind.equals("redstone_lamp")?15:0,row.switched&&kind.equals("redstone_lamp"));
             }
             case "button","target","sculk_shrieker","daylight_detector" -> {
-                if(!MimicForms.locked(p)) {MimicSampling.notify(p,"先锁格再输出红石");return true;}
+                if(!MimicForms.locked(p)) {MimicSampling.notify(p,"mimic.omniparticles.circuit.lock");return true;}
                 row.until=now+20;
                 row.power=kind.equals("daylight_detector")?daylight(p):15;
                 if(kind.equals("sculk_shrieker"))p.playSound(SoundEvents.SCULK_SHRIEKER_SHRIEK,.9F,1);
                 MimicRelay.emit(p,row.power,false);
             }
             case "piston","sticky_piston" -> {
-                if(!push(p,row,kind.equals("sticky_piston"))) MimicSampling.notify(p,"前方没有可安全移动的单个方块");
+                if(!push(p,row,kind.equals("sticky_piston"))) MimicSampling.notify(p,"mimic.omniparticles.circuit.push");
             }
             case "noteblock" -> {
                 var data=MimicMemory.traits(p);
@@ -55,7 +55,7 @@ final class MimicCircuits {
                     (float)Math.pow(2,(note-12)/12D));
                 p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE,p.getX(),p.getY()+.95,p.getZ(),1,note/24D,0,0,0);
             }
-            default -> MimicSampling.notify(p,"这一类能力由接触、邻块变化或锁格自动触发");
+            default -> MimicSampling.notify(p,"mimic.omniparticles.circuit.passive");
         }
         return true;
     }

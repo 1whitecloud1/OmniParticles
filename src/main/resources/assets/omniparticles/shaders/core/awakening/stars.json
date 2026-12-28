@@ -1,0 +1,10 @@
+{
+  "vertex": "omniparticles:awakening/stars",
+  "fragment": "omniparticles:awakening/stars",
+  "attributes": ["Position", "UV0"],
+  "samplers": [{"name": "Sampler0"}],
+  "uniforms": [
+    {"name":"Scene","type":"float","count":4,"values":[0]},
+    {"name":"Page","type":"float","count":4,"values":[0]}
+  ]
+}

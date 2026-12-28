@@ -8,7 +8,8 @@ import net.minecraft.server.level.ServerPlayer;
 /** Server-only saved data. Appearance snapshots are not inventories. */
 final class MimicMemory {
     private static final String ROOT = "omniparticles:mimic_v1";
-    private static final int MAX_ENTRIES = 1024;
+    static final int MAX_ENTRIES = 1024;
+    enum Discovery { NEW, KNOWN, FULL }
 
     private MimicMemory() {}
 
@@ -30,25 +31,33 @@ final class MimicMemory {
         else root(player).put("Appearance", appearance.copy());
     }
 
-    // The last sample of the same variant replaces its growth stage and size.
     static boolean learn(ServerPlayer player, CompoundTag appearance) {
+        return record(player, appearance) != Discovery.FULL;
+    }
+
+    // Return the prior identity in the same pass that replaces a variant's growth stage and size.
+    static Discovery record(ServerPlayer player, CompoundTag appearance) {
+        if (!MimicAppearance.bounded(appearance)) return Discovery.FULL;
         CompoundTag data = root(player);
         ListTag list = data.getList("Catalog", Tag.TAG_COMPOUND);
+        if (list.size() > MAX_ENTRIES) return Discovery.FULL;
         String key = MimicAppearance.key(appearance);
         for (int i = 0; i < list.size(); i++) {
-            if (MimicAppearance.key(list.getCompound(i)).equals(key)) {
+            var saved = list.getCompound(i);
+            if (MimicAppearance.bounded(saved) && MimicAppearance.key(saved).equals(key)) {
                 list.set(i, appearance.copy());
-                return true;
+                return Discovery.KNOWN;
             }
         }
-        if (list.size() >= MAX_ENTRIES) return false;
+        if (list.size() >= MAX_ENTRIES) return Discovery.FULL;
         list.add(appearance.copy());
         data.put("Catalog", list);
-        return true;
+        return Discovery.NEW;
     }
 
     static ListTag catalog(ServerPlayer player) {
-        return root(player).getList("Catalog", Tag.TAG_COMPOUND);
+        ListTag saved = root(player).getList("Catalog", Tag.TAG_COMPOUND);
+        return saved.size() > MAX_ENTRIES ? new ListTag() : saved;
     }
 
     static CompoundTag traits(ServerPlayer player) {

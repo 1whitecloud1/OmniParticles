@@ -1,6 +1,5 @@
 package com.whitecloud233.modid.omniparticles.mimic;
 
-import com.google.gson.JsonParser;
 import com.whitecloud233.modid.omniparticles.network.OmniIntents;
 import com.whitecloud233.modid.omniparticles.settings.RoomRules;
 import com.whitecloud233.modid.omniparticles.combat.MorphResources;
@@ -10,15 +9,14 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /** One server-issued, eight-row page. The client never proposes an appearance, material or item NBT. */
 public final class MimicJournal {
     public static final int PAGE_SIZE=8;
-    public static final List<String> ENTITIES=List.of("全部","农牧","水域与飞行","村庄","中立","亡灵","下界与末地","精英","功能实体","补录","跨模组","收藏");
-    public static final List<String> BLOCKS=List.of("全部","加工","储物","环境","红石","设施","收藏");
+    public static final List<String> ENTITIES=List.of("all","farm","water_air","village","neutral","undead","nether_end","elite","utility","extra","mod","favorite");
+    public static final List<String> BLOCKS=List.of("all","process","storage","environment","redstone","facility","favorite");
     public enum Status{LEARNED,LOCKED,UNAVAILABLE}
     public record Row(String token,Component title,String detail,Status status,String formId,
                       String look,int variant,int variants,boolean favorite,String pin){}
@@ -28,12 +26,6 @@ public final class MimicJournal {
     private record Offers(net.minecraft.server.level.ServerLevel level,Map<String,Offer> entries){}
     private static final Map<ServerPlayer,Offers> OFFERS=new WeakHashMap<>();
     private static long generation;
-    private static final com.google.gson.JsonObject LABELS;
-    static{
-        try(var in=MimicJournal.class.getResourceAsStream("/data/omniparticles/mimic/action_labels.json")){
-            LABELS=JsonParser.parseReader(new InputStreamReader(Objects.requireNonNull(in),StandardCharsets.UTF_8)).getAsJsonObject();
-        }catch(Exception e){throw new IllegalStateException(e);}
-    }
     private MimicJournal(){}
     static void invalidate(ServerPlayer p){OFFERS.remove(p);}
     private static int cat(int n){int i=1;for(int end:new int[]{19,32,39,49,63,74,88,102,123}){if(n<=end)return i;i++;}return 10;}
@@ -68,7 +60,7 @@ public final class MimicJournal {
                 var looks=known.remove(d.id());boolean synth=looks==null||looks.isEmpty();
                 if(party){var union=new LinkedHashMap<String,CompoundTag>();if(looks!=null)for(var t:looks)union.put(MimicAppearance.key(t),t);
                     for(var t:JournalLooks.party(d,p.registryAccess()))union.putIfAbsent(MimicAppearance.key(t),t);looks=new ArrayList<>(union.values());}
-                choices.add(new Candidate(d.id(),Component.literal(d.label()),cat(d.sourceNumber()),looks==null?List.of():looks,synth,false,stable(d.id())));
+                choices.add(new Candidate(d.id(),d.title(),cat(d.sourceNumber()),looks==null?List.of():looks,synth,false,stable(d.id())));
             }
             known.forEach((name,looks)->choices.add(new Candidate(name,MimicAppearance.label(looks.get(0)),10,looks,false,false,stable(name))));
         }
@@ -85,7 +77,7 @@ public final class MimicJournal {
             var t=c.looks.isEmpty()?null:c.looks.get(v);var status=t==null?Status.LOCKED:Status.LEARNED;
             String handle=salt+"."+Integer.toString(local,36);handles.put(handle,new Offer(c.stable,c.id,t==null?null:t.copy(),status,!c.block&&t!=null&&!nativeLooks.contains(MimicAppearance.key(t))));
             var d=MimicDefinitions.species(c.id);String info=d==null||block?"":actionInfo(d,party);
-            String look=t==null?"默认":block?blockLook(t):JournalLooks.label(t,v);
+            String look=t==null?"@look|default":block?blockLook(t):JournalLooks.label(t,v);
             out.add(new Row(handle,c.label,info,status,c.id,look,v,Math.max(1,c.looks.size()),flags.getBoolean(c.stable),t==null?"":pinId(t)));
         }
         OFFERS.put(p,new Offers(p.serverLevel(),handles));
@@ -98,20 +90,30 @@ public final class MimicJournal {
         for(int i=0;i<old.size()&&next.size()<4;i++)if(!id.equals(old.getString(i)))next.add(old.get(i).copy());
         traits.put(name,next);
     }
-    private static String actionInfo(MimicDefinitions.Species d,boolean party){
-        var result=new ArrayList<String>();if(d.has("phase_flight"))result.add("常驻穿墙 · 跳跃升 / 下蹲降");int n=0;
-        for(String act:List.of(d.primary(),d.secondary())){
-            String prefix=n++==0?"{A} ":"{B} ";if(act.isEmpty())continue;
-            var price=MimicEntityActions.price(act);
-            result.add(prefix+(LABELS.has(act)?LABELS.get(act).getAsString():act.startsWith("self_")?"化作投射物":"情景动作")
-                +" "+(party?0:price.mass())+"点 / "+(price.ticks()/20)+"秒");
-        }return String.join("    ",result);
+    /** The wire layout stays the same. Only compact action IDs and authoritative costs travel. */
+    private static String actionInfo(MimicDefinitions.Species d,boolean party) {
+        var result = new ArrayList<String>();
+        if (d.has("phase_flight")) result.add("@phase");
+        int n = 0;
+        for (String action : List.of(d.primary(),d.secondary())) {
+            String slot = n++ == 0 ? "@A" : "@B";
+            if (action.isEmpty()) continue;
+            var price = MimicEntityActions.price(action);
+            result.add(slot + "|" + action + "|" + (party ? 0 : price.mass()) + "|" + (price.ticks()/20));
+        }
+        return String.join(";",result);
     }
-    private static String blockLook(CompoundTag t){
-        var state=MimicAppearance.block(t,false);var props=new TreeMap<String,String>();
-        state.getValues().forEach((key,val)->props.put(key.getName(),val.toString()));
-        String s=(t.contains("Upper")?"双段 · ":"")+String.join(" · ",props.entrySet().stream().map(e->e.getKey()+"="+e.getValue()).toList());
-        return s.length()>180?s.substring(0,180):s;
+    private static String blockLook(CompoundTag t) {
+        var state = MimicAppearance.block(t,false);
+        var props = new TreeMap<String,String>();
+        state.getValues().forEach((key,val) -> props.put(key.getName(),val.toString()));
+        StringBuilder text = new StringBuilder(t.contains("Upper") ? "@double" : "@block");
+        for (var entry : props.entrySet()) {
+            String field = "|" + entry.getKey() + "=" + entry.getValue();
+            if (text.length() + field.length() > 256) break;
+            text.append(field);
+        }
+        return text.toString();
     }
     /** Long-press quick slots store this descriptor hash, not a temporary page handle.
      * Recheck the current player's catalog or this room's party permission on every use. */
@@ -121,7 +123,7 @@ public final class MimicJournal {
         var known=MimicMemory.catalog(p);for(int i=0;i<known.size();i++){var t=known.getCompound(i);if(pinId(t).equals(id)&&MimicAppearance.usable(t)){MimicForms.manualEnter(p,t);return;}}
         if(RoomRules.party(p))for(var species:MimicDefinitions.sourceOrder())for(var t:JournalLooks.party(species,p.registryAccess())){
             if(pinId(t).equals(id)&&MimicAppearance.usable(t)){MimicForms.manualEnter(p,t);return;}}
-        MimicSampling.notify(p,"本存档尚未登记这个快切样本");
+        MimicSampling.notify(p,"mimic.omniparticles.pin.missing");
     }
     static void select(ServerPlayer p,String arg,OmniIntents.Phase phase){
         if(phase!=OmniIntents.Phase.TAP||p.containerMenu!=p.inventoryMenu)return;
@@ -146,14 +148,21 @@ public final class MimicJournal {
             com.whitecloud233.modid.omniparticles.elements.BookInfusion.sample(p,cmd.equals("shell"),block);return;
         }
         if(cmd.equals("aim")&&MimicAppearance.ENTITY.equals(MimicAppearance.form(t))){
-            var target=MimicSampling.target(p,6,true,MimicDefinitions::canRead);
+            var target=MimicSampling.aimedEntity(p);
             if(target!=null){var aimed=MimicAppearance.entity(target);if(MimicAppearance.species(aimed).equals(offer.id)){
                 String sampleKey=MimicAppearance.key(aimed);boolean verified=RoomRules.party(p);var known=MimicMemory.catalog(p);
                 for(int i=0;!verified&&i<known.size();i++)verified=sampleKey.equals(MimicAppearance.key(known.getCompound(i)));
-                if(!verified){MimicSampling.notify(p,"请先持续瞄准同一实体采样");return;}t=aimed;}}
+                if(!verified){MimicSampling.notify(p,"mimic.omniparticles.form.aim");return;}
+                OFFERS.remove(p);
+                MimicSampling.complete(p,aimed,target);
+                return;
+            }}
         }
-        OFFERS.remove(p);if(MimicForms.manualEnter(p,t))MimicSampling.notify(p,"拟态："+MimicAppearance.label(t).getString());
-        else MimicSampling.notify(p,"该形态不适用于当前位置");
+        OFFERS.remove(p);
+        boolean changed = MimicForms.manualEnter(p,t);
+        if (com.whitecloud233.modid.omniparticles.growth.Growth.enabled(p)) return;
+        if(changed)MimicSampling.notify(p,"mimic.omniparticles.form.changed",MimicAppearance.label(t));
+        else MimicSampling.notify(p,"mimic.omniparticles.form.location");
     }
     static void write(Page p,RegistryFriendlyByteBuf b){b.writeBoolean(p.blocks);b.writeVarInt(p.index).writeVarInt(p.requested).writeVarInt(p.total).writeVarInt(p.learned);
         b.writeUtf(p.query,64).writeVarInt(p.mass).writeUtf(p.shell,128).writeUtf(p.core,128).writeVarInt(p.rows.size());for(var r:p.rows){b.writeUtf(r.token,48);ComponentSerialization.STREAM_CODEC.encode(b,r.title);

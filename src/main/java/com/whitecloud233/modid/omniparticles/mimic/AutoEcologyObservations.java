@@ -34,7 +34,7 @@ final class AutoEcologyObservations {
         var level=p.serverLevel();
         Vec3 foot=p.position(),aim=p.getLookAngle(); BlockPos pos=p.blockPosition();
         var met=EnumSet.noneOf(AutoEcologyRules.Rule.class);
-        if(!level.hasChunksAt(pos.offset(-2,-5,-2),pos.offset(2,3,2)))return new AutoEcologyRules.Facts(met,false,false);
+        if(!level.hasChunksAt(pos.offset(-2,-5,-2),pos.offset(2,3,2)))return null; // No evidence of exit.
         var groundPos=BlockPos.containing(foot.add(0,-.2,0));var ground=level.getBlockState(groundPos);
         var fluid=level.getFluidState(pos);
         boolean submerged=level.getFluidState(BlockPos.containing(foot.add(0,.65,0))).is(FluidTags.WATER);

@@ -1,6 +1,7 @@
 package com.whitecloud233.modid.omniparticles.combat;
 
 import com.whitecloud233.modid.omniparticles.form.MorphSessions;
+import com.whitecloud233.modid.omniparticles.tuning.Tuning;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -20,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 /** The rope owns its anchor, collision-limited travel and finite body lease. */
 final class Tether {
     private static final String LEASE = "combat:tether";
-    private static final double REACH = 96;
+    private double reach;
     private final TetherVisual visual=new TetherVisual();
     private ResourceKey<Level> dimension;
     private Vec3 anchor, offset;
@@ -37,10 +38,11 @@ final class Tether {
 
     void cast(ServerPlayer p) {
         if (active() || !mayDrive(p)) return;
-        Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(REACH));
+        reach = Tuning.number(p, "tether_reach");
+        Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(reach));
         if (!CombatWorld.loaded(p, eye, end)) {
             // Shorten only to the loaded interval. Do not inspect or load remote chunks.
-            for (int d = 95; d > 0 && !CombatWorld.loaded(p, eye, end); d--)
+            for (int d = (int) reach - 1; d > 0 && !CombatWorld.loaded(p, eye, end); d--)
                 end = eye.add(p.getLookAngle().scale(d));
         }
         if (!CombatWorld.loaded(p, eye, end)) return;
@@ -58,12 +60,12 @@ final class Tether {
             distance = eye.distanceToSqr(contact);
         }
         if (picked == null && hit.getType() != HitResult.Type.BLOCK) {
-            CombatCooldowns.notice(p, "96 格内没有可抓取的锚点");
+            CombatCooldowns.notice(p, "tuning.omniparticles.no_anchor", (int) reach);
             return;
         }
         var before=DetachedGrains.claims(p);
         if (!MorphResources.borrow(p, LEASE, 160, GrainRegions.FOREARM)) {
-            CombatCooldowns.notice(p, "本体可用微粒不足");
+            CombatCooldowns.notice(p, "combat.omniparticles.particles.low");
             return;
         }
         visual.claim(DetachedGrains.acquired(p,before));
@@ -98,7 +100,7 @@ final class Tether {
         }
         Vec3 eye = p.getEyePosition();
         double distance = eye.distanceTo(anchor);
-        if (distance > 104 || !CombatWorld.loaded(p, eye, anchor)) { stop(p); return; }
+        if (distance > reach + 8 || !CombatWorld.loaded(p, eye, anchor)) { stop(p); return; }
         Vec3 radial = eye.subtract(anchor).normalize();
         if (!CombatWorld.clear(p, eye, anchor.add(radial.scale(.10)))) {
             if (obscured < 0) obscured = now;

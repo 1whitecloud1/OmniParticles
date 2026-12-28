@@ -26,6 +26,7 @@ public final class OmniIntents {
     }
 
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9_./:-]{0,47}");
+    private static final Pattern STUDY = Pattern.compile("[a-z0-9_./:|\\-]{0,64}");
     private static final Pattern ARGUMENT = Pattern.compile("[a-z0-9_./:-]{0,64}");
     private static final Map<String, Handler> HANDLERS = new HashMap<>();
     private static final Map<String, Map<String, Handler>> FORMS = new HashMap<>();
@@ -73,7 +74,7 @@ public final class OmniIntents {
     static void accept(ServerPlayer player, ResourceLocation dimension, String key, String argument,
                        long sequence, Phase phase) {
         if (sequence <= 0 || !player.serverLevel().dimension().location().equals(dimension)
-                || !ID.matcher(key).matches() || !ARGUMENT.matcher(argument).matches()) {
+                || !ID.matcher(key).matches() || !(key.equals("study") ? STUDY : ARGUMENT).matcher(argument).matches()) {
             return;
         }
         Presses row = CLIENTS.computeIfAbsent(player, p -> new Presses());
@@ -126,6 +127,11 @@ public final class OmniIntents {
             handler.handle(player, argument, phase);
         }
         return handler;
+    }
+
+    public static boolean holdingAction(ServerPlayer player) {
+        Presses row = CLIENTS.get(player);
+        return row != null && (row.held.containsKey("primary") || row.held.containsKey("secondary"));
     }
 
     public static void cancelHeld(ServerPlayer player) {

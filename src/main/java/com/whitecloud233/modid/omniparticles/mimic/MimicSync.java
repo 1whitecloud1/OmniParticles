@@ -36,7 +36,7 @@ public final class MimicSync {
                 });
     }
 
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     private static final PayloadChannel CHANNEL = new PayloadChannel("mimic", VERSION);
     private record Snapshot(UUID actor, int entity, ResourceLocation dimension, CompoundTag appearance) {}
 

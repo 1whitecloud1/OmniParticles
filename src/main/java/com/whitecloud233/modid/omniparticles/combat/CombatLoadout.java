@@ -8,13 +8,22 @@ import java.util.Map;
 /** Runtime for one player. Switches discard held input but never replay a released shot. */
 final class CombatLoadout {
     static final Map<String, String> HINTS = Map.of(
-            "deconstruct", "体素解构 · 按住主功能照射，副功能点按坍缩／长按群爆",
-            "cannon", "方块重炮 · 副功能点按掀块／长按吞噬，主功能点按发射／长按陨击",
-            "singularity", "重力黑洞 · 主功能抛出，副功能引爆／长按吞回，空手反重力"
+            "deconstruct", "combat.omniparticles.hint.deconstruct",
+            "cannon", "combat.omniparticles.hint.cannon",
+            "singularity", "combat.omniparticles.hint.singularity"
     );
     private static final String SELECTION = "selected";
     private final CombatCooldowns cooldowns = new CombatCooldowns();
     private final Deconstruction ray = new Deconstruction();
+    boolean steady() {
+        return held[0] != null && !held[0].fired && held[0].skill.equals("cannon") && cannon.loaded()>=2;
+    }
+    Deconstruction beam() { return ray; }
+    MatterCannon cannon() { return cannon; }
+    Singularity gravity() { return core; }
+
+    boolean beaming() { return ray.beaming(); }
+    void extendMark(net.minecraft.world.entity.LivingEntity target, long now) { ray.extend(target.getUUID(), now); }
     boolean hasBrittleMark(ServerPlayer target,long now){return ray.marked(target.getUUID(),now);}
     private final MatterCannon cannon = new MatterCannon();
     private final Singularity core = new Singularity();
@@ -35,16 +44,17 @@ final class CombatLoadout {
 
     CombatLoadout(ServerPlayer player) {
         String id = CombatCooldowns.stored(player).getString(SELECTION);
-        selected = HINTS.containsKey(id) ? id : "";
+        selected = HINTS.containsKey(id) && com.whitecloud233.modid.omniparticles.growth.Growth.known(player,id) ? id : "";
     }
 
     void select(ServerPlayer player,String next){select(player,next,true);}
     void select(ServerPlayer player,String next,boolean notify) {
         cancel(player);
+        if (selected.equals("cannon") && !next.equals(selected)) cannon.forgetHook();
         selected = next;
         if (selected.isEmpty()) CombatCooldowns.stored(player).remove(SELECTION);
         else CombatCooldowns.stored(player).putString(SELECTION, selected);
-        if(notify)CombatCooldowns.notice(player,HINTS.getOrDefault(next,"已切回本体"));
+        if(notify)CombatCooldowns.notice(player,HINTS.getOrDefault(next,"combat.omniparticles.loadout.body"));
     }
 
     static void forgetSelection(ServerPlayer player) { CombatCooldowns.stored(player).remove(SELECTION); }
@@ -62,7 +72,7 @@ final class CombatLoadout {
     }
 
     boolean action(ServerPlayer player, int button, Phase phase) {
-        if (selected.isEmpty()) return false;
+        if (selected.isEmpty() || !com.whitecloud233.modid.omniparticles.growth.Growth.known(player,selected)) return false;
         long now = player.serverLevel().getGameTime();
         if (phase == Phase.PRESS || phase == Phase.TAP) {
             if (held[button] != null) return true;
@@ -141,11 +151,11 @@ final class CombatLoadout {
     HudSync.Buttons buttons(ServerPlayer p,String id) {
         if(!selected.equals(id))return HudSync.Buttons.EMPTY;
         return switch(id) {
-            case "deconstruct" -> new HudSync.Buttons(ray.beaming()?"beam":"ready",0,cooldowns.remainingTicks(p,"decon_shatter"),0,80);
+            case "deconstruct" -> new HudSync.Buttons(ray.beaming()?"beam":"ready",0,cooldowns.remainingTicks(p,"decon_shatter"),0,cooldowns.totalTicks(p,"decon_shatter",80));
             // Meteor and devour are hold-only cooldowns: a tap can still fire or lift matter.
             case "cannon" -> new HudSync.Buttons(cannon.loaded()>0?"loaded":"ready",0,0,0,0);
             case "singularity" -> new HudSync.Buttons(core.active()?(core.pulling()?"pull":"flight"):"ready",
-                    core.active()?0:cooldowns.remainingTicks(p,"singularity_cast"),0,120,0);
+                    core.active()?0:cooldowns.remainingTicks(p,"singularity_cast"),0,cooldowns.totalTicks(p,"singularity_cast",120),0);
             default -> HudSync.Buttons.EMPTY;
         };
     }

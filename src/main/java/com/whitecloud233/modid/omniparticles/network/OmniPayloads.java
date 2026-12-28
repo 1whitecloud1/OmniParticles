@@ -43,5 +43,8 @@ public final class OmniPayloads {
         BedrockFxWire.register(registrar);
         SettingsWire.register(registrar);
         EyeCues.register(registrar);
+        com.whitecloud233.modid.omniparticles.awakening.AwakeningFx.register(registrar);
+        com.whitecloud233.modid.omniparticles.study.StudyWire.register(registrar);
+        com.whitecloud233.modid.omniparticles.tuning.TuningWire.register(registrar);
     }
 }

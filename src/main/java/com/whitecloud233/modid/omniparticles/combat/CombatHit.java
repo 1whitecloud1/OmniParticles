@@ -16,19 +16,21 @@ public final class CombatHit extends Event {
     private final float actualDamage;
     private final Vec3 position;
     private final CombatTuning coating;
+    private final boolean separateContact;
 
     CombatHit(ServerPlayer attacker, LivingEntity target, String skill, float actualDamage, Vec3 position) {
-        this(attacker, target, skill, actualDamage, position, null);
+        this(attacker, target, skill, actualDamage, position, null, false);
     }
 
     CombatHit(ServerPlayer attacker, LivingEntity target, String skill, float actualDamage, Vec3 position,
-              CombatTuning coating) {
+              CombatTuning coating, boolean separateContact) {
         this.attacker = attacker;
         this.target = target;
         this.skill = skill;
         this.actualDamage = actualDamage;
         this.position = position;
         this.coating = coating;
+        this.separateContact = separateContact;
     }
 
     /** For other gameplay modules after both native acceptance and a measured loss. */
@@ -40,9 +42,14 @@ public final class CombatHit extends Event {
 
     public ServerPlayer getAttacker() { return attacker; }
     public LivingEntity getTarget() { return target; }
-    public String getSkill() { return skill; }
+    public String getSkill() {
+        return switch (skill) { case "cannon_meteor" -> "cannon"; case "decon_shatter" -> "deconstruct"; default -> skill; };
+    }
+    String action() { return skill; }
     public float getActualDamage() { return actualDamage; }
     public Vec3 getPosition() { return position; }
+    /** A multi-hit skill can settle its element once after several independently paid segments. */
+    public boolean separateContact() { return separateContact; }
 
     /** Null ID with a present snapshot deliberately means no element at cast time. */
     public boolean hasCoatingSnapshot() { return coating != null; }

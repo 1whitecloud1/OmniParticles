@@ -23,10 +23,28 @@ final class DeconstructBranches {
     static Result afterHit(ServerPlayer owner,LivingEntity target,DeconstructPaths.Sight sight,CombatTuning cast) {
         var legs=new ArrayList<>(sight.legs());
         var hits=new ArrayList<LivingEntity>(3);
-        if(cast.is(Element.STORM)) storm(owner,target,cast,legs,hits);
+        if(cast.is(Element.STEAM)) steam(owner,target,cast,hits);
+        else if(cast.is(Element.STORM)) storm(owner,target,cast,legs,hits);
         else if(cast.is(Element.LANTERN)) lantern(owner,cast,legs);
         else if(cast.is(Element.WATER)) water(owner,target,sight.contact(),cast,legs,hits);
         return new Result(List.copyOf(legs.subList(0,Math.min(3,legs.size()))),List.copyOf(hits));
+    }
+
+    private static void steam(ServerPlayer owner, LivingEntity first, CombatTuning cast, List<LivingEntity> hits) {
+        scald(first,cast);
+        for (var actor : DeconstructPaths.fan(owner,cast)) {
+            if (actor == first) continue;
+            if (CombatWorld.damage(owner,actor,"deconstruct_arc",cast.damage(cast.strength()),actor.getEyePosition(),false,true)) {
+                scald(actor,cast);
+                hits.add(actor);
+            }
+            if (hits.size()>=DeconstructPaths.count(cast,cast.overdrive()?4:2)) break;
+        }
+    }
+
+    private static void scald(LivingEntity target, CombatTuning cast) {
+        target.igniteForSeconds(Math.max(1,Math.round(2*cast.strength())));
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,cast.duration(60),2));
     }
 
     private static void storm(ServerPlayer owner,LivingEntity first,CombatTuning cast,

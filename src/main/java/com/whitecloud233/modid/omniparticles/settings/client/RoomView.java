@@ -24,7 +24,7 @@ public final class RoomView {
     public static boolean host(){return ready()&&cache.host();}
     public static String mode(){return ready()?cache.mode():"auto";}
     public static String modeLabel(){return net.minecraft.network.chat.Component.translatable("drawer.omniparticles.room_mode."+mode()).getString();}
-    public static boolean party(){return ready()&&(mode().equals("auto")?Minecraft.getInstance().player!=null&&Minecraft.getInstance().player.isCreative():cache.party());}
+    public static boolean party(){return ready()&&(mode().equals("party")||Minecraft.getInstance().player!=null&&Minecraft.getInstance().player.isCreative());}
     public static boolean terrain(){return ready()&&cache.terrain();}
     public static boolean friendly(){return ready()&&cache.friendly();}
     public static boolean absorb(){return ready()&&cache.absorb();}

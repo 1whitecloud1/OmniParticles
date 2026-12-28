@@ -1,8 +1,12 @@
 package com.whitecloud233.modid.omniparticles.mimic;
 
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import com.whitecloud233.modid.omniparticles.combat.MorphResources;
 import com.whitecloud233.modid.omniparticles.form.MorphSessions;
 import com.whitecloud233.modid.omniparticles.forms.Forms;
 import com.whitecloud233.modid.omniparticles.forms.ParticleBoat;
+import com.whitecloud233.modid.omniparticles.growth.Growth;
+import com.whitecloud233.modid.omniparticles.study.BioStudies;
 import com.whitecloud233.modid.omniparticles.network.OmniIntents;
 import com.whitecloud233.modid.omniparticles.settings.AutoPreferences;
 import com.whitecloud233.modid.omniparticles.settings.RoomRules;
@@ -11,7 +15,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -40,13 +43,17 @@ public final class AutoEcology {
             var p=change.player();var r=ROWS.get(p);if(r!=null&&r.shifting)return;
             if(change.after().nativeBody()){
                 // Disconnect/dimension arrival briefly has a native body while the real entity record is retained.
-                if(com.whitecloud233.modid.omniparticles.persistence.MorphRecord.read(p).nativeBody())MimicMemory.ecologyOrigin(p,"");
-                ROWS.remove(p);return;
+                if(com.whitecloud233.modid.omniparticles.persistence.MorphRecord.read(p).nativeBody()) {
+                    if(r!=null){release(p,r);r.world.resetMotion();}else MimicMemory.ecologyOrigin(p,"");
+                }else ROWS.remove(p);
+                return;
             }
             if(change.before().nativeBody()&&change.after().form().equals("entity")){
                 String stored=MimicMemory.ecologyOrigin(p), id=MimicAppearance.species(MimicMemory.active(p));
                 for(var rule:AutoEcologyRules.Rule.values())if(rule.name().equals(stored)&&java.util.Arrays.asList(rule.species).contains(id)){
-                    r=row(p);r.rules.commit(rule,p.level().getGameTime());r.species=id;return;
+                    r=row(p);r.rules.commit(rule,p.level().getGameTime());r.species=id;
+                    if(Growth.enabled(p))r.rules.paid(rule);
+                    return;
                 }
             }
             if(r==null)return;
@@ -58,7 +65,7 @@ public final class AutoEcology {
     static void manual(ServerPlayer p){var r=ROWS.get(p);if(r==null){MimicMemory.ecologyOrigin(p,"");return;}if(!r.shifting)release(p,r);}
     private static void release(ServerPlayer p,Row r){MimicMemory.ecologyOrigin(p,"");r.rules.commit(null,p.level().getGameTime());r.species="";r.travel.clear();r.retryUntil=0;}
     public static String origin(ServerPlayer p){var r=ROWS.get(p);return r==null||r.rules.active==null?"":r.rules.active.name().toLowerCase(java.util.Locale.ROOT);}
-    public static boolean shoreReady(ServerPlayer p){return !MimicSampling.scanning(p)&&!Forms.externalMotion(p)&&!p.isUsingItem()&&p.containerMenu==p.inventoryMenu&&!openMenu(p);}
+    public static boolean shoreReady(ServerPlayer p){return !MimicSampling.scanning(p)&&!Forms.externalMotion(p)&&!p.isUsingItem()&&p.containerMenu==p.inventoryMenu&&!openMenu(p)&&!BioStudies.keepSwimming(p);}
     public static boolean openMenu(ServerPlayer p){var r=ROWS.get(p);return r!=null&&r.world.menuUntil>p.level().getGameTime();}
     /** Already scoped to the sender by OmniIntents; this payload is movement intent, never a chosen form. */
     public static void input(ServerPlayer p,String bits){
@@ -80,8 +87,15 @@ public final class AutoEcology {
             return null;
         }
         var book=MimicMemory.catalog(p);
-        for(int i=0;i<book.size();i++){var a=book.getCompound(i);
-            if(id.equals(MimicAppearance.species(a))&&(!snow||"SNOW".equalsIgnoreCase(a.getString("Coat")))&&MimicAppearance.usable(a))return a;}
+        boolean paid=Growth.enabled(p);
+        for(int i=0;i<Math.min(book.size(),MimicMemory.MAX_ENTRIES);i++){
+            var a=book.getCompound(i);
+            if(!id.equals(MimicAppearance.species(a))||snow&&!"SNOW".equalsIgnoreCase(a.getString("Coat"))
+                    || !MimicAppearance.usable(a))continue;
+            if(!paid)return a;
+            String target=MimicGrowth.target(a);
+            if(Growth.allowAuto(p,target,0)&&Growth.canMimic(p,target,MimicGrowth.kind(a)))return a;
+        }
         return null;
     }
     public static boolean boatDiveInProgress(ServerPlayer p){
@@ -89,10 +103,10 @@ public final class AutoEcology {
     }
     public static void requestDive(ServerPlayer p){
         if(!(p.getVehicle() instanceof ParticleBoat boat)||!boat.drivenBy(p))return;
-        if(!AutoPreferences.enabled(p,"ecology")){MimicSampling.notify(p,"在「自动形变」开启生态全身后，可从空船下潜");return;}
-        if(boat.getPassengers().size()!=1){MimicSampling.notify(p,"请等待乘客离船后再下潜");return;}
+        if(!AutoPreferences.enabled(p,"ecology")){MimicSampling.notify(p,"mimic.omniparticles.dive.ecology");return;}
+        if(boat.getPassengers().size()!=1){MimicSampling.notify(p,"mimic.omniparticles.dive.passengers");return;}
         if(look(p,"dolphin",false)==null&&look(p,"cod",false)==null&&look(p,"salmon",false)==null&&look(p,"tropicalfish",false)==null){
-            MimicSampling.notify(p,"先在图鉴登记海豚或鱼类，再从空船下潜");return;}
+            MimicSampling.notify(p,Growth.enabled(p)?"mimic.omniparticles.growth.dive":"mimic.omniparticles.dive.register");return;}
         if(!p.level().getFluidState(boat.blockPosition()).is(FluidTags.WATER)&&!p.level().getFluidState(boat.blockPosition().below()).is(FluidTags.WATER))return;
         var r=row(p);r.diving=true;
         try{if(!busy(p,r))decide(p,r,p.level().getGameTime(),true);}finally{r.diving=false;}
@@ -106,7 +120,8 @@ public final class AutoEcology {
             if(pick.rule()==AutoEcologyRules.Rule.SHELL||pick.rule()==AutoEcologyRules.Rule.SPINES){
                 targetLook=targetLook.copy();targetLook.putString("Pose","shell");
             }
-            if(!(pick.rule()==null?Forms.select(p,"human"):MimicForms.enter(p,targetLook)))return false;
+            if(!(pick.rule()==null?Forms.select(p,"human"):MimicGrowth.change(p,targetLook,true)))return false;
+            if(pick.rule()!=null&&Growth.enabled(p))r.rules.paid(pick.rule());
             r.rules.commit(pick.rule(),now);r.species=pick.rule()==null?"":MimicAppearance.species(pick.look());
             MimicMemory.ecologyOrigin(p,pick.rule()==null?"":pick.rule().name());
             r.retryUntil=0;r.travel.clear();
@@ -118,13 +133,19 @@ public final class AutoEcology {
                     target=q;}
                 if(!target.equals(p.position()))p.connection.teleport(target.x,target.y,target.z,p.getYRot(),p.getXRot());
             }
-            if(pick.rule()==AutoEcologyRules.Rule.SNOW_POUNCE)MimicEntityActions.primary(p,"",OmniIntents.Phase.TAP);
+            // The ability is a separate action, not another entry fee. Keep the reserve after both.
+            if(pick.rule()==AutoEcologyRules.Rule.SNOW_POUNCE && (!Growth.enabled(p)
+                    || MorphResources.mass(p)
+                    - MimicEntityActions.price("pounce").mass() >= Growth.snapshot(p).getInt("reserve")))
+                MimicEntityActions.primary(p,"",OmniIntents.Phase.TAP);
             return true;
         }finally{r.shifting=false;}
     }
     private static void decide(ServerPlayer p,Row r,long now,boolean explicit){
         if(r.rules.active!=null)r.travel.tick(p,r.rules.active,r.world.movement.bits(now),now);
         var facts=r.world.read(p,r.rules.active,now,explicit);
+        if(facts==null){r.rules.interrupted();return;}
+        r.rules.observe(facts,Growth.enabled(p));
         var pick=r.rules.choose(facts,now,(id,snow)->look(p,id,snow),AutoPreferences.enabled(p,"school"));
         if(pick==null||now<r.retryUntil&&pick.rule()==r.retry)return;
         if(!change(p,r,pick,now)){r.retry=pick.rule();r.retryUntil=now+8;}
@@ -134,7 +155,8 @@ public final class AutoEcology {
     public static void ecologicalPlayerTick(PlayerTickEvent.Post e){
         if(!(e.getEntity() instanceof ServerPlayer p))return;
         var body=MorphSessions.current(p);var r=ROWS.get(p);
-        if(body.nativeBody()||!p.isAlive()||p.isSpectator()){if(r!=null)ROWS.remove(p);return;}
+        if(!p.isAlive()||p.isSpectator()){if(r!=null)ROWS.remove(p);return;}
+        if(body.nativeBody())return; // A brief return to native isn't an observed environment exit.
         boolean enabled=AutoPreferences.enabled(p,"ecology");
         if(!enabled&&r!=null){
             r.rules.interrupted();r.world.mining.clear();r.retryUntil=0;
@@ -145,7 +167,7 @@ public final class AutoEcology {
         if(!body.form().equals("human")&&r.rules.active==null||body.form().equals("human")&&body.scale()!=1f){
             r.rules.interrupted();r.world.mining.clear();return;
         }
-        if(busy(p,r)){r.rules.interrupted();r.world.mining.clear();return;}
+        if(busy(p,r)||BioStudies.keepSwimming(p)){r.rules.interrupted();r.world.mining.clear();return;}
         long now=p.level().getGameTime();
         if(!enabled){if(r.rules.active!=null)change(p,r,new AutoEcologyRules.Pick<>(null,null),now);return;}
         // Bedrock observes ecology every three source ticks (0.1 s), not at the render rate.

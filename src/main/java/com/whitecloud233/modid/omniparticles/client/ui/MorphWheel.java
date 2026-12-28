@@ -8,6 +8,10 @@ import com.whitecloud233.modid.omniparticles.forms.BaseForm;
 import com.whitecloud233.modid.omniparticles.forms.BodySizePreset;
 import com.whitecloud233.modid.omniparticles.network.OmniIntents;
 import com.whitecloud233.modid.omniparticles.settings.client.RoomView;
+import com.whitecloud233.modid.omniparticles.study.client.StudyScreen;
+import com.whitecloud233.modid.omniparticles.study.client.StudyView;
+import com.whitecloud233.modid.omniparticles.study.client.WheelResearch;
+import com.whitecloud233.modid.omniparticles.tuning.client.TuningScreen;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -31,7 +35,21 @@ public final class MorphWheel extends Screen {
         String title(){if(intent.equals("become_human"))return formName("human");if(intent.equals("select_base_form"))return formName(arg);if(intent.equals("combat")&&List.of("deconstruct","cannon","singularity").contains(arg))return tr("wheel.omniparticles."+arg);return intent.equals("mimic_pin")?label:tr(label);}
         String id(){return intent+":"+arg;}
     }
-    private static final Map<String,Row> samples=new LinkedHashMap<>(32,.75f,true){protected boolean removeEldestEntry(Map.Entry<String,Row> e){return size()>32;}};
+    // Keep the server-supplied translation component, not a snapshot in one language.
+    // Old saves still use their literal label until the matching journal sample is seen.
+    private record Sample(Component title, String icon) {}
+    private static final Map<String,Sample> samples = new LinkedHashMap<>(32,.75f,true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String,Sample> entry) { return size()>32; }
+    };
+    public static void rememberSampleLabels(com.whitecloud233.modid.omniparticles.mimic.MimicJournal.Page page) {
+        String icon = page.blocks() ? "block" : "entity";
+        for (var sample : page.rows()) {
+            if (!sample.pin().isEmpty()
+                    && sample.status()==com.whitecloud233.modid.omniparticles.mimic.MimicJournal.Status.LEARNED) {
+                samples.put("mimic_pin:"+sample.pin(),new Sample(sample.title(),icon));
+            }
+        }
+    }
     static void clearSampleLabels(){samples.clear();}
     static final class Pin{
         final String base,coat;
@@ -64,7 +82,16 @@ public final class MorphWheel extends Screen {
         if(id==null||id.isEmpty())return null;
         if(id.equals("transfer_aim:"))return transferRow();
         if(id.equals("special:scout"))return new Row("wheel.omniparticles.scout","special","scout","scout",null);
-        if(id.matches("mimic_pin:[a-f0-9-]{36}")){var seen=samples.get(id);if(seen!=null)return seen;for(int i=0;i<3;i++){var data=SavedWheelPins.get(i);if(new Pin(data.id()).base.equals(id))return new Row(data.label(),"mimic_pin",id.substring("mimic_pin:".length()),data.icon(),null);}return null;}
+        if (id.matches("mimic_pin:[a-f0-9-]{36}")) {
+            var seen = samples.get(id);
+            String token = id.substring("mimic_pin:".length());
+            if (seen!=null) return new Row(seen.title().getString(),"mimic_pin",token,seen.icon(),null);
+            for (int i=0;i<3;i++) {
+                var data = SavedWheelPins.get(i);
+                if (new Pin(data.id()).base.equals(id)) return new Row(data.label(),"mimic_pin",token,data.icon(),null);
+            }
+            return null;
+        }
         if(id.equals("skill:throw"))return new Row("wheel.omniparticles.throw","unsupported","throw","throw",null);
         // Old Java settings contained a translation key, not an action; keep supported slots valid.
         for(var rows:REG.values())for(Row r:rows)if(r.id().equals(id)||r.label.equals(id))return r;
@@ -90,8 +117,8 @@ public final class MorphWheel extends Screen {
             if(!form.isEmpty())return OmniInput.send("loadout",form+"/"+p.coat+"/"+skill,OmniIntents.Phase.TAP);}
         return OmniInput.send(r.intent,r.arg,OmniIntents.Phase.TAP);}
     private static String sizeLabel(String a){return a+"×";}
-    @Override protected void init(){refresh();RoomView.request();OmniInput.send("wheel_pins","",OmniIntents.Phase.TAP);}
-    private void section(String cat){category=cat;page=0;change=Util.getMillis();for(int i=0;i<4;i++)scene.replay("wheel/outer/slot"+i+"/spark");refresh();}
+    @Override protected void init(){refresh();RoomView.request();StudyView.send("");OmniInput.send("wheel_pins","",OmniIntents.Phase.TAP);}
+    private void section(String cat){if(cat.equals("forms"))StudyView.send("prices");category=cat;page=0;change=Util.getMillis();for(int i=0;i<4;i++)scene.replay("wheel/outer/slot"+i+"/spark");refresh();}
     private static boolean worn(String id){var p=Minecraft.getInstance().player;if(p==null)return false;var q=CombatAppearance.look(p);return q!=null&&switch(id){case "wings"->q.wingOn();case "halo"->q.haloOn();case "claw"->q.clawOn();default->false;};}
     private Row organ(String id){boolean remove=editing<0&&worn(id);String name=tr(ORG_NAME.get(id));return new Row(editing>=0?name:remove?tr("wheel.omniparticles.organ.remove",name):tr("wheel.omniparticles.organ.equip",name),"special",remove?"detach:"+id:id,id,null);}
     private static Row transferRow(){return new Row("wheel.omniparticles.transfer","transfer_aim","","swarm",null);}
@@ -112,7 +139,7 @@ public final class MorphWheel extends Screen {
         String focus=HudStatus.client().focus();target=ORGANS.contains(focus)?"special:"+focus:f.form().equals("human")&&List.of("deconstruct","cannon","singularity").contains(focus)?"combat:"+focus:f.form().equals("human")?"become_human:":"select_base_form:"+f.form();
         editCoat=COATS.get(ElementPalette.coatCode(player));editing=-1;refresh();}
     private List<com.whitecloud233.modid.omniparticles.mimic.MimicJournal.Row> recents=List.of();
-    public void journal(com.whitecloud233.modid.omniparticles.mimic.MimicJournal.Page p){if((category.equals("blocks")||category.equals("entities"))&&p.blocks()==category.equals("blocks")&&p.learnedOnly()&&p.index()==0){recents=p.rows().stream().filter(r->r.status()==com.whitecloud233.modid.omniparticles.mimic.MimicJournal.Status.LEARNED).limit(4).toList();for(Row row:items())if(row.intent.equals("mimic_pin"))samples.put(row.id(),row);refresh();}}
+    public void journal(com.whitecloud233.modid.omniparticles.mimic.MimicJournal.Page p){if((category.equals("blocks")||category.equals("entities"))&&p.blocks()==category.equals("blocks")&&p.learnedOnly()&&p.index()==0){recents=p.rows().stream().filter(r->r.status()==com.whitecloud233.modid.omniparticles.mimic.MimicJournal.Status.LEARNED).limit(4).toList();refresh();}}
     /** Original Java-only intents not present on the eight stations remain accessible from the handbook. */
     public static List<Component> additionalActions(){return REG.values().stream().flatMap(List::stream).map(Row::title).map(Component::literal).map(c->(Component)c).toList();}
     private void refresh(){
@@ -123,11 +150,12 @@ public final class MorphWheel extends Screen {
         scene.choose("wheel/body",cat<0?"full":"c"+cat);
         for(String c:CATS){boolean sel=c.equals(category);scene.visible("wheel/categories/"+c+"/selected",sel);scene.visible("wheel/categories/"+c+"/glyph",!sel);}
         scene.visible("wheel/rail_left",cat>=5);scene.visible("wheel/rail_right",cat>=0&&cat<5);
-        for(int i=0;i<4;i++){var row=outer(i);String p="wheel/outer/slot"+i;scene.visible(p,row!=null);if(row!=null){scene.text(p+"/caption",row.title());scene.choose(p+"/icon",row.icon);scene.visible(p+"/unavailable",!enabled(row));}}
+        WheelResearch.refresh(scene,editing>=0 || !target.isEmpty());
+        for(int i=0;i<4;i++){var row=outer(i);String p="wheel/outer/slot"+i;scene.visible(p,row!=null);if(row!=null){scene.text(p+"/caption",WheelResearch.price(row.intent,row.arg,row.title()));scene.choose(p+"/icon",row.icon);scene.visible(p+"/unavailable",!enabled(row)||WheelResearch.locked(row.intent,row.arg,false));}}
         for(String a:List.of("prev","next"))scene.visible("wheel/outer_"+a,pages>1);
         scene.visible("wheel/pins",true);scene.text("wheel/pins/heading",!target.isEmpty()?tr("wheel.omniparticles.pin_target"):editing<0?tr("wheel.omniparticles.pin_team"):tr("wheel.omniparticles.pin_edit",editing+1));
         for(int i=0;i<3;i++){String p="wheel/pins/slot"+i;scene.text(p+"/caption",pinLabel(i).getString());scene.choose(p+"/icon",pinIcon(i));scene.choose(p+"/recipe_pip",pin(i).coat);scene.visible(p+"/editing",i==editing);}
-        int equipped=0;for(String o:ORGANS){boolean on=worn(o);if(on)equipped++;String p="wheel/organs/"+o;scene.text(p+"/caption",organ(o).title());scene.visible(p+"/equipped",on);scene.visible(p+"/unavailable",false);}
+        int equipped=0;for(String o:ORGANS){boolean on=worn(o);if(on)equipped++;String p="wheel/organs/"+o;scene.text(p+"/caption",organ(o).title());scene.visible(p+"/equipped",on);scene.visible(p+"/unavailable",!on&&!StudyView.unlocked(o));}
         scene.text("wheel/organs/heading",editing>=0?tr("wheel.omniparticles.organ_to_pin"):tr("wheel.omniparticles.organ_count",equipped,ORGANS.size()));
         scene.visible("wheel/elements",editing>=0);scene.visible("wheel/slot_actions",editing>=0);
         if(editing>=0){String c=pin(editing).coat;scene.text("wheel/elements/heading",tr("wheel.omniparticles.pin_element",editing+1));for(String e:COATS)scene.visible("wheel/elements/"+e+"/selected",c.isEmpty()?e.equals("none"):e.equals(c));scene.visible("wheel/slot_actions/use_current/unavailable",minecraft.player==null||BaseForm.byId(ClientMorphs.current(minecraft.player).form())==null);}
@@ -144,7 +172,7 @@ public final class MorphWheel extends Screen {
     }
     private boolean eligiblePin(Row r){return r!=null&&r.factory==null&&!r.intent.equals("auto")&&!r.intent.equals("unsupported")&&!r.intent.equals("mimic_journal_select");}
     private void pinRequest(Row r){if(!eligiblePin(r))return;target=r.intent.equals("special")&&r.arg.startsWith("detach:")?"special:"+r.arg.substring(7):r.id();editCoat="";editing=-1;for(int i=0;i<3;i++)scene.replay("wheel/pins/slot"+i+"/spark");refresh();}
-    private void activate(Row r){if(r==null)return;if(!enabled(r)){if(minecraft.player!=null)minecraft.player.displayClientMessage(Component.translatable("wheel.omniparticles.unavailable"),true);return;}
+    private void activate(Row r){if(r==null || editing<0 && WheelResearch.locked(r.intent,r.arg,true))return;if(!enabled(r)){if(minecraft.player!=null)minecraft.player.displayClientMessage(Component.translatable("wheel.omniparticles.unavailable"),true);return;}
         if(r.factory!=null){minecraft.setScreen(r.factory.get());return;}
         if(r.intent.equals("auto")){RoomView.toggleAuto("all");return;}
         if(editing>=0&&eligiblePin(r)){save(editing,new Pin(r.id(),pin(editing).coat));scene.replay("wheel/pins/slot"+editing+"/spark");refresh();return;}
@@ -153,7 +181,16 @@ public final class MorphWheel extends Screen {
         onClose();
     }
     private Row entry(String h){if(h.startsWith("wheel/outer/slot"))return outer(h.charAt(h.length()-1)-'0');if(h.startsWith("wheel/organs/"))return organ(h.substring(h.lastIndexOf('/')+1));return null;}
+    public void openCategory(String id) { if (CATS.contains(id)) section(id); }
     private void click(String h){
+        if (h.equals("wheel/research") || h.equals("wheel/outfit")) {
+            minecraft.setScreen(new StudyScreen(this,h.equals("wheel/outfit")));
+            return;
+        }
+        if (h.equals("wheel/values") || h.equals("wheel/cooldowns")) {
+            minecraft.setScreen(new TuningScreen(this,h.equals("wheel/cooldowns")));
+            return;
+        }
         if(h.equals("wheel/close")||h.equals("wheel/hub")){onClose();return;}
         if(h.equals("wheel/center")){activate(row("wheel.omniparticles.restore","restore",""));return;}
         if(h.startsWith("wheel/pins/slot")){int i=h.charAt(h.length()-1)-'0';if(!target.isEmpty()){assign(i,new Pin(target,editCoat));target="";editCoat="";editing=-1;scene.replay(h+"/spark");}
@@ -168,7 +205,7 @@ public final class MorphWheel extends Screen {
         activate(entry(h));
     }
     @Override public void tick(){if(held!=null&&!fired&&Util.getMillis()-down>=500){fired=true;pinRequest(held);}if(minecraft.player!=null&&minecraft.player.tickCount%4==0)refresh();}
-    @Override public void render(GuiGraphics g,int x,int y,float partial){swing();scene.render(g,width,height,x,y);}
+    @Override public void render(GuiGraphics g,int x,int y,float partial){swing();WheelResearch.feedback(scene);scene.render(g,width,height,x,y);}
     @Override public boolean mouseClicked(double x,double y,int b){String h=scene.hit(x,y);if(h.isEmpty())return false;
         if(b==1){pinRequest(entry(h));return true;}if(b!=0)return false;
         pressed=h;scene.pressed(h);down=Util.getMillis();pressX=x;pressY=y;fired=false;sectionDown=h.startsWith("wheel/categories/");held=entry(h);

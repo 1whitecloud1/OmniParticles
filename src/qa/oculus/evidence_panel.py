@@ -1,7 +1,6 @@
 """Compact user-facing overview from actual screenshots, not a recreation.
 Run after both profiles: python src/qa/oculus/evidence_panel.py
 """
-import os
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -12,10 +11,7 @@ def newest(profile):
     worlds=sorted((ROOT/"oculus-audit"/profile).glob("omni-native-*"),reverse=True)
     return next(p for p in worlds if (p/"environment.txt").is_file())
 def font(sz):
-    # Set OMNI_QA_FONT to an installed CJK font file if the default lookup misses it.
-    for filename in (os.environ.get("OMNI_QA_FONT"), "msyh.ttc", "simhei.ttf", "NotoSansCJK-Regular.ttc", "DejaVuSans.ttf"):
-        if not filename:
-            continue
+    for filename in ["C:/Windows/Fonts/msyh.ttc","C:/Windows/Fonts/simhei.ttf","DejaVuSans.ttf"]:
         try:return ImageFont.truetype(filename,sz)
         except OSError:pass
     return ImageFont.load_default()

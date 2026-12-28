@@ -23,7 +23,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 @net.neoforged.fml.common.EventBusSubscriber(modid="omniparticles")
 public final class SurfaceAlchemy {
     private static final Map<ServerLevel,State> WORLDS=new IdentityHashMap<>();
-    private static final Set<String> BURSTS=Set.of("burst","fan","bounce","impact","release","vortex_release","lunge","spray",
+    private static final Set<String> BURSTS=Set.of("strike","burst","fan","bounce","impact","release","vortex_release","lunge","spray",
             "unbrace","entry","shatter","cannon_impact","singularity_nova","antigrav","purge",
             "feather_barrage","wings_slam","prism_volley","claw_sweep","claw_slam","claw_aftershock","claw_leap");
     private static final int OWNER_LIMIT=6, WORLD_LIMIT=192;
@@ -120,11 +120,14 @@ public final class SurfaceAlchemy {
     }
 
     public static void interact(ServerPlayer actor,String event,Vec3 pos) {
+        interact(actor, event, pos, ElementLoadout.equipped(actor).orElse(null));
+    }
+
+    public static void interact(ServerPlayer actor,String event,Vec3 pos,Element recipe) {
         if (!near(actor,pos,32) || MorphSessions.current(actor).nativeBody()) return;
         var world=actor.serverLevel();
         var row=WORLDS.get(world);
         if(row==null) return;
-        var recipe=ElementLoadout.equipped(actor).orElse(null);
         if(recipe==null) return;
         for(var field:List.copyOf(row.fields)){
             if(!ReactionFields.friendly(actor,field.owner) || !active(field,world)) continue;

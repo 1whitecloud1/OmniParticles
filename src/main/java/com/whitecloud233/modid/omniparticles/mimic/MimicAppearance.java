@@ -111,7 +111,7 @@ public final class MimicAppearance {
         var definition = MimicDefinitions.species(species(tag));
         if (definition != null && (definition.id().equals("shield") || definition.id().equals("moving_block")
                 || definition.id().equals("killer_rabbit") || definition.id().endsWith("_dangerous")))
-            return net.minecraft.network.chat.Component.literal(definition.label());
+            return definition.title();
         var type = type(tag);
         return type == null ? net.minecraft.network.chat.Component.literal(species(tag)) : type.getDescription();
     }
@@ -307,7 +307,12 @@ public final class MimicAppearance {
         return EntityDimensions.fixed(width, height);
     }
 
+    static boolean bounded(CompoundTag tag) {
+        return tag.size() <= 40 && tag.sizeInBytes() <= 16_384;
+    }
+
     static boolean usable(CompoundTag tag) {
+        if (!bounded(tag)) return false;
         float width = tag.getFloat("Width"), height = tag.getFloat("Height"), eye = tag.getFloat("Eye");
         if (!(width >= .05F && width <= 16 && height >= .05F && height <= 16 && eye > 0 && eye <= height)) return false;
         if (BLOCK.equals(form(tag))) {

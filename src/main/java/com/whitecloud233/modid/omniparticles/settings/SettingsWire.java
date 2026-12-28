@@ -20,7 +20,7 @@ public final class SettingsWire {
         CH.toClient(registrar, 0, Snapshot.class, Snapshot::write, Snapshot::read, (m,s)->{PayloadChannel.client(() ->()->RoomView.receive(m));});
     }
 
-    private static final String VERSION="2";
+    private static final String VERSION="3";
     private static final PayloadChannel CH = new PayloadChannel("settings", VERSION);
     public record Snapshot(UUID owner,ResourceLocation dimension,boolean host,boolean party,String mode,
                            boolean terrain,boolean friendly,boolean absorb,boolean writable,int bits,int decayOverride) {

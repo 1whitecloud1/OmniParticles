@@ -117,7 +117,8 @@ abstract class VariantRule {
     }
 
     final boolean hit(LivingEntity a, double damage) {
-        return direct(a) && damage > 0 && a.hurt(p.damageSources().indirectMagic(p,p), (float)damage);
+        damage *= com.whitecloud233.modid.omniparticles.tuning.Tuning.number(p,"damage");
+        return direct(a) && damage > 0 && Double.isFinite(damage) && a.hurt(p.damageSources().indirectMagic(p,p), (float)damage);
     }
 
     static void effect(LivingEntity a, Holder<MobEffect> effect, int ticks, int power) {
@@ -185,6 +186,7 @@ abstract class VariantRule {
             if (!net.neoforged.neoforge.common.CommonHooks.canCropGrow(world,cell,state,true)) continue;
             if (!world.setBlock(cell,crop.getStateForAge(crop.getAge(state)+1),2)) continue;
             net.neoforged.neoforge.common.CommonHooks.fireCropGrowPost(world,cell,state);
+            com.whitecloud233.modid.omniparticles.study.StudyHarvest.accelerated(world,cell);
             if (--limit <= 0) return;
         }
     }

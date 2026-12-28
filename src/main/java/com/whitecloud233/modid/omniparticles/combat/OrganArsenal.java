@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 final class OrganArsenal {
     final OrganWing wing = new OrganWing();
     final OrganClaw claw = new OrganClaw();
-    final OrganHalo halo = new OrganHalo(() -> wing.feathers.size()+claw.groundFx.size());
+    final OrganHalo halo = new OrganHalo(() -> wing.objects()+claw.groundFx.size());
     static final int PROXY_LIMIT=4;
 
     static boolean known(String id) { return id.equals("wings") || id.equals("halo") || id.equals("claw"); }
@@ -66,9 +66,9 @@ final class OrganArsenal {
     }
 
     void limit(ServerPlayer owner) {
-        // Source proxy budget: preserve the deployed ring and the sole visual of each
-        // kind whenever possible; first evict a duplicated type, then its oldest.
-        while (wing.feathers.size()+halo.objects()+claw.groundFx.size()>PROXY_LIMIT) {
+        // Rain and the deployed ring reserve slots but are never eviction candidates.
+        // Retire a duplicate before another attachment's only active effect.
+        while (wing.objects()+halo.objects()+claw.groundFx.size()>PROXY_LIMIT) {
             int feathers=wing.feathers.size(), prisms=halo.marking(), fields=claw.groundFx.size();
             boolean duplicate=feathers>1||prisms>1||fields>1;
             int minimum=duplicate?2:1;
@@ -83,10 +83,10 @@ final class OrganArsenal {
 
     void hint(ServerPlayer owner,String id) {
         CombatCooldowns.notice(owner,switch (id) {
-            case "wings" -> "千羽解构翼 · 主功能羽刃／长按齐射，副功能疾飞／万羽归巢";
-            case "halo" -> "背生神环 · 主功能标记／长按齐射，副功能守护／长按护域";
-            case "claw" -> "畸变巨爪 · 主功能横扫／长按砸地，副功能钩拉／长按撑跳";
-            default -> "本体接管主副功能";
+            case "wings" -> "combat.omniparticles.hint.wings";
+            case "halo" -> "combat.omniparticles.hint.halo";
+            case "claw" -> "combat.omniparticles.hint.claw";
+            default -> "combat.omniparticles.hint.body";
         });
     }
 }

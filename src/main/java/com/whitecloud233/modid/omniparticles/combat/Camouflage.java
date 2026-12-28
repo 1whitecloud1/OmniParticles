@@ -18,15 +18,15 @@ final class Camouflage {
 
     boolean perfect() { return perfect; }
     HudSync.Buttons hud(ServerPlayer p){return new HudSync.Buttons(enabled?(perfect?"perfect":"blend"):"off",
-            enabled?0:cooldowns.remainingTicks(p,"camo"),0,160,0);}
+            enabled?0:cooldowns.remainingTicks(p,"camo"),0,cooldowns.totalTicks(p,"camo",160),0);}
 
     void toggle(ServerPlayer player, long now) {
         if (enabled) { disrupt(now); enabled=false; perfect=armed=false; }
         else if (cooldowns.ready(player, "camo")) {
             enabled = true;
             pulse=-1;reset(now);
-        }
-        CombatCooldowns.notice(player, enabled ? "光学迷彩 · 正在融合" : "光学迷彩 · 已关闭");
+        } else return;
+        CombatCooldowns.notice(player, enabled ? "combat.omniparticles.camouflage.blending" : "combat.omniparticles.camouflage.off");
     }
 
     void tick(ServerPlayer player, long now) {
@@ -66,7 +66,7 @@ final class Camouflage {
         cooldowns.start(player, "camo", 8);
         victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 8, 5, false, false));
         CombatFx.puff(player, ParticleTypes.CRIT, victim.getBoundingBox().getCenter(), 9, .23);
-        return 3;
+        return (float) (3 * com.whitecloud233.modid.omniparticles.tuning.Tuning.number(player,"damage"));
     }
 
     void clear() {

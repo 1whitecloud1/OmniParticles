@@ -1,0 +1,2085 @@
+{
+  "book": {
+    "item": "voxel_morph:guide_book",
+    "title1": "§4OmniParticles Handbook§0",
+    "title2": "§0Touch · Keyboard and mouse§0",
+    "content": "§0Reshape 1,728 grains into blocks, mobs or 9 base forms. Combine elements and customize combat skills.\n§4Start with touch controls§0 or jump to PC controls. Browse mimicry, 56 combinations and reactions.§0",
+    "contentTextSize": 8,
+    "titleArea": {
+      "offset": [
+        -10,
+        0
+      ],
+      "textSize1": 9,
+      "textSize2": 8,
+      "padding": 2
+    },
+    "categoryConfig": {
+      "contentTextSize": 8
+    },
+    "pageConfig": {
+      "contentTextSize": 8
+    }
+  },
+  "categories": [
+    {
+      "name": "cat_mobile",
+      "title": "§4Touch controls§0",
+      "content": "§0Learn the four buttons at lower right, the quick slots at upper right and your status at upper left. Try taps and swipes before your first fight.§0",
+      "icon": "textures/voxel_morph_ui/icon_human",
+      "sortnum": 1,
+      "isLocked": false,
+      "entries": [
+        {
+          "name": "m_hud",
+          "parent": "cat_mobile",
+          "icon": "textures/voxel_morph_ui/icon_layout",
+          "title": "Buttons and HUD",
+          "sortnum": 1,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Lower-right buttons§0\nTap the hub for the wheel. A uses your main skill or function. B uses a secondary action or locks to the grid. In your original body or a boat, B samples instead.\nOn PC: R opens the wheel; H is A, J is B.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Switch attachments§0",
+              "content": "§0Equip one at the top left of the wheel. Tap to swap between combat and your last attachment, or cycle if no combat is set.\nSwipe up for wings, left for halo, right for claw or down for body. Slide back to cancel. Release, then use A or B.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Mimic and recall§0",
+              "content": "§0After morphing, tap Mimic beside A to copy the block under your crosshair. Hold on the same mob for 0.6 s to add it to your journal (F on PC).\nRecall lights up on the left when your decoy or scouts are out.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Quick slots§0",
+              "content": "§0Tap the top-right arrow to reveal 3 slots. Pin elements and forms, then tap a slot to switch instantly in battle.\nSlide off a button before releasing to cancel. On PC, Tab cycles slots.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Status and aim§0",
+              "content": "§0The top left shows your form, remaining mass and surplus grains. Color changes signal growth stages.\nWhen you scout or use a decoy, red marks around your crosshair point toward your body or decoy.§0"
+            },
+            {
+              "type": "tableRecipePage",
+              "subtitle": "§4Lost your book?§0",
+              "recipeId": "voxel_morph:guide_book",
+              "recipeShapeId": "voxel_morph:guide_book_recipe",
+              "info": "§01 paper + 1 stick§0",
+              "content": "§0Craft another handbook with paper and a stick at a crafting table.§0"
+            }
+          ]
+        },
+        {
+          "name": "m_gestures",
+          "parent": "cat_mobile",
+          "icon": "textures/voxel_morph_ui/icon_human",
+          "title": "Hub gestures and wheel",
+          "sortnum": 2,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Three ways to use the hub§0\nTap to pick forms, attachments, elements or skills.\nDouble-tap to recall a detached halo, decoy or scouts first. Otherwise, restore your original body.\nHold and swipe in 8 directions for shortcuts.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Swipes: upper half§0",
+              "content": "§0Keep holding the hub and slide in one of these directions:\nUp: grain figure.\nUp-right: swarm.\nRight: first quick slot.\nDown-right: compress into a cube for low tunnels.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Swipes: lower half§0",
+              "content": "§0Continue clockwise:\nDown: reuse your last elemental move.\nDown-left: cycle sizes.\nLeft: restore your body.\nUp-left: grain boat.\nDisable swipes in Touch settings if they trigger by mistake.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Pin to a quick slot§0",
+              "content": "§0Tap a category, then an outer item, or hold the category and slide out to select.\nHold an outer item or attachment for 0.5 s, then tap a slot at top right. Pick an element at bottom right, then use or finish at bottom left.§0"
+            }
+          ]
+        },
+        {
+          "name": "m_settings",
+          "parent": "cat_mobile",
+          "icon": "textures/voxel_morph_ui/icon_auto",
+          "title": "Touch settings",
+          "sortnum": 3,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Size and position§0\nOpen the wheel, choose Automation > Fine settings, then the Touch tab.\nTap a row to cycle options. Set button size from 80% to 140%, then adjust the horizontal and vertical offsets.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Aim with one finger§0",
+              "content": "§0Set hold-to-steer sensitivity to turn while holding Mimic on a moving mob or firing a beam. Drag the same finger to aim.\nFirst-person effects fade by default so nearby grains do not block your view.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Input mode§0",
+              "content": "§0The last row cycles between automatic detection, touch, and keyboard and mouse.\nOn Bedrock PC, using F11 to simulate touch also switches the display to the four buttons on the right.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Camera and borders§0",
+              "content": "§0In Touch settings, choose how the camera pulls back during a storm. Soft eases out gradually; you can also select Classic or No zoom.\nToggle first-person border particles to show or hide grains around the screen edges.§0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cat_phases",
+      "title": "§4Nine base forms§0",
+      "content": "§0Figure, cube, swarm, puddle, ribbon, paper, burrowing sand, gyro sphere and shard armor each move and act differently.§0",
+      "icon": "textures/voxel_morph_ui/icon_cube",
+      "sortnum": 2,
+      "isLocked": false,
+      "entries": [
+        {
+          "name": "p_human_boat",
+          "parent": "cat_phases",
+          "icon": "textures/voxel_morph_ui/icon_boat",
+          "title": "Figure, boat and size",
+          "sortnum": 1,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4The grain figure§0\nChoose Figure on the wheel (V on PC). Your 1,728 grains take their colors from your skin and armor.\nHit enemies with melee attacks, vanilla projectiles or dual-element bursts to earn surplus grains for growth.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Slip through gaps§0",
+              "content": "§0As a grounded figure or swarm, push against bars, a fence or a closed door for about 0.3 s. You slip through and reassemble on the other side.\nMoving sideways or backward works too. You need room to stand at the exit.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Death and recovery§0",
+              "content": "§0Die as a grain figure or in a scattered form and your grains fall to the ground where you died instead of disappearing.\nAfter respawning, return to the area to gather the grains back into your body.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Grain boat§0",
+              "content": "§0Choose Boat, enter water with Water boarding enabled, or press B on PC at the surface.\nA teammate can ride behind you. Reach shore to become a figure again. Without a rider, tap A (H on PC) to dive.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Three body sizes§0",
+              "content": "§0Use Body scale on the wheel to switch between 0.35x, normal and 2x. Z cycles size on PC; X restores your body.\nAll 9 base forms keep your scale. Check for headroom before growing to 2x.§0"
+            }
+          ]
+        },
+        {
+          "name": "p_cube_ball",
+          "parent": "cat_phases",
+          "icon": "textures/voxel_morph_ui/icon_cube",
+          "title": "Cube and gyro sphere",
+          "sortnum": 2,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Squeeze and roll§0\nA compressed cube (C on PC) is under 1 block tall and fits in a 1-block tunnel.\nHold A (H on PC) to charge. Release to roll toward your crosshair for travel or to ram enemies.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Roll or brace§0",
+              "content": "§0Tap B (J) to form a gyro sphere. Hold B for 0.5 s while still (L on PC) to lock to the grid.\nDepending on your element, bracing can build pressure, draw lightning and arrows, heal like a potted plant or use sonar.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Roll, bounce, collect§0",
+              "content": "§0Gain speed downhill, bounce off walls and sweep up dropped items as you roll.\nHold A (H) to charge and launch again. Tap B (J) to brake, store your loot and return to cube form.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Use the terrain§0",
+              "content": "§0Roll down a steep slope and hit a tripwire placed by a ribbon, or cross grass, snow or a track left by an elemental skill. You gain speed and bounce farther.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Combat surplus§0",
+              "content": "§0Cube: block a hit while braced for +35. An enlarged slam gives +45 per enemy (cap 180).\nGyro sphere: earn up to 220 per roll based on impact speed. A spike counter gives +25 and returning an enemy arrow gives +30.§0"
+            }
+          ]
+        },
+        {
+          "name": "p_swarm",
+          "parent": "cat_phases",
+          "icon": "textures/voxel_morph_ui/icon_swarm",
+          "title": "Swarm and tornado",
+          "sortnum": 3,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Fly through obstacles§0\nIn swarm form (G on PC), hold Jump to fly. Move forward through a single layer of iron bars, glass panes or leaves to scatter and pass through.\nDry wings help dodge arrows in flight.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Stamina and rain§0",
+              "content": "§0You cannot hover forever. Flying high and climbing drain stamina. Find a perch before you run out.\nOrdinary wings get wet in rain or water, forcing you to land. Blasts hurt more than they do in figure form.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Sting and bind§0",
+              "content": "§0Tap A (H on PC) to fire a thin stinger at your crosshair. Probe enemies or finish them off.\nHold A on a target at medium range to send part of the swarm to wrap it up and slow it briefly.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Workers and tornado§0",
+              "content": "§0Tap B (J) to send workers to gather ripe crops, items and XP orbs and sting enemies.\nHold B to form a tornado and pull small mobs into its center. Release to throw them where you aim.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Swarm surplus§0",
+              "content": "§0Sting +25. Dash +30 per enemy (cap 120); workers +25 each (cap 125).\nTrapping enemies in a tornado earns grains over time. Its final burst gives +35 each (cap 175). Binding and dodging arrows also give grains.§0"
+            }
+          ]
+        },
+        {
+          "name": "p_puddle",
+          "parent": "cat_phases",
+          "icon": "textures/voxel_morph_ui/icon_water",
+          "title": "Puddle and current",
+          "sortnum": 4,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Low profile and cost§0\nA puddle is only 0.3 blocks tall and fits under slabs. Press P on PC. You cannot form one in the Nether.\nDry ground costs 4 mass. Switch for free in rain, by water or with a water bucket or bottle.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Spray and spread§0",
+              "content": "§0While moving, tap A (H) to spray water ahead, putting out fires and burning players.\nTap B (J), Sneak or L to spread into a pool. Teammates can land in it without fall damage.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Ride the current§0",
+              "content": "§0Spread out in water and tap A to slide rapidly along connected water or a river. Tap B on arrival to shrink back to a thin puddle.\nThe pool also reacts to ice, snow, lightning, heat and potions.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Pool surplus§0",
+              "content": "§0Push enemies with spray for +30 each (cap 120). Putting out fires gives 20 grains from the environment.\nAn electric burst gives +45 per enemy (cap 180); ongoing shocks +15 each (cap 45). Puddle variant hits count too.§0"
+            }
+          ]
+        },
+        {
+          "name": "p_ribbon_paper",
+          "parent": "cat_phases",
+          "icon": "textures/voxel_morph_ui/icon_tether",
+          "title": "Ribbon and paper",
+          "sortnum": 5,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Slip through and climb§0\nA ribbon fits through gaps 0.25 blocks high. Push against a wall to climb. Release to stay put, or hold Sneak to slide down.\nYou can also climb with Jump against a wall or move across a ceiling.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Lunge and bind§0",
+              "content": "§0Aim within 5 blocks and tap A (H) to lunge. Deal 2 base damage per target and bind up to 2 small or medium mobs.\nTap B (J) to smash the pair together. With just one, aim at a nearby wall and tap B to tether it.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Set a tripwire§0",
+              "content": "§0With an empty hand, tap B (J) on 2 mobs or block faces within 9 blocks. Your line can span up to 10 blocks. Tap the same anchor again to retract it.\nRoll over the line as a gyro sphere to launch at high speed.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Stick or turn sideways§0",
+              "content": "§0As paper, tap A (H) near a wall or the ground to lie flat against it. Tap again to unfold and move.\nTap B (J) to stand edge-on, thin enough to squeeze past a corner or through a door gap.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Glide on hot air§0",
+              "content": "§0Hold Jump while falling to unfold wings and glide. Heat from campfires or lava lifts you higher.\nOrdinary paper fears fire and water. Water restores figure form, and fire deals double damage.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Combat surplus§0",
+              "content": "§0Ribbon: lunge +45 per enemy, trip +40, wall impact +90, smash two mobs together +140.\nPaper: shake off enemies on a wall for +25 each (cap 75), dodge an arrow edge-on for +55 or parry with a paper crane for +90.§0"
+            }
+          ]
+        },
+        {
+          "name": "p_sand_shell",
+          "parent": "cat_phases",
+          "icon": "textures/voxel_morph_ui/icon_ferrofluid",
+          "title": "Sand and shard armor",
+          "sortnum": 6,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Burrow and cushion§0\nOn sand, red sand, gravel, dirt, grass blocks or snow, tap B (J) to burrow and dodge attacks above ground.\nWhen you fall from a height, a temporary sand cushion forms under you to soften the impact.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Throw sand§0",
+              "content": "§0Tap A (H) for a burst of dust 3 blocks ahead. Charge for 1 s and release for a wave 5 blocks wide.\nThe wave blinds enemies for 2 s, makes them lose track of you and puts out flames on them.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Collect armor shards§0",
+              "content": "§0Tap A (H) near stone, ice, obsidian or magma blocks to draw up to 3 shards into orbit around you. They intercept attacks.\nNormally, tapping B (J) scatters all the shards outward to damage enemies.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Shard materials§0",
+              "content": "§0Ice resists freezing and slows foes. Obsidian and magnetic metal resist blasts. Magma burns melee attackers. Lantern can make wood armor from logs and leaves.\nApproach fallen shards within 5 s to retrieve them.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Combat surplus§0",
+              "content": "§0Sand: +35 per enemy, or +45 after charging 0.5 s (cap 180). Surfacing hits and crystal counters also count.\nArmor: +55 per shard that blocks a hit (cap 165), +35 for recovery, up to +180 for scattering hits.§0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cat_blocks",
+      "title": "§4Block mimicry§0",
+      "content": "§0Tap to copy 47 types of vanilla and modded blocks. Hide from mobs or carry the powers of workstations, redstone and beacons.§0",
+      "icon": "textures/voxel_morph_ui/icon_block",
+      "sortnum": 3,
+      "isLocked": false,
+      "entries": [
+        {
+          "name": "blk_basics",
+          "parent": "cat_blocks",
+          "icon": "textures/voxel_morph_ui/icon_scan",
+          "title": "Sample, lock and hide",
+          "sortnum": 1,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Sample a block§0\nAfter morphing, tap Mimic to copy the block under your crosshair within 6 blocks. In your original body or a boat, tap B instead. On PC, use F.\nAim at air to copy the ground underfoot. Modded blocks work too.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Break pursuit§0",
+              "content": "§0When an ordinary mob chases you, copy a common block nearby, such as stone, wood or a chest. Hold still to make the mob lose interest and stop attacking.\nHide in a corner to recover or slip out of sight.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Snap to the grid§0",
+              "content": "§0Tap B or Sneak (L on PC) to lock yourself in place, flush with the surrounding blocks.\nAs a locked crafting table or chest, let teammates tap you with classic touch controls or right-click to use you.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Logs and tall blocks§0",
+              "content": "§0Become a log and lock to a broken tree trunk to fill 1 to 4 missing blocks.\nFor wooden or iron doors, tall grass and double-height flowers, tap either half to sample the whole block.§0"
+            }
+          ]
+        },
+        {
+          "name": "blk_craft",
+          "parent": "cat_blocks",
+          "icon": "textures/voxel_morph_ui/icon_use",
+          "title": "Workstations",
+          "sortnum": 2,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Portable workstations§0\nForgot your crafting table? Become a crafting table, loom, cartography table or stonecutter. Tap A (H) to open its usual menu.\nStonecutters also hurt enemies that get too close.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Enchant, forge, brew§0",
+              "content": "§0Tap A as an enchanting table, anvil, smithing table or brewing stand to use it.\nLock to the ground so teammates can repair gear, upgrade to netherite or brew potions. You still need bookshelves for higher enchantment levels.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Portable smelting§0",
+              "content": "§0As a furnace, blast furnace or smoker, tap A to smelt on the go. Use coal or charcoal to keep processing raw ore or meat from your inventory while you travel. No need to build a furnace and wait.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Campfires§0",
+              "content": "§0In campfire or soul campfire form, tap A to cook raw meat and fish without spending extra coal.\nTap B to toggle a tall column of signal smoke so distant teammates can find you.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Grind off curses§0",
+              "content": "§0As a grindstone, press A to remove regular enchantments for XP or repair gear. You can even remove the Curses of Binding and Vanishing from held or worn gear, freeing items you put on by mistake.§0"
+            }
+          ]
+        },
+        {
+          "name": "blk_storage",
+          "parent": "cat_blocks",
+          "icon": "textures/voxel_morph_ui/icon_guard",
+          "title": "Storage and utilities",
+          "sortnum": 3,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Chests and barrels§0\nAs a chest, trapped chest, barrel or ender chest, tap A (H) to open storage.\nLock in place to let teammates open it. Each player sees a separate inventory, so your items stay apart.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Shulker boxes§0",
+              "content": "§0Tap A to use a shulker box as a backpack. Hold B or Sneak when surrounded to close your shell tight for protection.\nLock to the grid to move supplies between containers or work with your team.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Hoppers§0",
+              "content": "§0A hopper body pulls nearby items and ore drops in automatically. Tap A to inspect its slots, or interact with other chests.\nUse it to pick up loot after clearing a mine or a group of mobs.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Dispense or drop§0",
+              "content": "§0Load items or arrows into your dispenser or dropper slots. Aim and tap A (H) to eject items or fire arrows in succession.\nLock in place facing a narrow corridor to cover your teammates.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Other utility blocks§0",
+              "content": "§0Tap A as a bee nest or hive for honey or bees. Cauldrons catch water, lava or powder snow. Composters turn spare plants into bone meal. Lecterns let you read written books on the spot.§0"
+            }
+          ]
+        },
+        {
+          "name": "blk_env",
+          "parent": "cat_blocks",
+          "icon": "textures/voxel_morph_ui/icon_cube",
+          "title": "Terrain and hazards",
+          "sortnum": 4,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Slime and hay§0\nSlime blocks bounce high on landing and take no fall damage, making them handy for crossing mountains.\nFor a steadier landing, a hay bale reduces fall damage by 80%.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Honey blocks§0",
+              "content": "§0Sticky honey slows your descent. Slide down a vertical wall to land safely.\nEnemies that collide with you or step too close are slowed, giving you time to get away.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Scaffolding and beds§0",
+              "content": "§0As scaffolding, climb in place or hold Sneak to move down through it.\nBecome a bed and tap B somewhere safe to sleep through the night. Beds still explode in the Nether and the End.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Anvils and dripstone§0",
+              "content": "§0Drop onto enemies as an anvil or a pointed dripstone spike. The higher you fall, the harder you crush or pierce them.\nPointed dripstone also injures enemies that step on it.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Contact damage§0",
+              "content": "§0Magma blocks resist hot ground and burn melee attackers. Cacti and sweet berry bushes prick enemies on contact. Berry bushes also resist berry thorns.\nStonecutter blades hurt nearby enemies that attack you.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Snow and pumpkins§0",
+              "content": "§0Powder snow protects against freezing and chills and slows enemies that step into it.\nTo explore the End, become a pumpkin or carved pumpkin. You can look endermen in the eye without angering them.§0"
+            }
+          ]
+        },
+        {
+          "name": "blk_redstone",
+          "parent": "cat_blocks",
+          "icon": "textures/voxel_morph_ui/icon_pulse",
+          "title": "Redstone and sonar",
+          "sortnum": 5,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Power on demand§0\nAs a redstone block, lever, button, pressure plate or redstone lamp, tap A (H) to send a signal or pulse.\nActivate nearby doors, lights or mechanisms even if you forgot your buttons.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Daylight detectors§0",
+              "content": "§0Signal strength adjusts to the sky and nearby light.\nTap B (J) or switch posture to invert the detector. The moonlight setting keeps the signal going at night.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Observers§0",
+              "content": "§0Watch the state of the block directly in front of your crosshair.\nA crop ripening, a door opening or closing, or a block breaking or changing triggers a short redstone pulse. Use it as an alert or power a device behind you.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Pistons§0",
+              "content": "§0As a piston or sticky piston, aim at the block or mob in front of you. Tap A (H) to move the block 1 space or knock the mob away.\nA sticky piston can also pull a pushed or caught block back to you.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Note blocks§0",
+              "content": "§0Tap A to play the current pitch. Hold B to step through 25 notes.\nChange the block underfoot to change instruments. Try planks, stone, sand or clay.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Sculk and sonar§0",
+              "content": "§0As a sculk sensor, hold B or lock to the grid for periodic sonar scans. Detect moving mobs and vibrations even around corners.\nAs a sculk shrieker, press A to shake the screen and inflict Darkness on nearby enemies.§0"
+            }
+          ]
+        },
+        {
+          "name": "blk_facility",
+          "parent": "cat_blocks",
+          "icon": "textures/voxel_morph_ui/icon_star",
+          "title": "TNT, beacons and more",
+          "sortnum": 6,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4TNT form§0\nTap A (H) to spend 2 hunger bars and ignite a 3 s fuse. You explode in place when the timer runs out.\nAfter you reassemble, 2 s of blast immunity protect you from your own explosion.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Sponges§0",
+              "content": "§0Wade into water to soak up as many as 64 blocks of water and become a wet sponge. Dry off quickly by a fire or in the Nether.\nWhile wet, tap B (J) to spray water 1 to 3 blocks ahead and put out fires.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Lodestones§0",
+              "content": "§0As a lodestone, you are a moving waypoint. You or a teammate can hold a compass and tap or right-click your body to link it.\nTeammates can then follow that compass to find you as you move.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Respawn anchors§0",
+              "content": "§0Charge your anchor body with glowstone, or let a teammate do it. Store up to 4 charges.\nIn the End, a fatal hit spends 1 charge to save you, restore 8 health and grant Regeneration.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Bells§0",
+              "content": "§0As a bell, tap A (H) to ring. Highlight raiders and invisible enemies within 32 blocks.\nThe sound also knocks back mobs within 2 blocks and tells nearby villagers to head to bed.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Jukeboxes§0",
+              "content": "§0Load any music disc and press A to play as you travel through forests or mines.\nNearby allays and parrots gather around you and move to the beat.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Beacons§0",
+              "content": "§0As a beacon, grant Haste, Speed and Night Vision nearby.\nLock to the center of a 3x3 mineral base under the open sky to give allies within 24 blocks Speed, Haste, Regeneration and Strength.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Conduits§0",
+              "content": "§0Become a conduit for Water Breathing, Conduit Power and full mining speed underwater.\nLock in the center of a prismarine frame to extend your range to 60 blocks and shock drowned and guardians within 8 blocks.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Mob spawners§0",
+              "content": "§0Tap A (H) to charge a spawner with 1 XP level. Tap B (J) to cycle 7 followers: wolf, snow golem, iron golem, sheep, cow, pig or chicken.\nStay in darkness at light level 7 or lower to spawn the chosen followers over time.§0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cat_entities",
+      "title": "§4Mob mimicry§0",
+      "content": "§0Hold for 0.6 s to sample 123 vanilla and modded forms. Your own species ignores you. Each form has passive traits and active skills.§0",
+      "icon": "textures/voxel_morph_ui/icon_entity",
+      "sortnum": 4,
+      "isLocked": false,
+      "entries": [
+        {
+          "name": "ent_basics",
+          "parent": "cat_entities",
+          "icon": "textures/voxel_morph_ui/icon_entity",
+          "title": "Sampling and journal",
+          "sortnum": 1,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Hold for 0.6 seconds§0\nAim at a mob within 6 blocks and hold Mimic (B in your original body, F on PC). Keep the same mob in sight for 0.6 s to add it to the journal.\nDrag with the same finger to track moving targets.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Kin and posture§0",
+              "content": "§0Wild mobs of your species ignore you. Others still react by faction.\nA (H) uses the main action and B (J) the secondary. Some forms use L to cling, hang upside down or lie down. Check your current prompts.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Three special forms§0",
+              "content": "§0Unlock rare forms with a journal entry and an item instead of waiting for a spawn:\nRabbit + iron sword: killer bunny.\nEvoker + bow: illusioner.\nMinecart + furnace: furnace minecart.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Manage your journal§0",
+              "content": "§0Open the entity journal on the wheel. Filter by habitat, mark favorites with a star, or choose age, coat and profession for cows, sheep, horses and villagers.\nHold to scan mobs from other mods too. Find them under Modded.§0"
+            }
+          ]
+        },
+        {
+          "name": "ent_farm",
+          "parent": "cat_entities",
+          "icon": "textures/voxel_morph_ui/icon_catch",
+          "title": "Farm mobs (19)",
+          "sortnum": 2,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Cows and mooshrooms§0\nTap A (H) to moo. A teammate can tap or right-click you with an empty bucket to get milk.\nAs a mooshroom, have a teammate feed you a flower and use a bowl for suspicious stew.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Sheep and pigs§0",
+              "content": "§0As a sheep on grass, tap A to graze, restore 2 health and regrow sheared wool.\nAs a pig, tap A to sniff out carrots and beetroots. You can also carry a teammate.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Chickens and armadillos§0",
+              "content": "§0Chicken: A lays an egg, B throws one. Flap to slow your fall.\nArmadillo: tap A to roll forward in your shell and take 90% less damage. Tap A again to uncurl. Tap B for an armadillo scute.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Horses and camels§0",
+              "content": "§0Horses, donkeys and mules hold A to charge a jump and release to leap. Full charge takes about 1 s. Donkeys and mules use B for 15 storage slots.\nCamels and camel husks tap A to dash and B to sit or rise.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Llamas and goats§0",
+              "content": "§0Llamas and trader llamas spit with A and open storage with B. Each strength level adds 3 slots, up to 15. Coat color makes no difference.\nAs a goat, tap A for a ram after a 2 s charge. Tap B to jump.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Frogs, rabbits, sniffers§0",
+              "content": "§0Frog: A flicks your tongue, B jumps. Rabbit: A jumps.\nSniffer: tap A to search for ore and chests. On grass blocks, dirt, mud or moss, tap B to dig up seeds.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Fox, cat, bee and panda§0",
+              "content": "§0Fox: A pounces, B picks up or returns an item. Cat: tap A to rest on a bed, chest or lit furnace.\nBee: A stings and costs your stinger. B reforms.\nPanda: A follows your personality; playful pandas roll. B sits.§0"
+            }
+          ]
+        },
+        {
+          "name": "ent_sea_air",
+          "parent": "cat_entities",
+          "icon": "textures/voxel_morph_ui/icon_water",
+          "title": "Water and air (13)",
+          "sortnum": 3,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Fish and tadpoles§0\nCod, salmon and tropical fish tap A to flick their tails and B to dash in water. Tadpoles dash with A.\nAll 4 breathe underwater but lose health if they stay out too long.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Dolphins and nautiluses§0",
+              "content": "§0As a dolphin, tap A to sense shipwrecks or ocean ruins. Tap B to dash underwater.\nNautiluses and zombie nautiluses tap A underwater for a spiral dash. Neither you nor your rider uses air while diving.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Turtles and axolotls§0",
+              "content": "§0Turtles take less damage from behind. Tap A to retreat into your shell and cut frontal damage by 75% too. Tap A again to emerge.\nAxolotls tap A to play dead, escape notice briefly and recover health.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Squid and pufferfish§0",
+              "content": "§0Squid and glow squid spray ink on A or when hit. Enemies within 4.5 blocks go blind for 3 s and lose interest.\nAs a pufferfish, press A to cycle from normal to half or fully inflated. At full size, contact hurts foes.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Bats, parrots, phantoms§0",
+              "content": "§0Bat: tap A to echolocate. Aim at a block overhead and press L to hang upside down.\nParrot: aim at a teammate and tap A to perch. B mimics mobs.\nPhantom: tap A to dive. Avoid direct sunlight.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Allays and ghasts§0",
+              "content": "§0As an allay, hold an item and tap A to target it. Collect matching drops in a 9-slot pouch as you go.\nGhastlings and happy ghasts fly freely. Happy ghasts can carry several teammates on their backs.§0"
+            }
+          ]
+        },
+        {
+          "name": "ent_neutral_village",
+          "parent": "cat_entities",
+          "icon": "textures/voxel_morph_ui/icon_guard",
+          "title": "Village and neutral (17)",
+          "sortnum": 4,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Villagers and traders§0\nAs a villager, hold one of 13 job blocks in your main hand and tap A (H) to take its profession. Try a cartography table, brewing stand or smithing table.\nWandering traders tap A to drink an invisibility potion.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Iron golems§0",
+              "content": "§0Your large body resists knockback and takes no fall damage.\nAim at a nearby enemy and tap A (H) to launch it high into the air with a heavy uppercut for 16 melee damage.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Snow and copper golems§0",
+              "content": "§0Snow golems leave snow as they walk. Tap A to throw snowballs and knock enemies back.\nCopper golems oxidize over time, turn green and freeze in place. Scrape with an axe or take a lightning strike to move again.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Spiders and wolves§0",
+              "content": "§0Spiders and cave spiders climb walls and trees by moving forward. Cobwebs do not slow them. Cave spiders poison enemies in melee.\nAs a wolf, have a teammate equip you with wolf armor to absorb a few heavy blows.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Piglin barter§0",
+              "content": "§0Ordinary piglins in the Nether leave you alone.\nHold a gold ingot or drop a single ingot on the ground, then tap A (H) to barter for a random reward such as Nether quartz, soul sand or ender pearls.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Endermen§0",
+              "content": "§0Tap A (H) to teleport up to 32 blocks. Tap B to pick up grass blocks, dirt or TNT and place them in an empty space.\nYou dodge arrows automatically but lose health in water or rain.§0"
+            }
+          ]
+        },
+        {
+          "name": "ent_undead_nether",
+          "parent": "cat_entities",
+          "icon": "textures/voxel_morph_ui/icon_mark",
+          "title": "Undead and realms (25)",
+          "sortnum": 5,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Avoid sunlight§0\nZombies, skeletons and other undead can catch fire in open daylight.\nWear a helmet, shelter under leaves or a roof, or enter water to stay safe.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Zombies, husks, drowned§0",
+              "content": "§0On Hard, a zombie or husk can aim at a closed wooden door and tap A. Keep aiming to ram it 3 times. The host must allow terrain changes and mob griefing.\nDrowned throw a trident with A. For Riptide, become a trident and tap A.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Skeletons and kin§0",
+              "content": "§0Skeletons, strays, bogged and parched shoot with A. The last 3 add Slowness, Poison and Weakness respectively. Survival requires a bow in hand and arrows.\nWither skeletons slash with A and inflict Wither in melee.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Striders and magma cubes§0",
+              "content": "§0Fiery Nether mobs generally resist fire and lava.\nStriders run faster on lava but shiver and slow down on cold blocks. Magma cubes jump very high and take no fall damage.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Blazes and ghasts§0",
+              "content": "§0Blazes hover low. Tap A (H) to charge and fire 3 small fireballs toward the crosshair.\nGhasts float high. Tap A for a large fireball that explodes and ignites the ground. You can also hit incoming fireballs back.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Shulkers§0",
+              "content": "§0Tap A for a homing shot at a target within 18 blocks. Tap B to teleport.\nAim at a wall or ceiling and press L to attach. Press L again to detach. Closed shells cut damage by 90% and reflect arrows. Firing opens the shell for 0.5 s.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Brutes and hoglins§0",
+              "content": "§0Piglin brutes tap A for a slash that deals 16 melee damage.\nHoglins and zoglins ram enemies away at close range. Endermites are tiny enough to hide or squeeze through gaps.§0"
+            }
+          ]
+        },
+        {
+          "name": "ent_boss",
+          "parent": "cat_entities",
+          "icon": "textures/voxel_morph_ui/icon_detonate",
+          "title": "Elites and bosses (14)",
+          "sortnum": 6,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Creeper fuse§0\nHold A (H) for 1.5 s to explode. Release early to cancel. In Survival a blast costs 1 gunpowder. Radius: 4 blocks normally or 8 when charged.\nTap B to fake the fuse sound without exploding.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Evokers and illusioners§0",
+              "content": "§0Evoker: A summons fangs along the ground, B summons vexes.\nIllusioner: A briefly blinds nearby enemies and creates 4 illusions. B shoots an arrow. The illusions draw their bows too, but damage counts only once.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Vindicators and ravagers§0",
+              "content": "§0Vindicator: wield an axe and tap A to chop. If named Johnny, each hit on a non-illager deals 4 extra damage.\nRavager: tap A to roar and fling enemies within 5.5 blocks away.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Witches§0",
+              "content": "§0Tap A to throw splash potions, cycling Poison, Weakness, Slowness and Harming.\nB picks an emergency potion: Water Breathing underwater, Fire Resistance when burning, or 6 health plus Regeneration below 80% health.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Breezes§0",
+              "content": "§0Breezes jump high and take much less fall damage.\nTap A to fire a wind charge. Hits on mobs or terrain blast enemies away in a 3-block radius. A shot can also trigger distant levers, buttons and switches.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Guardians§0",
+              "content": "§0Underwater, aim at a submerged target within 18 blocks. Tap A and maintain sight for 2 s to fire a laser.\nGuardians tap B to retract spikes and take 75% less damage. Elder guardians tap B to intimidate enemy players within 30 blocks.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Creakings and wardens§0",
+              "content": "§0Creaking: A lunges. Aim at a creaking heart and tap B to bind. You freeze when watched.\nWarden: A charges for 2 s before a sonic boom. B delivers an uppercut and a pulse of darkness.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Wither and ender dragon§0",
+              "content": "§0Withers fly and fire skulls in succession. Below half health, ordinary arrows cannot hurt them.\nEnder dragons take no fall damage. Tap A in flight to breathe a lingering cloud down onto enemies.§0"
+            }
+          ]
+        },
+        {
+          "name": "ent_objects",
+          "parent": "cat_entities",
+          "icon": "textures/voxel_morph_ui/icon_throw",
+          "title": "Objects and more (35)",
+          "sortnum": 7,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Fly as a projectile§0\nAfter sampling, become an arrow, ender pearl, snowball, egg, bottle of enchanting or wind charge.\nTap A to launch yourself along your line of sight. Close a gap or escape from another angle.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Fireworks and potions§0",
+              "content": "§0As a rocket, hold dye and tap B for color. Hold a fire charge and tap B to switch between ball and creeper shapes. Look up and tap A to climb about 52 blocks in open sky.\nSplash potions act on landing. Lingering potions leave clouds.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Minecarts and boats§0",
+              "content": "§0B opens storage: chest boat 27 slots, chest minecart 27 and hopper minecart 5.\nA drives a furnace minecart along rails. Survival requires coal or charcoal. In a TNT minecart, A lights the fuse and B propels you.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Display forms and XP§0",
+              "content": "§0Armor stand: A cycles 10 poses. B swaps items on the head, chest, legs, feet and both hands.\nItem frames and glow frames use A to store or retrieve one item. As an XP orb, aim at a nearby player and tap A to be drawn in.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Fishing hooks and art§0",
+              "content": "§0As a hook, tap A to cast. Once attached, tap B to reel back to the casting point. If blocked, clear space and retry.\nAs a painting, use Posture near a wall to attach. Tap A to toggle the lure without leaving the wall.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4End crystals and lightning§0",
+              "content": "§0End crystals resist all knockback. A heavy blow can trigger an explosion and heal nearby ender dragons. Change form first to avoid exploding.\nLearn the lightning bolt form to call a strike at your position.§0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cat_variants",
+      "title": "§456 combinations§0",
+      "content": "§0Combine 9 forms and 6 elements for 54 variants. Try the pure dual-element figure or mix your own shell and core in the recipe editor.§0",
+      "icon": "textures/voxel_morph_ui/icon_mixture",
+      "sortnum": 5,
+      "isLocked": false,
+      "entries": [
+        {
+          "name": "v_recipes",
+          "parent": "cat_variants",
+          "icon": "textures/voxel_morph_ui/icon_free",
+          "title": "Recipes and mixing",
+          "sortnum": 1,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4All 56 variants§0\nMix nine basic forms with six preset pairs to make §454 named variants§0. No. 55 is a pure dual-element figure. No. 56 lets you mix any shell and core.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4The first three presets§0",
+              "content": "§0Open the dual-element furnace on the wheel.\n§4Steam§0: powder snow + magma block for hot mist and frost. §4Storm§0: obsidian + lightning rod to call lightning. §4Pulse§0: slime block + redstone block to bounce and trigger devices.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4The other three presets§0",
+              "content": "§4Lantern§0: leaves + glowstone for light, healing and crops. §4Water§0: sponge + sea lantern to move water and put out fires. §4Amber§0: honey + amethyst blocks to root foes and spread damage. Sample or carry materials in Survival. Filming mode needs neither.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4No. 55: Pure dual figure§0",
+              "content": "§0Equip a pair in the furnace, stay in Grain Figure and leave all three heavy weapons unequipped.\nTap A (H) to release your core aura. Tap B (J) to sample a shell, or hold it to sample a core.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4No. 56: Custom pair§0",
+              "content": "§0In Recipes, pick a shell and core outside the six presets. Your shell sets your defenses, landing effects and contact damage. Your core sets the elemental mark and aura, which bursts at 70% power.§0"
+            }
+          ]
+        },
+        {
+          "name": "v_human",
+          "parent": "cat_variants",
+          "icon": "textures/voxel_morph_ui/icon_human",
+          "title": "Figure: 6 variants",
+          "sortnum": 2,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Frostfire Walker · Figure + Steam§0\nStep on water, ice, snow or a hot block, then strike to build thermal charge. Or tap A for a heat wave to prime it. Your next strike deals +2 damage, knocks back the foe and sprays fire in a 2.5-block radius.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Thunder Vanguard · Figure + Storm§0",
+              "content": "§0Melee hits charge your armor. When struck, spend one charge to arc lightning to up to two enemies within 5 blocks. A hit taken while low on charge helps recharge the core instead.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Living Pulse · Figure + Pulse§0",
+              "content": "§0Use your burst to send a shock wave 4 blocks out. It launches nearby foes and propels you upward. If surrounded in melee, you counter with an uppercut that throws foes within 3.5 blocks clear.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Lantern Warden · Figure + Lantern§0",
+              "content": "§0Turn on your glow to light up enemies within 6 blocks and set the undead on fire. Tap A to restore 2 health to all allies within 6 blocks and give them Regeneration for 4 seconds.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Tidecaller · Figure + Water§0",
+              "content": "§0Every melee hit builds water pressure. Hit a wall with your jet to send a wave back the way it came. A direct hit splashes the target and puts out nearby fires.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Crystal Conductor · Figure + Amber§0",
+              "content": "§0Burst, strike or take a hit to mark an enemy with crystal. Each allied hit on a marked foe deals 3 extra damage. A heavy hit or the foe's death shatters the mark in a sound wave.§0"
+            }
+          ]
+        },
+        {
+          "name": "v_cube",
+          "parent": "cat_variants",
+          "icon": "textures/voxel_morph_ui/icon_cube",
+          "title": "Cube: 6 variants",
+          "sortnum": 3,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Steam Boiler · Cube + Steam§0\nHold B to lock to the grid or stay crouched. Gain 1 pressure per second, up to 3. Unlock, jump or take a hit to launch yourself and riders on a steam jet, leaving blinding mist for 3 seconds.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Storm Arrestor · Cube + Storm§0",
+              "content": "§0Brace to intercept arrows aimed at allies within 7 blocks and gain charge. Each second, pull in foes and drops within 5 blocks. At 3 charges or on unlocking, strike within 6 blocks. Take 75% less arrow damage while braced.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Redstone Springboard · Cube + Pulse§0",
+              "content": "§0Jump in place or have an ally step on you to launch the jumper high into the air with no fall damage. Each launch also sends a redstone pulse to nearby blocks.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Solar Planter · Cube + Lantern§0",
+              "content": "§0Stand still or snap to the grid to become a glowing planter. Light dark caves, speed the growth of nearby crops and slowly heal teammates standing beside you.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Deep-Sea Ballast · Cube + Water§0",
+              "content": "§0Sink straight to the bottom without using air. Snap into place to release a wave that cools nearby magma blocks. Land from at least 2 blocks up to avoid fall damage and knock away nearby enemies.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Honey Speaker · Cube + Amber§0",
+              "content": "§0Sticky honey slows enemies that bump into you. Lock to the grid or stay still for over 2 seconds to emit sonar pulses. They highlight mobs within 7 blocks and make some lose interest in you.§0"
+            }
+          ]
+        },
+        {
+          "name": "v_ball",
+          "parent": "cat_variants",
+          "icon": "textures/voxel_morph_ui/icon_charge",
+          "title": "Gyro: 6 variants",
+          "sortnum": 4,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Frostfire Bowler · Gyro + Steam§0\nRoll on water, ice or snow to fill the 4-part gauge. Fast rolling on flat ground also works more slowly. At full charge, hit a foe head-on or brake with B to blast a 3.5-block radius, ignite foes and blind them for 2 seconds.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Magnetic Iron Ball · Gyro + Storm§0",
+              "content": "§0Roll fast to draw drops and small or medium foes within 3.5 blocks toward you. Strike a metal wall or a mob in metal armor to deal 3 chain lightning damage. Take half blast damage at high speed.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Redstone Marble · Gyro + Pulse§0",
+              "content": "§0Each wall bounce adds 1 resonance, up to 3. Ram an enemy for extra damage per stack and knock back foes within 3 blocks. A hit at 3 stacks spends them all to launch you upward.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Dandelion Orb · Gyro + Lantern§0",
+              "content": "§0Leave floating lights and a pollen trail that lasts 4 seconds. Allies running along the path gain speed and health. Pursuers are slowed and marked with Lantern.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Hydro Turbine · Gyro + Water§0",
+              "content": "§0Gain speed underwater, push enemies aside and breathe freely. Brake with B on land or near a mob to send out a ring of cold water that extinguishes nearby fires.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Collector Ball · Gyro + Amber§0",
+              "content": "§0Ram 1 small or medium foe at speed to carry it on your sticky amber shell. After about 1.2 seconds, or when you brake or hit a wall, fling the trapped foe away.§0"
+            }
+          ]
+        },
+        {
+          "name": "v_swarm",
+          "parent": "cat_variants",
+          "icon": "textures/voxel_morph_ui/icon_swarm",
+          "title": "Swarm: 6 variants",
+          "sortnum": 5,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Steam Hornets · Swarm + Steam§0\nWet wings give off steam and boost your flight speed. Stings and workers ignite and blind enemies. Dash to leave a 3-second smoke screen that blocks archers' sight and breaks pursuit.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Thunder Locusts · Swarm + Storm§0",
+              "content": "§0Tap A to sting a foe. Lightning arcs to two others within 5 blocks, or deals heavy damage to a lone foe. Release enemies caught by workers or a tornado to stun and interrupt them with lightning.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Ricochet Swarm · Swarm + Pulse§0",
+              "content": "§0A sting bounces 3 times between enemies. Hold A to wrap a foe, toss it 3 times in the air and slam it down. Hold B to send foes straight upward in a tornado.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Firefly Wisps · Swarm + Lantern§0",
+              "content": "§0Spend less stamina in flight. Stings and workers sent with B prioritize healing allies and pollinate crops as they pass. Aim at an ally and hold A to wrap them in a healing swarm.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Raindrop Shoal · Swarm + Water§0",
+              "content": "§0Enter water to become a school of fish. Swim without spending stamina. Stings, worker bites and tornadoes now spray water to push foes away and douse flames.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Bee Workshop · Swarm + Amber§0",
+              "content": "§0Workers gather up to 12 drops and ores from within 9 blocks. Stings slow foes. Hold A to wrap a foe in a honey cocoon that blocks arrows.§0"
+            }
+          ]
+        },
+        {
+          "name": "v_puddle",
+          "parent": "cat_variants",
+          "icon": "textures/voxel_morph_ui/icon_water",
+          "title": "Puddle: 6 variants",
+          "sortnum": 6,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Geyser · Puddle + Steam§0\nSpread out into a pool. Allies in it heal and gain 4 seconds of Fire Resistance. Enemies get scalded. Tap A or finish a slide to launch foes with a steam jet and leave 4 seconds of blinding fog.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Storm Pool · Puddle + Storm§0",
+              "content": "§0Slide across water to leave an electrified wake for 1.5 seconds. Foes in it take repeated shocks. Tap A to fire a winding 6-block arc that pierces enemies along your line of sight.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Jelly Trampoline · Puddle + Pulse§0",
+              "content": "§0Tap B to spread out. Allies who step on you without sneaking bounce high and take no fall damage. Pursuers bounce and gain a mark. Each bounce triggers nearby redstone. A releases a spring wave.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Starlit Lotus Pool · Puddle + Lantern§0",
+              "content": "§0Open the pool to float 3 lotus lamps around its rim. They light the area, heal allies in the pool and speed them up. At night the pool draws hostile attention. In daylight it sheds it.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Abyssal Whirlpool · Puddle + Water§0",
+              "content": "§0Spread out to create a whirlpool that pulls enemies and drops toward the center. Tap A to spray water or B to close the pool. Either action sends a large wave forward to knock foes back.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Golden Honey Pool · Puddle + Amber§0",
+              "content": "§0Foes on the thick amber surface for over 0.8 seconds get stuck and take continuous damage. When an ally in the pool hits a trapped enemy, 30% of the damage spreads to nearby targets.§0"
+            }
+          ]
+        },
+        {
+          "name": "v_ribbon",
+          "parent": "cat_variants",
+          "icon": "textures/voxel_morph_ui/icon_tether",
+          "title": "Ribbon: 6 variants",
+          "sortnum": 7,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Steam Lash · Ribbon + Steam§0\nTap A to lash a foe for 3 damage, ignite and blind them, then leap 1.8 blocks back. Tap B to stretch a line of smoke that blinds enemies and makes them lose track of you.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Lightning Chain · Ribbon + Storm§0",
+              "content": "§0Tap A to link two foes, or yourself and a foe, with up to 16 blocks of live wire for 3 seconds. Both ends take repeated shocks. Crossing enemies take damage and are stunned. Allies gain speed.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Spring Rope · Ribbon + Pulse§0",
+              "content": "§0Lunge with A. Hit a solid wall to spring back, or hit a mob to launch both of you. The impact triggers redstone. A tripwire flings enemies away. Allies jumping near it bounce higher and ignore fall damage.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Living Lightvine · Ribbon + Lantern§0",
+              "content": "§0Tap A on an ally to heal 3 health and share 25% of their damage for 4 seconds. Hit a foe to heal allies within 4 blocks for 2 health and leave a glowing flower. A line on the ground glows and siphons at both ends.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Torrent Serpent · Ribbon + Water§0",
+              "content": "§0Touch water to gain speed. Tap A to surge across the surface, sweep foes aside, extinguish fires and cool magma or lava. Your water ribbon also pulls enemies in more strongly.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Golden Silk · Ribbon + Amber§0",
+              "content": "§0Tap A to bind two foes with sticky thread and slam them together, stunning both. While linked, each hit you or an ally lands on either target deals 30% of its damage to the other.§0"
+            }
+          ]
+        },
+        {
+          "name": "v_paper",
+          "parent": "cat_variants",
+          "icon": "textures/voxel_morph_ui/icon_scout",
+          "title": "Paper: 6 variants",
+          "sortnum": 8,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Sky Lantern · Paper + Steam§0\nPress Jump while gliding to catch a thermal, even without fire beneath you. Rise up to 3 times before landing. Unfold from a wall or edge-on stance to release hot mist that blinds enemies and breaks pursuit.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Thunder Charm · Paper + Storm§0",
+              "content": "§0Glide or stay edge-on to build up to 3 charges. Dodge an arrow to charge instantly and mark its shooter. Unfold or land to call lightning down on the shooter and enemies within 6 blocks.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Boomerang Crane · Paper + Pulse§0",
+              "content": "§0An edge-on flip against an incoming arrow or fireball sends it flying back faster. Jump off a wall to travel much farther. Unfold or land to release a springy pulse.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Hidden Leaf · Paper + Lantern§0",
+              "content": "§0Tap A to lie flat against a wall. Stay still to lose pursuers and recover health. Glide over a fight to rain down healing light that blinds and slows enemies.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Oiled Paper Boat · Paper + Water§0",
+              "content": "§0Only this paper variant can enter water without reverting to a figure. It folds into a fast boat automatically. Unfold or dodge to send out a water blade that extinguishes fires and cools lava.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Sealing Charm · Paper + Amber§0",
+              "content": "§0Unfold as you pass a foe to apply a seal. It roots, weakens and interrupts the target. Allied hits deal 2 more damage. A sealed archer cannot shoot, and a sealed enderman cannot teleport.§0"
+            }
+          ]
+        },
+        {
+          "name": "v_sand",
+          "parent": "cat_variants",
+          "icon": "textures/voxel_morph_ui/icon_dust",
+          "title": "Sand: 6 variants",
+          "sortnum": 9,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Volcanic Sand · Sand + Steam§0\nBurrow into basalt, blackstone, netherrack, magma blocks and snow blocks. Tap A to throw hot ash that ignites enemies and leaves a blinding smoke screen for 3 seconds. Foes stepping on your landing pad get burned.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Magnetic Sand · Sand + Storm§0",
+              "content": "§0Burrow to pull in drops within 5 blocks and shock nearby foes. Every 2 seconds, scan 8 blocks for chests, debris and ore. Tap A to create a 2.5-second magnetic field that catches arrows and attracts enemies.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Shockwave Sandworm · Sand + Pulse§0",
+              "content": "§0Burst out of the ground to send nearby foes flying and knock them down. Your landing pad doubles as a trampoline. Tap A to throw sand and trigger nearby redstone with a sound wave.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Firefly Soil · Sand + Lantern§0",
+              "content": "§0Burrow to light nearby caves and help crops above you grow. Tap A to scatter pollen over a group of allies, clearing harmful effects and healing them together.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Deep-Sea Quicksand · Sand + Water§0",
+              "content": "§0Tap A to send a wave of muddy water forward, pushing foes back and putting out fires. Burrow to leave an undertow around you that slows enemies walking through it.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Crystal Hourglass · Sand + Amber§0",
+              "content": "§0Throw sand or land on your cushion to raise a 3-block crystal ring. It slows foes and deals damage over time. Charge your throw or surface after a full second underground to gain a crystal shield that reflects damage.§0"
+            }
+          ]
+        },
+        {
+          "name": "v_shell",
+          "parent": "cat_variants",
+          "icon": "textures/voxel_morph_ui/icon_sample_shell",
+          "title": "Armor: 6 variants",
+          "sortnum": 10,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Steam Mech · Armor + Steam§0\nEach shard of armor increases your speed by 6%. Gather all 3 for faster travel. When a shard breaks or you scatter them with B, a burst of steam pushes, ignites and blinds foes within 3 blocks.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Magnetic Plate · Armor + Storm§0",
+              "content": "§0Draw iron, copper, lightning rods and gold or copper ore from 5.5 blocks. Recall loose shards within 5 blocks. Breaking armor arcs to two foes within 4.5 blocks. A full set cuts blast damage by 60%.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Spring Exoskeleton · Armor + Pulse§0",
+              "content": "§0Keep at least one shard to jump higher and ignore normal fall damage. Land from 3 blocks or higher to launch enemies within 3 blocks. Tap B to scatter shards for damage based on how many you hold.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Ancient Treant · Armor + Lantern§0",
+              "content": "§0Use logs and leaves as well as stone and ice to form armor. Stand in light level 7 or above to regrow 1 missing shard every 4 seconds. When a shard breaks while blocking a hit, nearby allies recover health.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Diving Armor · Armor + Water§0",
+              "content": "§0Enter water with your armor to gain Haste and a dolphin's swimming speed. When the armor breaks or you scatter it with B, a wave of cold water knocks enemies back and puts out fires.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Amethyst Mirror Armor · Armor + Amber§0",
+              "content": "§0Crystal spikes slow and damage enemies who strike you in melee within 3 blocks. When your armor breaks or you detonate it with B, a wave of spikes slows groups up to 12 blocks away.§0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cat_reactions",
+      "title": "§4Element reactions§0",
+      "content": "§0Explore 15 reactions, 4 three-element double bursts, terrain synthesis, entry bonuses and a 5-step chain.§0",
+      "icon": "textures/voxel_morph_ui/icon_amber",
+      "sortnum": 6,
+      "isLocked": false,
+      "entries": [
+        {
+          "name": "r_steam",
+          "parent": "cat_reactions",
+          "icon": "textures/voxel_morph_ui/icon_steam",
+          "title": "Steam: 5 reactions",
+          "sortnum": 1,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Steam Burst (Steam + Water)§0\nScalding vapor damages nearby enemies, blinds them for 3 seconds and makes them lose their targets. Slippery frost forms underfoot.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Plasma (Steam + Storm)§0",
+              "content": "§0An arc of lightning ignites the main target for 4 seconds. A plasma shock wave erupts beneath it and sends nearby foes flying.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Piston Rush (Steam + Pulse)§0",
+              "content": "§0Launch a foe where you aim. If it hits a wall or pillar within 1 second, it takes 3.5 extra damage. Your primary cooldown drops by 1 second immediately.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Spore Ignition (Steam + Lantern)§0",
+              "content": "§0Spores on the target glow and start to burn. About half a second later a second, wider explosion damages nearby foes and lights the dark ground.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Sugar Shock (Steam + Amber)§0",
+              "content": "§0Scald the resin shell with hot steam to deal 5 damage that ignores the main target's armor. Sparks splash onto nearby enemies.§0"
+            }
+          ]
+        },
+        {
+          "name": "r_water_storm",
+          "parent": "cat_reactions",
+          "icon": "textures/voxel_morph_ui/icon_storm",
+          "title": "Water and Storm: 6",
+          "sortnum": 2,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Conduction (Water + Storm)§0\nLightning chains to nearby wet or Water-marked foes for 3 rounds, or 4 in rain or water. Each shock briefly paralyzes the target and interrupts its move.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Water Hammer (Water + Pulse)§0",
+              "content": "§0A long surge follows your attack direction, sweeping scattered enemies forward into a group and slowing them heavily.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Bloom (Water + Lantern)§0",
+              "content": "§0Grow 2 floating spore fruits. They home in on enemies and burst, damaging nearby foes while splashing allies with healing light and a burst of speed.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Mire (Water + Amber)§0",
+              "content": "§0Turn the area into a sticky mire. The main target is rooted for 2 seconds. The mud stays for 3 seconds, sharply slowing any pursuers that enter it.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Rail Boost (Storm + Pulse)§0",
+              "content": "§0A current shoots down a temporary magnetic rail and pierces enemies in a straight line. Gain speed for 3 seconds and trim 3 seconds from your primary cooldown.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Overcharge (Storm + Lantern)§0",
+              "content": "§0Energize the Lantern mark to make a foe more vulnerable. Regain 25 flight stamina, charge your heavy weapon's core by 1 and gain Regeneration for 2 seconds.§0"
+            }
+          ]
+        },
+        {
+          "name": "r_other",
+          "parent": "cat_reactions",
+          "icon": "textures/voxel_morph_ui/icon_amber",
+          "title": "Other reactions (4)",
+          "sortnum": 3,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Piezo Chime (Storm + Amber)§0\nElectrified crystal sends 3 rings out from the target over about 1.6 seconds. Each wave damages nearby foes and briefly stuns them, interrupting their actions.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Scatter Seeds (Pulse + Lantern)§0",
+              "content": "§0A blast damages the target and scatters the Lantern mark onto other enemies. Nearby allies recover health and gain 4 seconds of protection from falls.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Shatter (Pulse + Amber)§0",
+              "content": "§0Hit for 5.5 damage and spray crystal shards behind the target. Gain 50 extra grains on top of the usual 70, for 120 surplus in total. Restore 1 shard if wearing armor.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Honey Cocoon (Lantern + Amber)§0",
+              "content": "§0Trap a foe for 2 seconds and drain 1.5 health per second to heal your weakest ally. Break the cocoon with a meteor, a Gravity Well collapse, Purge, a heavy roll or an armor burst to heal the group for 3 and gain 80 more grains.§0"
+            }
+          ]
+        },
+        {
+          "name": "r_ternary",
+          "parent": "cat_reactions",
+          "icon": "textures/voxel_morph_ui/icon_star",
+          "title": "Triple combinations",
+          "sortnum": 4,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Two marks, two bursts§0\nNot all reactions consume their marks at once. Some pairs can linger together on one enemy. Hit it with a third element that reacts with both to trigger two reactions at once.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Four lingering pairs§0",
+              "content": "§4Storm + Water§0: 3 seconds.\n§4Amber + Water§0: 2 seconds.\n§4Lantern + Storm§0: 3 seconds.\n§4Amber + Lantern§0: 2 seconds.\nSwitch quickly and hit with the third element before time runs out.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Quick slot rings§0",
+              "content": "§0Pin your favorite pairs in the three slots at the top right. Aim at a marked foe. A solid-colored ring means you can switch to that slot and hit once to trigger a two-element reaction.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Gold and violet flashes§0",
+              "content": "§0When two marks coexist and a quick slot holds a third element that reacts with both, its border flashes gold and violet. Tap the slot and strike to trigger both reactions and gain 180 surplus grains.§0"
+            }
+          ]
+        },
+        {
+          "name": "r_alchemy_chain",
+          "parent": "cat_reactions",
+          "icon": "textures/voxel_morph_ui/icon_lantern",
+          "title": "Synthesis and chains",
+          "sortnum": 5,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Field alchemy§0\nPools, sand pads, threads, smoke and lotus lamps stay in the world after a move. Hit them with another element yourself, or ask an ally to do it, to turn them into new fields.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Four ways to change a pool§0",
+              "content": "§0Hit a friendly pool with §4Steam§0 to make a blinding hot spring, §4Storm§0 to electrify it or §4Pulse§0 to make a trampoline. §4Amber§0 roots enemies that step in.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Sand, thread, smoke and light§0",
+              "content": "§0Turn sand into mud with water, a shock ring with Pulse or a vortex with wind. Infused threads become rails for sprints or jumps. Storm turns smoke into a thundercloud, Pulse into a firewall. Bursts detonate lamps and seals.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Entering a form (1/2)§0",
+              "content": "§0In combat, switch to Figure to slash and gain half a charge. Cube knocks foes back or slams from above. Gyro rolls forward. Swarm restores 30 stamina and fires two stings. Puddle spills water to douse fires.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Entering a form (2/2)§0",
+              "content": "§0Ribbon pulls in marked or stunned foes. Paper rises in the air or throws a seal on the ground. Sand slams from the air or prepares a fully charged wave on land. Shard Armor draws in a nearby shard for free.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Leaving a form§0",
+              "content": "§0Keep your aura after Figure, speed and reach after Gyro, and brief resistance after Armor. Cube, Paper and the Swarm tornado leave a bounce or pull effect for 2 seconds.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Variation chain (1 to 5)§0",
+              "content": "§0Alternate forms using quick slots or gestures, or trigger reactions. Watch the chain at the top left. Gain 1 level for a hit after switching, 2 for a reaction and 3 for a double burst.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4At level 5§0",
+              "content": "§0Switches and opening hits each grant 25 grains. Reactions give 70; leveling adds 20 to 120, repeatable every 2 seconds at max. From level 3, reactions deal 10–20% more. At 5, heal allies for 2, repel enemies and cut cooldowns by up to 45%.§0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cat_combat",
+      "title": "§4Combat and growth§0",
+      "content": "§0Try 18 elemental upgrades for Voxel Deconstruction, the Matter Cannon and Gravity Well. Grow from tier 0 to 4 and unleash all 6 versions of Purge.§0",
+      "icon": "textures/voxel_morph_ui/icon_deconstruct",
+      "sortnum": 7,
+      "isLocked": false,
+      "entries": [
+        {
+          "name": "c_decon",
+          "parent": "cat_combat",
+          "icon": "textures/voxel_morph_ui/icon_deconstruct",
+          "title": "Deconstruction (6)",
+          "sortnum": 1,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Brittle and mass detonation§0\nHold A (H) to beam a target, stack Brittle up to 5 times and gain surplus. Keep half the surplus while healing. Tap B (J) to collapse one target. Hold B to detonate all visible Brittle foes.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Grains from deconstruction§0",
+              "content": "§0Gain 16 per beam tick at full health or 8 while healing. Each new Brittle stack gives 15. Detonation adds 15 per stack, up to 180. Finish a foe with collapse or a marked sting for 220 more.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Assimilation and stagger§0",
+              "content": "§0One hit assimilates enemies below 50 max health. Elites start at 50, bosses at 200. Deal 10% of max health within 4 seconds to stagger them, capped at 30. Beams, heavy cannon hits and reactions stagger them directly.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Rejection and salvage§0",
+              "content": "§0After assimilation, normal foes, elites and bosses resist it for 5, 8 and 12 seconds. Kill one yourself to reclaim up to 25, 55 or 100 grains. Once the remains land, approach as a Swarm or draw them in with Gravity Well within 12 seconds of death.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Infusing a chicken§0",
+              "content": "§0Equip Voxel Deconstruction. Sneak, aim at an adult chicken within 6 blocks and tap B (J) to inject 272 surplus grains. It needs open space and no passengers. Your giant chicken strikes every 2 seconds for 20 seconds. One per player.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Thermal jet: Steam§0",
+              "content": "§0Your beam becomes a wide fan. It ignites and slows groups in front of you. Detonate a burning or slowed enemy to finish it for 60 extra grains and leave blinding mist.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Split arcs: Storm§0",
+              "content": "§0Beam the main target to branch into two or three arcs and gain a core charge per hit. Hold B to detonate over a wider area and at greater range. Each detonation kill cuts the cooldown by 2 seconds.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Ricochet beam: Pulse§0",
+              "content": "§0Bounce the beam off a wall, corner or stone once or twice to reach enemies behind cover. Detonate at 4 or more Brittle stacks to hit another nearby foe and trim the cooldown by 1 second.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Life siphon: Lantern§0",
+              "content": "§0While the beam drains enemies, tendrils heal up to three to five injured allies within 7 blocks. Detonate with B to heal more per stack, grant speed and help crops grow.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Water cutter: Water§0",
+              "content": "§0The jet travels farther, gaining another 5 blocks in rain or water. It pierces the first foe. Detonation pushes enemies away, slows them and puts out fires. Kill a wet enemy this way for 50 extra grains.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Crystal lance: Amber§0",
+              "content": "§0Gain range and raise the Brittle cap from 5 to §46§0. At 4 stacks the target slows. At 6 it cannot move. Detonate with B to scatter a fan of crystal spikes ahead.§0"
+            }
+          ]
+        },
+        {
+          "name": "c_cannon",
+          "parent": "cat_combat",
+          "icon": "textures/voxel_morph_ui/icon_cannon",
+          "title": "Cannon: 7 materials",
+          "sortnum": 2,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Shields, absorption and meteors§0\nTap B (J) to orbit blocks and stop arrows. Hold B to absorb blocks for grains. Tap A (H) to launch one, or hold A to combine them into a meteor. With block damage off, you only copy them.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Stone and metal§0",
+              "content": "§0Stone and ore deal 8 damage, knock targets back and briefly stun them. Absorb them for 75 or 120 grains. Metal and obsidian deal 10 damage, pierce wood and glass, and yield 120 grains.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Ice, magma and gravel§0",
+              "content": "§0Ice and powder snow deal 6 damage, douse fire and slow for 3 seconds. Magma and netherrack deal 7 in a larger blast, ignite for 3 seconds and yield 120 or 75 grains. Gravel blinds for 3 seconds and breaks pursuit.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Slime, honey, soil and logs§0",
+              "content": "§0Slime bounces twice for a wider reach. Honey pins its target for 2 seconds. Dirt and logs deal 6 base damage and yield 50 grains. Logs can also go through glass.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Grains from cannon fire§0",
+              "content": "§0Survival: absorb every 5 seconds, or 30 at the same spot. Copies yield 60%, capped at 1,071. Fight to reach levels 2 to 4: stop an arrow for 25, land a shot for 35 to 80, or hit with a meteor for up to 200. Misses give 0.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Matching and mixing§0",
+              "content": "§0With a dual element equipped, lift a matching block for a stronger shot. Try magma or ice with Steam. A different block reacts with your element on impact using its own natural element.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Thermal mortar: Steam§0",
+              "content": "§0Lob shots over low walls to reach the back line. Gain at least 30% more blast coverage. Hits burn and slow enemies and leave a blinding fog where the shot lands.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Railgun: Storm§0",
+              "content": "§0Fire faster shots up to nearly 40 blocks. Metal pierces four or five foes, planks and stained glass. A matching hit adds delayed lightning and chain stuns.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Rebound cannon: Pulse§0",
+              "content": "§0Stone and dirt shots bounce off solid floors and walls up to 4 times. Fire at an angle in caves. Each bounce loses some power and activates nearby redstone.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Star shot: Lantern§0",
+              "content": "§0Shots damage enemies as usual, then release a shower of healing light on impact. Allies in the area recover health and gain speed. Crops nearby grow faster.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Tidal siege: Water§0",
+              "content": "§0Instead of a round blast, each shot pushes a broad wave straight ahead. It sweeps enemies together, puts out fires and slows them heavily for 2 seconds.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Crystal siege: Amber§0",
+              "content": "§0Meteors and matching crystal shots pin the main target for 1.5 to 2 seconds and leave a crystal prison on the ground. Hit a foe carrying a crystal or other elemental mark to deal heavy damage.§0"
+            }
+          ]
+        },
+        {
+          "name": "c_singularity",
+          "parent": "cat_combat",
+          "icon": "textures/voxel_morph_ui/icon_singularity",
+          "title": "Gravity Well (6)",
+          "sortnum": 3,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Pull, collapse and recall§0\nTap A (H) to pull in mobs, arrows, TNT and loose plants. Tap B (J) for a supernova or hold B to recall the core for surplus. With no core active, tap B to repel foes.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Grains from Gravity Well§0",
+              "content": "§0Wait 0.5 seconds. Gain 65 per enemy on recall or 35 on expiry, up to 6 foes. Arrows and TNT give 20 each. Instant empty recall gives 0. Drops and terrain count as gathering. Supernova: 25 each, cap 150. Repulsion: 20 each, cap 80.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Furnace: Steam§0",
+              "content": "§0The radius shrinks by less than one block. The center pulls harder and burns enemies periodically. Supernova spreads frost mist another 2.5 blocks. Hold B to recall for 3 seconds of Fire Resistance and heat.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Magnetic cage: Storm§0",
+              "content": "§0Increase the radius by 1.5 to 2.5 blocks. Interrupt charging enemies at intervals. Supernova stuns trapped foes with chain lightning. Hold B to regain core charge and gain speed for 2 seconds.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4White hole: Pulse§0",
+              "content": "§0Suspend incoming arrows. Every 0.8 seconds, pulse to push foes and trigger redstone. Tap B to return arrows. Hold B once the core matures with a foe or threat inside to cut the cooldown by 3 seconds.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Sanctuary: Lantern§0",
+              "content": "§0Spare peaceful animals and those that have not attacked. Pull drops into your inventory from 1.4 times as far. Tap B for healing fruit, or recall the core to heal allies and grant Regeneration.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Abyssal vortex: Water§0",
+              "content": "§0Extend the radius by 2 to 3.5 blocks. Pull foes inward in a spiral, douse them and slow them heavily. Detonate to leave a whirlpool. Hold B to clear harmful effects and gain Water Breathing.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Crystal stasis: Amber§0",
+              "content": "§0Interrupt, slow and root foes within 2.2 blocks of the core. Tap B to leave a wide crystal prison. Hold B for 3 to 4 seconds of Resistance and 40 extra grains per enemy, up to 120.§0"
+            }
+          ]
+        },
+        {
+          "name": "c_growth",
+          "parent": "cat_combat",
+          "icon": "textures/voxel_morph_ui/icon_scale",
+          "title": "Growth: tiers 0 to 4",
+          "sortnum": 4,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Store up to 6,000 surplus grains§0\nGrow from stage 0 to 4. In Survival, gathering from the environment stops at 1,071 grains. Fight to reach stages 2 to 4. Filming mode has no such restriction.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Stage 0 and stage 1§0",
+              "content": "§00 to 271 grains: stage 0, normal size and 1× stats. At 272 grains, enter §4stage 1§0. Grow to 1.3× size with +15% damage, +12% range and a 0.65-block step. The gathering cap in Survival is 1,071.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Stage 2: 1,072 to 2,471§0",
+              "content": "§0At 1,072 grains, grow to 1.8× size with +35% damage, +28% range and a 1.5-block step. The surplus shield absorbs 30%, 40% or 50% of eligible damage at stages 2, 3 or 4. Each point blocked costs 75 grains.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Stage 3: 2,472 to 4,271§0",
+              "content": "§0At 2,472 grains, grow to 2.5× size. Step up 2 blocks, deal +60% damage and gain +48% range. Draw in drops within 5 blocks. All 18 elemental heavy weapons switch to their stronger Overload versions.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Stage 4: 4,272 to 6,000§0",
+              "content": "§0Enter Wither Storm at 4,272 grains. At 6,000 grains, grow to 3.4× size and step up 2.2 blocks. Pull in enemies, arrows and drops within 8 blocks. Gain +95% damage and +72% range. Purge unlocks under Body Scale.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Grains per second§0",
+              "content": "§0Earn grains with all nine forms, the furnace, reactions and chains. Kills: 55 for normal mobs, 160 for heavy ones. Each second, count the first 260 in full, then 35%, up to 400. Collapse kills and double bursts raise the cap to 450.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Automatic compression§0",
+              "content": "§0Under a low ceiling, shrink to a safe size. Look for §4[Compression]§0. Stay in open space for about 2 seconds to expand again. Keep full damage, range, Overload and shield strength while forced to compress.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Manual compression§0",
+              "content": "§0Select Compression under Body Scale or enable Compress by Default to stay at 1× size. Keep damage and Overload, but halve the range bonus and lose 10% shield strength. At stage 4, pull range drops to 5 blocks.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Decay and size lock§0",
+              "content": "§0After 15 seconds without combat gains, surplus decays at a rate set by your stage (1 to 4). Absorbing more blocks at the gathering cap does not reset the timer. Use Lock Storm Size for filming or building high up.§0"
+            }
+          ]
+        },
+        {
+          "name": "c_purge",
+          "parent": "cat_combat",
+          "icon": "textures/voxel_morph_ui/icon_purge",
+          "title": "Tier 4 Purge (6)",
+          "sortnum": 5,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Stage 4: Purge§0\nAs a stage 4 Wither Storm, open the wheel and select §4Body Scale → Purge§0. Spend all your surplus on a huge shock wave. Equip an elemental preset to give the blast an extra effect.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Steam: hot mist and frost§0",
+              "content": "§0Enemies hit by the wave burn and suffer Blindness and Slowness II, each for 4 seconds. A bank of scalding fog 10 blocks across lasts for 5 seconds and leaves frost on the ground.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Storm: heavy lightning§0",
+              "content": "§0Stun nearby enemies, then shock the three with the most health left for 6 damage each. Fully recharge all 3 core charges for your next burst.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Pulse: wall impacts§0",
+              "content": "§0Knock enemies back harder. Those that crash into a cliff or stone take 4 extra damage. Trigger nearby redstone and greatly reduce the cooldowns of all three heavy weapons.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Lantern: group healing§0",
+              "content": "§0Heal every ally inside the blast for 6 health. Grant Regeneration II and Speed II for 5 seconds. Crops and plants within 8 blocks grow through ten rounds at once.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Water: cleansing vortex§0",
+              "content": "§0Clear harmful effects such as Poison, Wither and Weakness. Extinguish fire and cool lava within 6 blocks. Trap enemies in a whirlpool with a radius of 10 blocks for 4 seconds.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Amber: crystal prison§0",
+              "content": "§0Root every enemy hit for 1.5 seconds. Create a crystal prison with a radius of 10 blocks for 5 seconds and gain Resistance II for 4 seconds.§0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cat_mobility",
+      "title": "§4Movement and stealth§0",
+      "content": "§0Grapple with a tether, transfer to a point, swap with a decoy, scout as a swarm, use camouflage and recover grains through wounds.§0",
+      "icon": "textures/voxel_morph_ui/icon_scout",
+      "sortnum": 8,
+      "isLocked": false,
+      "entries": [
+        {
+          "name": "mob_tether_transfer",
+          "parent": "cat_mobility",
+          "icon": "textures/voxel_morph_ui/icon_transfer",
+          "title": "Tether and transfer",
+          "sortnum": 1,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Tether: up to 96 blocks§0\nChoose Tether under Mobility. Aim at a block within 96 blocks and tap §4A§0 (H) to hook it. Tap again to release.\nPush the stick toward the anchor to swing there faster.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Reel in, launch or pull§0",
+              "content": "§0Tap §4B§0 (J) while hanging to shorten the rope and find a foothold. Press §4Jump§0 to launch yourself along the swing.\nHook a small mob directly to pull it toward you.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Point transfer: 192 blocks§0",
+              "content": "§0Start aiming on the second page of Mobility. In plain grain form on PC, press §4J§0.\nAim at a block in a loaded chunk within 192 blocks. A blue figure marks a landing spot with room to stand.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Confirm or cancel§0",
+              "content": "§0Check the blue figure and the space above its head. On mobile, tap §4A§0 to transfer or §4B§0 to stop aiming.\nOn PC, press §4J§0 to confirm or left-click to cancel and restore your view.§0"
+            }
+          ]
+        },
+        {
+          "name": "mob_decoy_scout_camo",
+          "parent": "cat_mobility",
+          "icon": "textures/voxel_morph_ui/icon_camouflage",
+          "title": "Decoy, scout and hide",
+          "sortnum": 2,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Decoy: 24 durability§0\nTap §4A§0 (H) to leave a decoy with 24 durability where you stand. Every half second it draws the attention of mobs within 20 blocks. It also takes half the damage meant for you.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Swap or recall§0",
+              "content": "§0Stay within 96 blocks of your decoy. Tap §4B§0 (J) or hold §4A§0 to swap places and escape a crowd.\nTap A briefly to recall your decoy early.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Swarm scouting§0",
+              "content": "§0Tap §4A§0 (H) to leave your body for 45 seconds. Fly within 96 blocks. Tap §4B§0 (J) to mark a spot.\nUse the stick and height controls or WASD, Space and Shift. Hold A to regroup here or tap Recall to return.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Camouflage and healing§0",
+              "content": "§0Tap §4A§0 (H) to hide. Run or jump freely. A swing or hit reveals you. Rain and snow show faint grains.\nIn grain form, hold §4Sneak§0 (Shift) to reclaim lost grains and heal. At full health, gain 20 surplus grains instead.§0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cat_auto",
+      "title": "§4Automation and co-op§0",
+      "content": "§0Turn into a boat in water, escape danger or smelt ore on your back. Carry teammates and grab grain ladders. Hosts can change rules at any time.§0",
+      "icon": "textures/voxel_morph_ui/icon_auto",
+      "sortnum": 9,
+      "isLocked": false,
+      "entries": [
+        {
+          "name": "a_switches",
+          "parent": "cat_auto",
+          "icon": "textures/voxel_morph_ui/icon_auto",
+          "title": "Automatic morphs",
+          "sortnum": 1,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Automatic forms§0\nOpen Automation on the wheel to toggle all rules. Each player saves their own choices.\nWater boarding, emergency rescue, escape and terrain traps start on. A manual choice temporarily takes priority.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Whole-body ecology§0",
+              "content": "§0Under Fine settings, enable §4Whole-body ecology§0 to take a learned mob form suited to oceans, high altitudes or caves.\nIn water, set whether fish or dolphins take priority.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Work, storage and maps§0",
+              "content": "§0Enable Co-op work to smelt raw ore with coal on your back and harvest as you pass crops. Expand the pouch to 9 slots. Aim at a chest and tap §4A§0 to deposit.\nHold a map and tap A (H) for a bird's-eye view.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Storm size§0",
+              "content": "§4Compress by default§0 keeps you at 1× size in combat after you swell.\n§4Lock storm size§0 prevents you from shrinking after combat. Use it for filming or working high above ground.§0"
+            }
+          ]
+        },
+        {
+          "name": "a_coop",
+          "parent": "cat_auto",
+          "icon": "textures/voxel_morph_ui/icon_boat",
+          "title": "Playing together",
+          "sortnum": 2,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Riding and rescue§0\nEnable Allow riders and Allow towing in Preferences. Form a grain boat so a teammate can board behind you and paddle along.\nUse a tether to help a friend over a ledge.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Climbing a grain ladder§0",
+              "content": "§0Hover above your teammate and lower a grain ladder. On mobile, their §4A§0 button changes to Grab/Release ladder as they approach.\nThey can tap A (H on PC) to climb without leaving their current form.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Shared stations and rules§0",
+              "content": "§0Snap to the grid as a crafting table, chest or enchanting table. Friends tap or right-click to use you. Chests keep separate inventories.\nHosts set Auto/Party/Survival, terrain, friendly fire and block absorption in the journal or terrain menu.§0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cat_pc",
+      "title": "§4PC controls§0",
+      "content": "§0Check the keys for morphing, sampling, main and secondary actions and special moves. Your current Java keys appear above the Bedrock reference.§0",
+      "icon": "textures/voxel_morph_ui/icon_book",
+      "sortnum": 10,
+      "isLocked": false,
+      "entries": [
+        {
+          "name": "pc_forms",
+          "parent": "cat_pc",
+          "icon": "textures/voxel_morph_ui/icon_human",
+          "title": "Forms and shortcuts",
+          "sortnum": 1,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Menus, sampling and size§0\n§4R§0 opens or closes the wheel.\nTap §4F§0 to copy a block, or hold for 0.6 seconds to record a mob.\n§4Tab§0 cycles quick slots. §4Z§0 changes size. §4X§0 restores your original form.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Base form shortcuts§0",
+              "content": "§4V§0: Grain figure\n§4C§0: Compressed block\n§4G§0: Swarm\n§4P§0: Puddle (not in the Nether)\n§4B§0: Grain boat on the water surface.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Other forms and elements§0",
+              "content": "§0Press §4R§0 to choose Ribbon, Paper, Burrowing sand, Gyro sphere, Shard armor, the dual-element furnace or a heavy combat skill.\nPin three favorite builds to the top right and cycle them with §4Tab§0.§0"
+            }
+          ]
+        },
+        {
+          "name": "pc_actions",
+          "parent": "cat_pc",
+          "icon": "textures/voxel_morph_ui/icon_use",
+          "title": "Actions and controls",
+          "sortnum": 2,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Primary and secondary actions§0\n§4H§0 (A): Use a block, fire the beam or cannon, launch a tether or grab a grain ladder.\n§4J§0 (B): Use a second ability, collapse a well, lift blocks, swap with a decoy or spread water.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Switch attachments§0",
+              "content": "§0Press §4R§0 and equip attachments at the top left. §4U§0 selects wings, §4I§0 the halo, §4O§0 the claw and §4Y§0 your body.\n§4K§0 switches between combat and your last attachment, or cycles if none is set. H/J use the active moves.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Grid lock and interaction§0",
+              "content": "§4L§0 snaps you to the grid or changes posture. Block, Puddle and Paper can also use Shift.\nLeft-click to break camouflage or cancel a transfer. Right-click to use a teammate's station or interact with their form.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Movement and scouting§0",
+              "content": "§4Ctrl§0 dashes as a camel. Hold §4Shift§0 in grain form to recover grains. Press J as a grain figure to transfer.\nScout with WASD/Space/Shift, H to regroup and J to mark. Use H with a map for aerial view. F11 simulates touch.§0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cat_organs",
+      "title": "§4Attachments§0",
+      "content": "§0Wear wings, halo and claw together. Switch moves in flight, then try combinations with all 9 forms and 6 elements.§0",
+      "icon": "textures/voxel_morph_ui/icon_wings",
+      "sortnum": 11,
+      "isLocked": false,
+      "entries": [
+        {
+          "name": "p_organs",
+          "parent": "cat_organs",
+          "icon": "textures/voxel_morph_ui/icon_wings",
+          "title": "Wings, halo and claw",
+          "sortnum": 1,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Equip attachments§0\nUnder Attachments at the top left, tap to equip or remove, or hold to pin. Wear all three across all nine forms.\nCombat keeps them equipped. Mobility skills such as Tether put them away.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Where the grains come from§0",
+              "content": "§0Claw: §4144§0 grains from your right arm. Wings: §4144§0 from your back and sides. Halo: §472§0 from the back of your head. §41368§0 remain.\nUnequip to recover them. Switching or charging costs no more. Heal to replace lost grains.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Choose before attacking§0",
+              "content": "§0Hold Switch and swipe up for wings, left for halo, right for claw or down for body. Return to center to cancel. Release, then use A/B.\nPC: U/I/O/Y, then H/J. Tap Switch or press K for combat, or to cycle without a combat skill.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Thousand-Feather Wings§0",
+              "content": "§0Jump again in midair to flap. Hold to fly. Release the movement keys to hover.\nTap §4A§0 to fire a blade or hold for a volley. Tap §4B§0 to recall fallen feathers. If empty, recover or recall feathers before flying.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Gale flight§0",
+              "content": "§0With no fallen feathers, tap §4B§0 (J) to fly where you look. Turn to steer, look up to climb, down to dive or ahead to stay level.\nTap again to glide. Sneak to brake. Hold the secondary action to recall feathers in flight.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Divine Halo§0",
+              "content": "§0Aim and tap §4A§0 to send a prism to mark a target. Hold A to launch the rest.\nTap §4B§0 to switch between attack and guard. Hold B to leave the halo in place. Double-tap the hub to recall it early.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Mutant Claw§0",
+              "content": "§0Tap §4A§0 to sweep or hold to slam. Aim and tap §4B§0 to pull a small mob in, or pull yourself to a heavy one. Hold B to vault.\nBefore flying or vaulting, release grid lock, gather your puddle or peel paper off the wall.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Save a few feathers§0",
+              "content": "§0Hold §4A§0 for about 0.4 seconds to volley with wings or halo. Save feathers for flight and prisms for defense.\nHold A for about 0.6 seconds to slam with the claw. Frontal melee and projectile damage is halved while charging and slamming.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Combining all three§0",
+              "content": "§0Swipe left and tap A to mark with the halo. Swipe up and tap A to shoot feathers. Close in, swipe right and hold A to slam.\nAll share an elemental recipe but cool down separately. Flaps and blocks persist. Unfinished charges cancel.§0"
+            }
+          ]
+        },
+        {
+          "name": "p_organ_combos",
+          "parent": "cat_organs",
+          "icon": "textures/voxel_morph_ui/icon_claw",
+          "title": "Combos by form",
+          "sortnum": 2,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Grain figure: pursuit§0\nHit normally for a follow-up prism. If the target pulls away, select wings and tap A. Close in, switch to the claw and tap B to pull a light mob back. Hold A to slam.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Block: hold a corridor§0",
+              "content": "§0Hold B in body mode to lock in place. Tap B with the halo to guard. Use the wings' A to shoot down the corridor. Sweep with the claw when enemies close in. Switch back to unlock and charge a roll.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Swarm: aerial wrap§0",
+              "content": "§0Take off as a swarm, then jump again to flap. Mark with the halo's A. Switch to body and hold A to wrap.\nSweep nearby enemies with the claw. Wrapping uses its own grains.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Puddle: guard the shore§0",
+              "content": "§0Tap B in body mode to spread. Hold B with the halo to leave a guard field on the bank. Pull small mobs with the claw's B and fire feathers with A.\nSwitch back and tap B to gather before flying.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Ribbon: wall ambush§0",
+              "content": "§0Climb above the target and flap off the wall. Mark with the halo's A. Get close, switch to body and tap A to lunge and bind. Switch to the claw and hold A for a close-range slam.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Gyro sphere: clear a gap§0",
+              "content": "§0Set the halo to guard. Switch back and hold A to charge a roll. Jump again as you leave the slope to flap without losing forward speed.\nLand beside the group and sweep with the claw.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Paper: cover from a wall§0",
+              "content": "§0Tap A to stick to the wall. Guard with the halo and shoot feathers outward. Hook light targets with the claw.\nSwitch back, tap A to detach, flap and release Jump to resume gliding.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Burrowing sand: escape§0",
+              "content": "§0Tap B to surface, then A to blind enemies with sand. Mark a target with the halo. Sweep nearby enemies away with the claw.\nJump, then jump again in midair to flap away.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Shard armor: cover allies§0",
+              "content": "§0Tap A to gather plates. Guard with the halo, fire feathers to block the path and charge a claw slam at close range.\nReturn to body and tap B to scatter plates. All three attachments stay equipped.§0"
+            }
+          ]
+        },
+        {
+          "name": "p_organ_elements",
+          "parent": "cat_organs",
+          "icon": "textures/voxel_morph_ui/icon_halo",
+          "title": "Elemental effects",
+          "sortnum": 3,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4Steam: frost and flame§0\nFrostfire Wings alternate hot and cold blades and ride updrafts. The Frostfire Halo alternates heat and cold. Sweep to chill with the Frost Scythe, then slam to ignite and shatter with the Lava Fist.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Storm blast shield§0",
+              "content": "§0Lightning Wings grant an extra flap in rain. Recall scattered feathers to weave an electric net.\nThunder Drums retaliate against nearby shooters after a block. The Hammer Arm calls lightning after a slam.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Pulse bounce§0",
+              "content": "§0Pulse Wings fire bouncing blades and launch you upward as gale flight begins.\nThe Phase Halo reflects projectiles while guarding. The Hydraulic Fist vaults higher and adds damage when a foe hits a wall.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Lantern treant§0",
+              "content": "§0Healing Wings mend allies along each blade's path. The Radiant Halo lights the area, heals wounded allies at low health and blocks one hit.\nA World Tree Arm slam heals teammates and deals extra damage to undead.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Deep-sea pressure§0",
+              "content": "§0Press Jump underwater to swim with Manta Wings without spending air flaps. The Tidal Halo grants water breathing and puts out burning allies nearby.\nHook a light target with the Sea Claw to pull in up to three other foes.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Amber resonance§0",
+              "content": "§0Crystal Wings slow foes. Pull embedded blades back to damage nearby enemies. The Resonance Halo points toward foes and adds resonance damage after marking.\nThe Crystal Fist shatters crystals on disabled foes and leaves spikes on a slam.§0"
+            }
+          ]
+        },
+        {
+          "name": "p_organ_combat",
+          "parent": "cat_organs",
+          "icon": "textures/voxel_morph_ui/icon_singularity",
+          "title": "Attachments in combat",
+          "sortnum": 4,
+          "pages": [
+            {
+              "type": "textPage",
+              "content": "§4One combat skill, three attachments§0\nIn grain form, choose a combat skill. Tap Switch or press K to return to it, then again for the last attachment or your body.\nOther base forms pause the skill. Switching never resets cooldowns.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Deconstruction: mark first§0",
+              "content": "§0Mark with halo A, then hold A to deconstruct. The first beam hit adds 1 extra Brittle stack. Tap B to collapse.\nFeathers extend your Brittle by 1 second once. A claw sweep spreads 1 stack to the nearest unaffected enemy hit.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Matter Cannon: aerial aim§0",
+              "content": "§0Tap B to lift two blocks. Jump again to fly. Wings steady you for half a second as you hold A to charge a meteor.\nAn attacking halo guides shots at marks in sight. After a hook, your first hit within 1.5 seconds can launch a light foe.§0"
+            },
+            {
+              "type": "textPage",
+              "subtitle": "§4Gravity Well: finish§0",
+              "content": "§0Tap A to cast. Once the core opens, hold claw A inside to slam light foes toward it. Switch back and tap B to detonate or hold B to take it back.\nReturning feathers drag light foes through the core. Aim the halo there and hold B to guard.§0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

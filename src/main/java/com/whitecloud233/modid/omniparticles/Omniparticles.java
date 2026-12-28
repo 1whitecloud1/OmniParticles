@@ -22,9 +22,11 @@ public final class Omniparticles {
         Forms.registerTypes(modBus);
         modBus.addListener(Omniparticles::creativeContents);
         OmniIntents.install();
+        com.whitecloud233.modid.omniparticles.study.Studies.install();
         OmniIntents.registerAction("primary", RescueTether::primary);
         OmniPayloads.register(modBus);
         Forms.install();
+        com.whitecloud233.modid.omniparticles.growth.Growth.install();
         modContainer.registerConfig(ModConfig.Type.CLIENT, Config.SPEC);
     }
 

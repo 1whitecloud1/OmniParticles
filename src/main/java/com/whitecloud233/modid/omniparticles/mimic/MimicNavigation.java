@@ -41,7 +41,7 @@ public final class MimicNavigation {
         if (!kind.equals(MimicBlockEffects.current(owner))) return;
         boolean enable = !kind.equals(SHARED.get(owner));
         if (enable) SHARED.put(owner, kind); else SHARED.remove(owner);
-        MimicSampling.notify(owner, enable ? "已允许同队玩家绑定此移动站点" : "已关闭移动站点共享");
+        MimicSampling.notify(owner, enable ? "mimic.omniparticles.station.share" : "mimic.omniparticles.station.private");
     }
 
     static void clearSharing(ServerPlayer owner) {
@@ -94,11 +94,11 @@ public final class MimicNavigation {
     private static void bindCompass(ServerPlayer viewer, ServerPlayer owner, InteractionHand hand) {
         ItemStack compass = viewer.getItemInHand(hand);
         if (!compass.is(Items.COMPASS) || compass.getCount()!=1) {
-            MimicSampling.notify(viewer,"请单独手持一个普通指南针");
+            MimicSampling.notify(viewer,"mimic.omniparticles.compass.single");
             return;
         }
         if (compass.has(DataComponents.LODESTONE_TRACKER)) {
-            MimicSampling.notify(viewer,"已有原版磁石绑定，未改动指南针");
+            MimicSampling.notify(viewer,"mimic.omniparticles.compass.bound");
             return;
         }
         if (!owner.serverLevel().hasChunkAt(owner.blockPosition())) return;
@@ -107,7 +107,7 @@ public final class MimicNavigation {
         data.putUUID("Viewer",viewer.getUUID());
         data.putString("Dimension",owner.level().dimension().location().toString());
         CustomData.update(DataComponents.CUSTOM_DATA, compass, tag -> tag.put(COMPASS, data));
-        MimicSampling.notify(viewer,"已绑定移动磁石；手持时看快捷栏上方的方位，潜行右键空气解除");
+        MimicSampling.notify(viewer,"mimic.omniparticles.compass.success");
     }
 
     private static final String[] BEARINGS={"↑","↗","→","↘","↓","↙","←","↖"};
@@ -134,13 +134,13 @@ public final class MimicNavigation {
         if (!eligible(owner,viewer,LODESTONE) || owner.serverLevel()!=viewer.serverLevel()
                 || !owner.level().dimension().location().toString().equals(data.getString("Dimension"))
                 || !owner.serverLevel().hasChunkAt(owner.blockPosition())) {
-            if (viewer.tickCount%40==0) viewer.displayClientMessage(Component.literal("移动磁石暂不可用"),true);
+            if (viewer.tickCount%40==0) viewer.displayClientMessage(Component.translatable("mimic.omniparticles.compass.unavailable"),true);
             return true;
         }
         double x=owner.getX()-viewer.getX(), z=owner.getZ()-viewer.getZ();
         double bearing=Math.toDegrees(Math.atan2(-x,z))-viewer.getYRot();
         var arrow=x*x+z*z<1 ? "◆" : BEARINGS[(int)Math.floorMod(Math.round(bearing/45),8L)];
-        viewer.displayClientMessage(Component.literal("移动磁石 "+arrow),true);
+        viewer.displayClientMessage(Component.translatable("mimic.omniparticles.compass.bearing", arrow),true);
         return true;
     }
 
@@ -150,7 +150,7 @@ public final class MimicNavigation {
         var stack = event.getItemStack();
         if (stack.is(Items.COMPASS) && stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(COMPASS)) {
             CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(COMPASS));
-            MimicSampling.notify(p,"已解除移动磁石绑定");
+            MimicSampling.notify(p,"mimic.omniparticles.compass.clear");
         }
     }
 
@@ -168,14 +168,14 @@ public final class MimicNavigation {
     private static void bindAnchor(ServerPlayer viewer, ServerPlayer owner) {
         if (!owner.serverLevel().dimensionType().respawnAnchorWorks() || MimicMemory.traits(owner).getInt("Anchor") < 1
                 || safeLanding(viewer,owner) == null) {
-            MimicSampling.notify(viewer,"重生锚需要充能和已加载的安全落点");
+            MimicSampling.notify(viewer,"mimic.omniparticles.anchor.charge");
             return;
         }
         var mark = new CompoundTag();
         mark.putUUID("Owner",owner.getUUID());
         mark.putString("Dimension",owner.level().dimension().location().toString());
         bindings(viewer).put(BINDING,mark);
-        MimicSampling.notify(viewer,"已绑定移动重生锚，原重生点不变；/omni_unbind_anchor 可解除");
+        MimicSampling.notify(viewer,"mimic.omniparticles.anchor.success");
     }
 
     @SubscribeEvent
@@ -184,7 +184,7 @@ public final class MimicNavigation {
             var viewer = ctx.getSource().getPlayerOrException();
             existingBindings(viewer).remove(BINDING);
             RESPAWNING.remove(viewer);
-            MimicSampling.notify(viewer,"已解除移动重生锚绑定");
+            MimicSampling.notify(viewer,"mimic.omniparticles.anchor.clear");
             return 1;
         }));
     }

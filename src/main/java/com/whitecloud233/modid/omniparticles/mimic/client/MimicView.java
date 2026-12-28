@@ -60,7 +60,7 @@ public final class MimicView {
         @SubscribeEvent
         public static void keys(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) {
             OmniInput.register("mimic_scan", GLFW.GLFW_KEY_M, "mimic_scan");
-            OmniInput.registerLocal("mimic_catalog", GLFW.GLFW_KEY_N,
+            OmniInput.registerLocal("mimic_catalog", GLFW.GLFW_KEY_COMMA,
                 () -> Minecraft.getInstance().setScreen(new MimicJournalScreen()));
         }
     }

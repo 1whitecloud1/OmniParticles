@@ -83,7 +83,7 @@ final class MimicEntityUtility {
                 var data = MimicMemory.traits(p);
                 if (held.isEmpty()) data.remove("AllayFilter");
                 else data.putString("AllayFilter",BuiltInRegistries.ITEM.getKey(held.getItem()).toString());
-                MimicSampling.notify(p,held.isEmpty()?"已清除物品筛选":"只收集当前手持物品类型");
+                MimicSampling.notify(p,held.isEmpty()?"mimic.omniparticles.filter.clear":"mimic.omniparticles.filter.hold");
                 yield true;
             }
             case "carry_item" -> carryItem(p);
@@ -112,7 +112,7 @@ final class MimicEntityUtility {
                 var color = MimicMemory.traits(p).getInt("FireworkColor");
                 color = (color+1)%16;
                 MimicMemory.traits(p).putInt("FireworkColor",color);
-                MimicSampling.notify(p,"焰火颜色：" + DyeColor.byId(color).getName());
+                MimicSampling.notify(p,"mimic.omniparticles.firework.color", net.minecraft.network.chat.Component.translatable("mimic.omniparticles.color." + DyeColor.byId(color).getName()));
                 yield true;
             }
             case "llama_decoy" -> MimicLlamaDecoys.cast(p,form);

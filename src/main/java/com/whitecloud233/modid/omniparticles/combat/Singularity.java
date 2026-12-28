@@ -1,23 +1,19 @@
 package com.whitecloud233.modid.omniparticles.combat;
 
+import com.whitecloud233.modid.omniparticles.elements.Element;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashSet;
 import java.util.Set;
-import java.util.UUID;
 
 /** Flight, opening, pull cadence and the one terminal resolution own a single 240-cell loan. */
 final class Singularity {
     static final String LEASE = "combat:singularity";
-    private static final double RADIUS=6, WAVE_RADIUS=5;
-    private final Set<UUID> caught = new HashSet<>();
+    private static final double RADIUS=6;
+    private final GravityField field = new GravityField();
+    private final GravityBursts bursts = new GravityBursts();
     private final SingularityVisual visual=new SingularityVisual();
     private Vec3 center, direction;
     private double distance;
@@ -26,24 +22,32 @@ final class Singularity {
     private CombatTuning castCoat; // A core keeps the element it was thrown with (Bedrock Singularity.mod).
     private CombatTuning liveCoat(ServerPlayer p) {
         var now=CombatTuning.now(p);
-        return castCoat==null?now:new CombatTuning(castCoat.element(),castCoat.strength(),now.stage());
+        return castCoat==null?now:new CombatTuning(castCoat.element(),castCoat.strength(),now.stage(),castCoat.damageScale());
     }
 
     boolean active() { return center != null; }
     boolean pulling(){return active()&&opened>=0;}
     int serial() { return serial; }
 
+    Vec3 openCenter() { return pulling() ? center : null; }
+    double radius(ServerPlayer player) {
+        var mod = liveCoat(player);
+        double bonus = mod.is(Element.STORM) ? (mod.overdrive()?2.5:1.5) : mod.is(Element.WATER) ? (mod.overdrive()?3.5:2)
+                : mod.is(Element.LANTERN) ? 1 : mod.is(Element.STEAM) && mod.strength()>=1 ? -.8 : 0;
+        return mod.radius(RADIUS+mod.stage()+bonus*mod.strength());
+    }
+
     Vec3 aimed(ServerPlayer player) {
         if (center==null || opened<0) return null;
         Vec3 delta=center.subtract(player.getEyePosition());
-        return delta.lengthSqr()<=64 && delta.normalize().dot(player.getLookAngle())>.94
+        return delta.lengthSqr()<=18*18 && delta.normalize().dot(player.getLookAngle())>=.975
                 && CombatWorld.clear(player,player.getEyePosition(),center) ? center : null;
     }
 
     void cast(ServerPlayer owner, CombatCooldowns cooldowns) {
         if (active() || !cooldowns.ready(owner, "singularity_cast")) return;
         if (!MorphResources.borrow(owner, LEASE, 240)) {
-            CombatCooldowns.notice(owner, "本体可用微粒不足");
+            CombatCooldowns.notice(owner, "combat.omniparticles.particles.low");
             return;
         }
         cooldowns.start(owner, "singularity_cast", 6);
@@ -54,14 +58,15 @@ final class Singularity {
         serial++;
         castCoat=CombatTuning.now(owner);
         visual.begin();
-        visual.track(owner,center,direction,false,RADIUS,castCoat);
+        visual.track(owner,center,direction,false,radius(owner),castCoat);
         CombatFx.sound(owner, center, SoundEvents.ENDERMAN_TELEPORT, .7f, .6f);
     }
 
     void tick(ServerPlayer owner, long now) {
         if (center == null) return;
         if (opened < 0) {
-            Vec3 end = center.add(direction.scale(Math.min(1.5, 10 - distance)));
+            double reach = 10 + (castCoat.is(Element.STORM) ? 5*castCoat.strength() : 0);
+            Vec3 end = center.add(direction.scale(Math.min(1.5, reach - distance)));
             var hit = CombatWorld.sweep(owner, center, end, .12, false, Set.of());
             if (hit.unloaded()) {
                 clear(owner);
@@ -70,36 +75,32 @@ final class Singularity {
             distance += center.distanceTo(hit.point());
             center = hit.wall() == null ? hit.point() : hit.point().subtract(direction.scale(.02));
             var cast=liveCoat(owner);
-            if(hit.target()!=null||hit.wall()!=null||distance>=9.999) {
+            if(hit.target()!=null||hit.wall()!=null||distance>=reach-.001) {
                 opened=now;
+                if (cast.is(Element.WATER)) {
+                    Vec3 floor = center.add(0,-6,0);
+                    if (CombatWorld.loaded(owner,center,floor)) {
+                        var hitFloor=CombatWorld.blockClip(owner,center,floor);
+                        if (hitFloor.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) center=hitFloor.getLocation().add(0,.1,0);
+                    }
+                }
                 sample(owner,0);
-                visual.open(owner,center,RADIUS,cast);
-            } else visual.track(owner,center,direction,false,RADIUS,cast);
+                visual.open(owner,center,radius(owner),cast);
+            } else visual.track(owner,center,direction,false,radius(owner),cast);
             return;
         }
         long age = now - opened;
-        if (age >= 70) {
-            clear(owner);
+        var coat=liveCoat(owner);
+        if (age >= 70 + (coat.is(Element.AMBER)?coat.duration(coat.overdrive()?45:30):0)) {
+            resolve(owner,true,false);
             return;
         }
         if (age % 2 != 0) return;
-        if(age%6==0)Assimilation.collect(owner,center,RADIUS);
+        double radius=radius(owner);
+        if(age%6==0)Assimilation.collect(owner,center,radius);
         if(age%10==0)sample(owner,age/10);
-        visual.track(owner,center,Vec3.ZERO,true,RADIUS,liveCoat(owner));
-        for (var target : CombatWorld.enemies(owner, center, RADIUS)) {
-            caught.add(target.getUUID());
-            Vec3 delta = center.subtract(target.getBoundingBox().getCenter());
-            target.setDeltaMovement(delta.normalize().scale(Math.min(.78, delta.length())));
-            target.hurtMarked = true;
-            if (age > 0 && age % 12 == 0) CombatWorld.gravityPulse(owner,target,center);
-        }
-        for (var item : owner.serverLevel().getEntitiesOfClass(ItemEntity.class, new AABB(center, center).inflate(RADIUS))) {
-            Vec3 d = center.subtract(item.position());
-            if (d.lengthSqr() <= RADIUS*RADIUS && CombatWorld.clear(owner, center, item.position())) {
-                item.setDeltaMovement(d.normalize().scale(Math.min(.78, d.length())));
-                item.hurtMarked = true;
-            }
-        }
+        visual.track(owner,center,Vec3.ZERO,true,radius,coat);
+        field.pull(owner,center,radius,age,coat);
     }
 
     private void sample(ServerPlayer owner,long step) {
@@ -111,46 +112,42 @@ final class Singularity {
             var block=level.getBlockState(at.below(down));
             if(!block.isAir()&&!block.liquid()) {
                 visual.addInk(CannonMaterial.of(block).ink());
+                if (liveCoat(owner).stage()>=2 && (block.is(net.minecraft.tags.BlockTags.DIRT)
+                        || block.is(net.minecraft.tags.BlockTags.SAND) || block.is(net.minecraft.tags.BlockTags.LEAVES)))
+                    field.sample(at.below(down).asLong());
                 break;
             }
         }
     }
 
-    void finish(ServerPlayer owner, boolean absorb) {
+    void finish(ServerPlayer owner, boolean absorb) { resolve(owner,absorb,true); }
+
+    private void resolve(ServerPlayer owner, boolean absorb, boolean manual) {
         if (!active()) return;
-        Vec3 at = center;
-        float amount = 7 + 1.5f * Math.min(8, caught.size());
+        Vec3 at=center;
         var cast=liveCoat(owner);
-        clear(owner);
-        visual.terminal(owner,at,RADIUS,absorb,cast);
-        if (absorb) {
-            owner.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 27));
-            CombatFx.sound(owner, at, SoundEvents.ENDERMAN_TELEPORT, .7f, 1.35f);
-        } else {
-            for (var target : CombatWorld.enemies(owner, at, RADIUS)) {
-                if (CombatWorld.damage(owner, target, "singularity_nova", amount, at, false, false))
-                    CombatWorld.push(target, at, 1.4, .25);
-            }
-            CombatFx.sound(owner, at, SoundEvents.GENERIC_EXPLODE, .75f, .65f);
-        }
+        double reach=radius(owner);
+        boolean mature=opened>=0 && SpecialMotion.now(owner)-opened>=10;
+        int enemies=field.enemies(), threats=field.threats(), samples=field.loot();
+        field.release(owner,!absorb && cast.is(Element.PULSE));
+        retire(owner);
+        if (absorb) bursts.absorb(owner,cast,enemies,threats,samples,manual,mature);
+        else reach=bursts.nova(owner,at,reach,cast,enemies);
+        visual.terminal(owner,at,reach,absorb,cast);
+        CombatFx.sound(owner,at,absorb?SoundEvents.ENDERMAN_TELEPORT:SoundEvents.GENERIC_EXPLODE.value(),.75f,absorb?1.35f:.65f);
     }
 
-    void wave(ServerPlayer owner) {
-        var at = owner.position();
-        for (var target : CombatWorld.enemies(owner, at, WAVE_RADIUS)) {
-            target.setDeltaMovement(0, .65, 0);
-            target.hurtMarked = true;
-            target.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 40));
-        }
-        SingularityVisual.wave(owner,at,WAVE_RADIUS,CombatTuning.now(owner));
-        CombatFx.sound(owner, at, SoundEvents.ENDERMAN_TELEPORT, .6f, 1.8f);
-    }
+    void wave(ServerPlayer owner) { bursts.wave(owner,liveCoat(owner)); }
 
     void clear(ServerPlayer owner) {
+        field.release(owner,false);
+        retire(owner);
+    }
+
+    private void retire(ServerPlayer owner) {
         visual.stop(owner);
         center = null;
         castCoat = null;
-        caught.clear();
         MorphResources.release(owner, LEASE);
     }
 }

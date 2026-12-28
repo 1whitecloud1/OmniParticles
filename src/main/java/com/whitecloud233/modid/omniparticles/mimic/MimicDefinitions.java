@@ -25,6 +25,8 @@ public final class MimicDefinitions {
     public record Species(String id, int sourceNumber, String label, float width, float height, float eye,
                           int health, ResourceLocation type, ResourceLocation item,
                           ResourceLocation material, String requires, String primary, String secondary, Set<String> traits) {
+        public String titleKey() { return "mimic.omniparticles.species." + id; }
+        public net.minecraft.network.chat.Component title() { return net.minecraft.network.chat.Component.translatable(titleKey()); }
         public boolean present() { return type != null && BuiltInRegistries.ENTITY_TYPE.containsKey(type); }
         public boolean has(String trait) { return traits.contains(trait); }
     }

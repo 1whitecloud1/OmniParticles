@@ -16,14 +16,15 @@ import net.minecraft.world.phys.Vec3;
 
 /** A cast snapshot, shared by immediate and delayed beats. */
 record ReactionEffect(ServerPlayer owner, LivingEntity target, ServerLevel level,
-                      Reaction reaction, Vec3 at, Vec3 aim, float strength, float reach) {
-    private static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE,
+                      Reaction reaction, Vec3 at, Vec3 aim, float strength, float reach, double damageScale) {
+    static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath("omniparticles", "reaction"));
 
     static ReactionEffect capture(ServerPlayer owner, LivingEntity target, Vec3 at,
                                   Reaction reaction, float strength, float reach) {
         return new ReactionEffect(owner, target, owner.serverLevel(), reaction, at,
-                flat(owner.getLookAngle(), new Vec3(0,0,1)), strength, reach);
+                flat(owner.getLookAngle(), new Vec3(0,0,1)), strength, reach,
+                com.whitecloud233.modid.omniparticles.tuning.Tuning.number(owner, "damage"));
     }
 
     double radius() { return reaction.radius() * reach; }
@@ -38,11 +39,12 @@ record ReactionEffect(ServerPlayer owner, LivingEntity target, ServerLevel level
     }
 
     boolean hit(LivingEntity victim, float amount) {
-        if (!enemy(victim)) return false;
+        amount *= strength * damageScale;
+        if (!(amount > 0) || !Float.isFinite(amount) || !enemy(victim)) return false;
         var source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                 .getHolderOrThrow(DAMAGE), owner);
         float before = victim.getHealth() + victim.getAbsorptionAmount();
-        return victim.hurt(source, amount * strength) && victim.getHealth() + victim.getAbsorptionAmount() < before;
+        return victim.hurt(source, amount) && victim.getHealth() + victim.getAbsorptionAmount() < before;
     }
 
     static Vec3 flat(Vec3 vector, Vec3 fallback) {

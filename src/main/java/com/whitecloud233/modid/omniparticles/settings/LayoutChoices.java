@@ -13,6 +13,11 @@ public final class LayoutChoices {
             new Row("own_fx","drawer.omniparticles.layout.own_fx","faded",List.of("full","faded","off"),List.of("drawer.omniparticles.layout_value.2","drawer.omniparticles.layout_value.3","drawer.omniparticles.layout_value.4")),
             new Row("input_mode","drawer.omniparticles.layout.input_mode","auto",List.of("auto","touch","pc"),List.of("drawer.omniparticles.layout_value.5","drawer.omniparticles.layout_value.6","drawer.omniparticles.layout_value.7")),
             new Row("first_person_border","drawer.omniparticles.layout.first_person_border","false",List.of("false","true"),List.of("drawer.omniparticles.layout_value.1","drawer.omniparticles.layout_value.0")),
+            new Row("menu_font","drawer.omniparticles.layout.menu_font","standard",List.of("compact","standard","large","extra"),List.of("drawer.omniparticles.font.compact","drawer.omniparticles.font.standard","drawer.omniparticles.font.large","drawer.omniparticles.font.extra")),
+            new Row("awake_detail","drawer.omniparticles.layout.awakening_quality","auto",List.of("auto","low","high"),
+                    List.of("drawer.omniparticles.quality.auto","drawer.omniparticles.quality.low","drawer.omniparticles.quality.high")),
+            new Row("hide_awakening_intro","drawer.omniparticles.layout.hide_awakening_intro","false",List.of("false","true"),List.of("drawer.omniparticles.layout_value.0","drawer.omniparticles.layout_value.1")),
+            new Row("hide_awakening_water","drawer.omniparticles.layout.hide_awakening_water","false",List.of("false","true"),List.of("drawer.omniparticles.layout_value.0","drawer.omniparticles.layout_value.1")),
             new Row("swell_camera","drawer.omniparticles.layout.swell_camera","soft",List.of("soft","classic","off"),List.of("drawer.omniparticles.layout_value.8","drawer.omniparticles.layout_value.9","drawer.omniparticles.layout_value.10")));
     public static Row find(String k){for(var row:ROWS)if(row.id.equals(k))return row;return null;}
     private LayoutChoices(){}

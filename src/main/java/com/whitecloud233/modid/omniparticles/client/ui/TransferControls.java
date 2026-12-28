@@ -26,7 +26,10 @@ public final class TransferControls {
     /** Keyboard J enters aiming only on unoccupied human (never tramples base, mimic or active combat actions). */
     public static boolean keyboardOpen(String input){
         var p=Minecraft.getInstance().player;
-        return p!=null&&"secondary".equals(input)&&"human".equals(ClientMorphs.current(p).form())&&HudStatus.client().focus().isEmpty()&&!travelling();
+        if(com.whitecloud233.modid.omniparticles.study.client.StudyView.controls())return false;
+        if (p==null || !"secondary".equals(input) || !HudStatus.client().focus().isEmpty() || travelling()) return false;
+        String form = ClientMorphs.current(p).form();
+        return "human".equals(form) || "swarm".equals(form);
     }
     public static boolean start(){return OmniInput.send("transfer_aim","",Phase.TAP);}
     @SubscribeEvent public static void worldMouse(InputEvent.InteractionKeyMappingTriggered e){

@@ -33,6 +33,10 @@ final class WoundRecovery {
     private Vec3 attacker;
     private Vec3 lastWound=DetachedGrains.CHEST;
 
+    java.util.List<Vec3> points(long now) {
+        return shards.stream().filter(s -> !s.remnant && s.expires > now).map(s -> s.contacts.point()).toList();
+    }
+
     int target() { return target; }
     boolean critical() { return max > 0 && hp < max*.35f; }
 
@@ -116,6 +120,7 @@ final class WoundRecovery {
             }
             it.remove(); // Commit before heal or surplus hooks can run.
             BedrockFxWire.stop(owner,s.slot);
+            if (!s.remnant) com.whitecloud233.modid.omniparticles.study.StudyMarkers.collected(owner);
             if (owner.getHealth()>=maximum) {
                 ElementSurplus.creditAmbient(owner,20);
             } else if (!s.remnant&&s.credit>0) {

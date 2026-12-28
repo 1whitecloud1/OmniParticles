@@ -16,6 +16,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -86,6 +87,17 @@ public final class GrainDecoy extends PathfinderMob implements OwnableEntity {
             }idx++;
         }
         meta.putIntArray("armor",armor);entityData.set(FIGURE,meta);entityData.set(OWNER, Optional.of(player.getUUID()));
+    }
+
+    public void gesture(Vec3 point, boolean work) {
+        Vec3 aim = point.subtract(getEyePosition());
+        float yaw = (float)Math.toDegrees(Math.atan2(-aim.x,aim.z));
+        setYRot(yaw);
+        setYHeadRot(yaw);
+        var meta = figure().copy();
+        meta.putFloat("yaw",yaw);
+        meta.putInt("pose",work ? 1 : 3);
+        entityData.set(FIGURE,meta);
     }
 
     @Override

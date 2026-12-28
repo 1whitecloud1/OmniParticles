@@ -12,7 +12,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** World-side sweep and conservative, re-checkable landing; never requests chunk generation. */
-final class ScoutTravel {
+public final class ScoutTravel {
     private ScoutTravel(){}
     static Vec3 limited(Vec3 v,double lim){double d=v.length();return d>lim?v.scale(lim/d):v;}
     static Vec3 sweep(ServerPlayer p,Vec3 a,Vec3 d){
@@ -25,7 +25,7 @@ final class ScoutTravel {
         }
         return last;
     }
-    static Vec3 ground(ServerPlayer p,Vec3 at,double radius){
+    public static Vec3 ground(ServerPlayer p,Vec3 at,double radius){
         if(at==null||!Double.isFinite(at.lengthSqr())||p.position().distanceToSqr(at)>radius*radius)return null;
         var l=p.serverLevel();var cell=BlockPos.containing(at);double w=p.getBbWidth(),h=p.getBbHeight();
         if(Math.abs(Forms.effectiveScale(p,MorphSessions.current(p))-1)<.001)h=Math.max(2,h);
