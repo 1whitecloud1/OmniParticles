@@ -99,8 +99,8 @@ final class CubeRules extends VariantRule {
                     for (var other : foes(at,2.5)) if (once(other,"sticky",18)) sticky(other);
                     if ((braced() || stationary() >= 20) && once(p,"sonar",60)) {
                         for (var other : foes(at,7)) {
-                            p.sendSystemMessage(net.minecraft.network.chat.Component.literal("◇ " + other.getDisplayName().getString()
-                                    + " " + other.blockPosition().toShortString()),true);
+                            p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("combat.omniparticles.sonar",
+                                    other.getDisplayName(), other.blockPosition().toShortString()),true);
                             if (other.distanceToSqr(at) > 4.5 * 4.5) continue;
                             hit(other,1.5);
                             slow(other,40,2);

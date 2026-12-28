@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "minecraft:block/dropper_front",
+    "top": "minecraft:block/crafting_table_top",
+    "side": "minecraft:block/piston_side",
+    "bottom": "minecraft:block/piston_bottom"
+  }
+}

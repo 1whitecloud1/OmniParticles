@@ -85,6 +85,9 @@ public final class OmniInput {
             connection = game.getConnection();
             sequence = 0L;
         }
+        if (arg.isEmpty() && (intent.equals("primary") || intent.equals("secondary"))) {
+            arg = com.whitecloud233.modid.omniparticles.study.client.StudyView.argument(intent);
+        }
         OmniNetwork.sendIntent(game.level.dimension().location(), intent, arg, ++sequence, phase);
         return true;
     }

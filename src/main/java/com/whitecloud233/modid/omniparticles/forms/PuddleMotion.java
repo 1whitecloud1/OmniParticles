@@ -251,6 +251,7 @@ final class PuddleMotion {
     private void pulse(ServerPlayer p,Pool pool,int slot,long now) {
         boolean changed=pool.flow();
         if (slot==0) {
+            if (changed && !pool.cells.isEmpty()) com.whitecloud233.modid.omniparticles.growth.Growth.relay(p, "puddle");
             pool.visualRecipe = PuddleVariantVisuals.exactRecipe(p);
             PuddleVariantVisuals.ambient(p,pool.graph,pool.visualRecipe,now,now-pool.started);
         }

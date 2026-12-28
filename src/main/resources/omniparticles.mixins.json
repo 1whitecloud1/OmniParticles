@@ -7,6 +7,7 @@
   "mixins": ["MobPaidDamageMixin", "EcologyDestroyAccessor"],
   "client": [
     "SwellCameraMixin",
+    "AwakeningCameraMixin",
     "DisguiseShadowMixin",
     "DragonParticleBodyMixin",
     "PlayerRootPoseInvoker",

@@ -12,7 +12,7 @@ with ZipFile(file) as z:
     assert z.testzip() is None
     assert not any("/qa/" in n or n.endswith((".b64",".base64")) for n in names)
     lane_names=[n for n in names if re.match(core+r"bedrock_fx_\d{2}(_p\d{2}(_\d{2})?)?\.json$",n)]
-    assert len(lane_names)==52, len(lane_names)
+    assert len(lane_names)==53 and core+'bedrock_fx_32_p08.json' in lane_names, len(lane_names)
     for n in lane_names:
         spec=json.loads(z.read(n))
         assert core+spec["vertex"].split(":")[1]+".vsh" in names, n
@@ -20,7 +20,9 @@ with ZipFile(file) as z:
     assert "assets/omniparticles/ui/bedrock_morph.json" in names
     assert "assets/omniparticles/guide/book_zh_cn.json" in names
     ui=[x for x in names if x.startswith("assets/omniparticles/textures/voxel_morph_ui/") and x.endswith(".png")]
-    assert len(ui)==199,len(ui)
+    assert len(ui)==246,len(ui)
+    for name in ('StudyCommands', 'Growth', 'StudyScreen', 'StudyPath', 'TuningScreen', 'Awakening', 'AwakeningReplay'):
+        assert any(n.endswith('/'+name+'.class') for n in names),name
     motion_programs=["morph_remains","scout_body"]
     for shader in motion_programs:
         spec=json.loads(z.read(core+shader+".json"))

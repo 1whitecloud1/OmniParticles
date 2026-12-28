@@ -58,7 +58,10 @@ final class WorkerFields {
         var state=world.getBlockState(at);
         if(state.getBlock() instanceof CropBlock crop){
             if(sow&&crop.isMaxAge(state)||!sow&&!crop.isMaxAge(state)||!FormPhysics.mayEdit(p,at,state))return false;
-            return sow?world.setBlock(at,crop.getStateForAge(crop.getAge(state)+1),Block.UPDATE_ALL):world.destroyBlock(at,true,p);
+            if (!sow) return world.destroyBlock(at,true,p);
+            if (!world.setBlock(at,crop.getStateForAge(crop.getAge(state)+1),Block.UPDATE_ALL)) return false;
+            com.whitecloud233.modid.omniparticles.study.StudyHarvest.accelerated(p.serverLevel(),at);
+            return true;
         }
         if(state.is(Blocks.SWEET_BERRY_BUSH)){
             int age=state.getValue(SweetBerryBushBlock.AGE);

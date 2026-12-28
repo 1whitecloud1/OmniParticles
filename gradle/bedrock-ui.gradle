@@ -1,15 +1,15 @@
 // The 2d add-on's authored UI, including the original-size flipbook strips. Assets remain
 // independently packaged resources, so a resource pack can override them without a code change.
 def bedrockUiOut = layout.buildDirectory.dir('generated/omniBedrockUi')
-def bedrockUiParts = (0..<27).collect { file(String.format(Locale.ROOT,'src/main/asset-sources/bedrock_ui/%02d.b64',it)) }
+def bedrockUiParts = (0..<28).collect { file(String.format(Locale.ROOT,'src/main/asset-sources/bedrock_ui/%02d.b64',it)) }
 def unpackUi = tasks.register('decodeBedrockUi') {
     inputs.files(bedrockUiParts)
     outputs.dir(bedrockUiOut)
     doLast {
-        def joined = new ByteArrayOutputStream(2408111)
+        def joined = new ByteArrayOutputStream(2471393)
         bedrockUiParts.each { joined.write(Base64.decoder.decode(it.getText('US-ASCII').trim())) }
         def data = joined.toByteArray()
-        if (data.length!=2408111 || java.security.MessageDigest.getInstance('SHA-256').digest(data).encodeHex().toString() != '4a9ce79b9a16c1274d24611d8e1955586784b0452d72cffb6fe3237a248148f3') {
+        if (data.length!=2471393 || java.security.MessageDigest.getInstance('SHA-256').digest(data).encodeHex().toString() != '73316bffb4266e3e786a6c01c5a3dc997a48a76f46d4c4da4dcd688665bb3faf') {
             throw new GradleException('Original Bedrock UI asset archive did not pass its SHA-256 check')
         }
         def root = bedrockUiOut.get().dir('assets/omniparticles').asFile
@@ -26,7 +26,7 @@ def unpackUi = tasks.register('decodeBedrockUi') {
                 target.withOutputStream { stream -> zip.transferTo(stream) }
                 zip.closeEntry()
             }
-            if (seen.size()!=201) throw new GradleException("Incomplete UI archive: ${seen.size()} entries")
+            if (seen.size()!=248) throw new GradleException("Incomplete UI archive: ${seen.size()} entries")
         }
     }
 }

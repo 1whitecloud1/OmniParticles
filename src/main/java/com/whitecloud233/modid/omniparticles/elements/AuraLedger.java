@@ -16,6 +16,10 @@ public final class AuraLedger {
 
     private record Slot(Element element, UUID owner, long expiry) {}
     public record Trigger(Reaction reaction, float strength) {}
+    /** Read-only reticle data. Deadlines use the same 60 Hz units as contact(). */
+    public record Reading(List<Element> slots, long recovery, long until) {
+        public static final Reading EMPTY = new Reading(List.of(), 0, 0);
+    }
     record Omen(Element element,UUID owner,long expiry) {}
     record Visible(List<Omen> slots,long lastMarked) {}
 
@@ -86,6 +90,11 @@ public final class AuraLedger {
     public List<Element> active(long time) {
         prune(time);
         return slots.stream().map(Slot::element).toList();
+    }
+    public Reading reading(long time) {
+        List<Element> active = active(time);
+        return active.isEmpty() ? Reading.EMPTY : new Reading(active, lock,
+                slots.stream().mapToLong(Slot::expiry).min().orElse(0));
     }
     public boolean expired(long time) {
         prune(time);

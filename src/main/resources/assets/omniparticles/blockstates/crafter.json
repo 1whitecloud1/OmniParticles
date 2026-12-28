@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=up":    { "model": "omniparticles:block/crafter", "x": 270 },
+    "facing=down":  { "model": "omniparticles:block/crafter", "x": 90 },
+    "facing=north": { "model": "omniparticles:block/crafter" },
+    "facing=east":  { "model": "omniparticles:block/crafter", "y": 90 },
+    "facing=south": { "model": "omniparticles:block/crafter", "y": 180 },
+    "facing=west":  { "model": "omniparticles:block/crafter", "y": 270 }
+  }
+}

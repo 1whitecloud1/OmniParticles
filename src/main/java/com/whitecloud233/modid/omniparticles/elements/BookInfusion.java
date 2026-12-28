@@ -14,14 +14,12 @@ public final class BookInfusion {
         if(key==null)return;
         var block=BuiltInRegistries.BLOCK.getOptional(key);
         if(block.isEmpty()||block.get().defaultBlockState().getDestroySpeed(p.serverLevel(),p.blockPosition())<0)return;
-        if(!LoadoutInfusion.maySample(p,block.get().defaultBlockState(),id)){p.displayClientMessage(Component.literal("请先获得或解锁这种功能方块"),true);return;}
-        if(ElementLoadout.setSample(p,shell,id)){InfusionActions.reset(p);ElementPackets.changed(p);}
+        if(!LoadoutInfusion.maySample(p,block.get().defaultBlockState(),id)){p.displayClientMessage(Component.translatable("element.omniparticles.sample.locked"),true);return;}
+        if(ElementLoadout.setSample(p,shell,id)==ElementLoadout.Sample.APPLIED){InfusionActions.reset(p);ElementPackets.changed(p);}
     }
     static void free(ServerPlayer p){
-        if(draft(p,true).isEmpty()||draft(p,false).isEmpty()){p.displayClientMessage(Component.literal("请先采样外皮和内核"),true);return;}
-        if(!com.whitecloud233.modid.omniparticles.combat.DiscreteLoadout.prepareCoat(p))return;
-        var data=p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);data.putString("omniparticles.element","free");
-        p.getPersistentData().put(Player.PERSISTED_NBT_TAG,data);InfusionActions.reset(p);ElementPackets.changed(p);
+        if(draft(p,true).isEmpty()||draft(p,false).isEmpty()){p.displayClientMessage(Component.translatable("element.omniparticles.sample.both"),true);return;}
+        if (!LoadoutInfusion.standalone(p, "free")) return;
         com.whitecloud233.modid.omniparticles.combat.SpecialSkills.appliedMixture(p,true);
     }
 }

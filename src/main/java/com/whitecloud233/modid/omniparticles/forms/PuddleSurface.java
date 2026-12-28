@@ -89,7 +89,8 @@ final class PuddleSurface {
             }
             if (now % 60 < 10 && current.getBlock() instanceof CropBlock crop && !crop.isMaxAge(current)
                     && below.getBlock() instanceof FarmBlock && FormPhysics.mayEdit(owner,at,current)) {
-                owner.level().setBlock(at,crop.getStateForAge(crop.getAge(current)+1),Block.UPDATE_ALL);
+                if (owner.level().setBlock(at,crop.getStateForAge(crop.getAge(current)+1),Block.UPDATE_ALL))
+                    com.whitecloud233.modid.omniparticles.study.StudyHarvest.accelerated(owner.serverLevel(),at);
             }
         }
         int limit = 32;

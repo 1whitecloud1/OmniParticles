@@ -184,5 +184,6 @@ bedrock_fx_32_p04 32 4 11 10 12 14 -66 0 6 25 0 0 0 0 0 0 organ_steam_halo_beam
 bedrock_fx_32_p05 32 5 11 10 0 0.1 -1 80 12 14 -66 0 25 0 0 0 organ_steam_claw_slash
 bedrock_fx_32_p06 32 6 11 10 0 0.1 -1 88 0 25 0 0 0 0 0 0 organ_steam_claw_slam
 bedrock_fx_32_p07 32 7 11 10 0 0.1 -1 72 1 2 3 25 0 0 0 0 organ_steam_claw_spikes
+bedrock_fx_32_p08 32 8 11 0 0 0 -1 84 176 192 224 272 240 224 192 49536 wing_rain_sweep
 """;
 }

@@ -108,7 +108,8 @@ final class FormPhysics {
             double amount=VariantHooks.emit(owner,"bonus/"+name,center(target),null,target,damage);
             if(Double.isFinite(amount))damage=(float)Math.max(0,Math.min(40,amount));
         }
-        if(damage<=0)return false;
+        damage *= com.whitecloud233.modid.omniparticles.tuning.Tuning.number(owner,"damage");
+        if (!(damage > 0) || !Float.isFinite(damage)) return false;
         float before = target.getHealth() + target.getAbsorptionAmount();
         if (!target.hurt(owner.damageSources().playerAttack(owner), damage)) return false;
         float paid = before - target.getHealth() - target.getAbsorptionAmount();

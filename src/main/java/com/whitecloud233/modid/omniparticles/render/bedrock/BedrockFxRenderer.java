@@ -7,6 +7,7 @@ import com.whitecloud233.modid.omniparticles.Omniparticles;
 import com.whitecloud233.modid.omniparticles.Config;
 import com.whitecloud233.modid.omniparticles.client.ClientMorphs;
 import com.whitecloud233.modid.omniparticles.client.ScoutPilotClient;
+import com.whitecloud233.modid.omniparticles.combat.WingRainRules;
 import com.whitecloud233.modid.omniparticles.forms.Forms;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -62,6 +63,15 @@ public final class BedrockFxRenderer {
         }
     }
     private record Live(BedrockFxCue cue,double born,double updated) {}
+
+    /** Derive the white fan from the same tracked field, not from the real feather or element masks. */
+    public static int wingRainOpening(AbstractClientPlayer player, double sourceTicks) {
+        if (TRACKS.isEmpty()) return 0;
+        Live rain = TRACKS.get(new Key(player.getUUID(), WingRainRules.SLOT));
+        if (rain == null || !rain.cue.dimension().equals(player.level().dimension().location())) return 0;
+        double elapsed = sourceTicks / 30 - rain.updated;
+        return elapsed > rain.cue.lifetime() ? 0 : WingRainRules.opening(WingRainRules.displayAge(rain.cue.lifetime(), elapsed));
+    }
     /** Original world-stage values; never retain a Forge event, Camera or live PoseStack. */
     private record View(Matrix4f modelView,Matrix4f projection,Vec3 position,Vec3 hand,
                         float partial,float aspect,float fogStart,float fogEnd,float[] fog,
@@ -339,7 +349,10 @@ public final class BedrockFxRenderer {
         boolean faint=self && ownEffects()!=Config.OwnEffects.FULL &&
                 (mode==0 || mode==1 || mode>=4&&mode<=7 || mode>=12&&mode<=28 && mode!=26 || mode==31 || mode==32);
         float flags=4194304+mode+(crowd?2048:0)+(faint?1024:0);
-        shader.safeGetUniform("EXTRA_ACTOR_UNIFORM1").set((float)(now%600), (float)Math.max(0,now-live.born),cue.parameter(),flags);
+        float age = mode == 32 && parameter == WingRainRules.PARAMETER
+                ? WingRainRules.timeline(WingRainRules.displayAge(cue.lifetime(), elapsed))
+                : (float)Math.max(0,now-live.born);
+        shader.safeGetUniform("EXTRA_ACTOR_UNIFORM1").set((float)(now%600), age, cue.parameter(), flags);
         vector(shader,"EXTRA_ACTOR_UNIFORM2",a);
         vector(shader,"EXTRA_ACTOR_UNIFORM3",b);
         vector(shader,"EXTRA_ACTOR_UNIFORM4",c);

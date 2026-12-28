@@ -70,8 +70,8 @@ public final class RescueTether {
             if(!offered.accepted()&&now<offered.expiry()
                     &&canTow(p.getServer().getPlayerList().getPlayer(offered.owner()),p,true)){
                 LINKS.put(p.getUUID(),new Link(offered.owner(),now+100,true));
-                tell(p,"已接受救援；再按救援键可取消。");
-            } else tell(p,"救援已取消。");
+                tell(p,"coop.omniparticles.rescue.accepted",Component.keybind("key.omniparticles.coop_tow"));
+            } else tell(p,"coop.omniparticles.rescue.cancelled");
             return true;
         }
         if(!permitted(p))return false;
@@ -79,7 +79,8 @@ public final class RescueTether {
         if(target==null||!canTow(p,target,true)||LINKS.containsKey(target.getUUID())
                 ||LINKS.values().stream().anyMatch(l->l.owner().equals(p.getUUID())))return false;
         LINKS.put(target.getUUID(),new Link(p.getUUID(),now+80,false));
-        tell(target,p.getScoreboardName()+" 提供救援。用主要动作或救援键（默认 O）接受或取消。");
+        tell(target,"coop.omniparticles.rescue.offered",p.getScoreboardName(),
+                Component.keybind("key.omniparticles.primary"),Component.keybind("key.omniparticles.coop_tow"));
         return true;
     }
 
@@ -104,7 +105,7 @@ public final class RescueTether {
         if(guest.getServer().getTickCount()>=link.expiry()||!canTow(owner,guest,!link.accepted())
                 ||link.accepted()&&!RescueLanding.advance(guest,owner)) {
             LINKS.remove(guest.getUUID());
-            tell(guest,"救援已结束。");
+            tell(guest,"coop.omniparticles.rescue.ended");
         }
     }
 
@@ -113,5 +114,7 @@ public final class RescueTether {
     @SubscribeEvent public static void rescueDimension(PlayerEvent.PlayerChangedDimensionEvent e){if(e.getEntity() instanceof ServerPlayer p)forget(p.getUUID());}
     @SubscribeEvent public static void rescueRespawn(PlayerEvent.PlayerRespawnEvent e){if(e.getEntity() instanceof ServerPlayer p)forget(p.getUUID());}
     @SubscribeEvent public static void stopRescue(ServerStoppedEvent e){LINKS.clear();}
-    private static void tell(ServerPlayer p,String text){p.displayClientMessage(Component.literal(text),true);}
+    private static void tell(ServerPlayer player,String key,Object... args) {
+        player.displayClientMessage(Component.translatable(key,args),true);
+    }
 }

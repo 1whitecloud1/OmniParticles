@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "omniparticles:block/creaking_heart_top",
+    "side": "omniparticles:block/creaking_heart_side"
+  }
+}

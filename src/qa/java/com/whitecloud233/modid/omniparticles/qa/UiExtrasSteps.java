@@ -65,8 +65,8 @@ public final class UiExtrasSteps {
             case 79->{changedRim=LayoutPrefs.enabled("first_person_border")!=originalRim;}
             case 85->{if(changedRim)click(mc,"row0");device=changedRim&&LayoutPrefs.enabled("first_person_border")==originalRim;}
             case 88->click(mc,"auto"); // let the authored tree redraw from local page 2 (no row4) before clicking
-            case 93->{if(hostAtEntry)ownerAttempt=click(mc,"row4");}
-            case 99->{host=hostAtEntry&&ownerAttempt&&RoomView.absorb()!=originalAbsorb;if(host)click(mc,"row4");}
+            case 93->{if(hostAtEntry)ownerAttempt=click(mc,"row5");}
+            case 99->{host=hostAtEntry&&ownerAttempt&&RoomView.absorb()!=originalAbsorb;if(host)click(mc,"row5");}
             case 101->{if(mc.screen!=null)mc.setScreen(null);}
             case 120->server(mc,p->{var q=p.blockPosition().south(3);if(p.level().hasChunkAt(q)&&p.level().getBlockState(q).isAir()){
                 p.serverLevel().setBlock(q,Blocks.CARTOGRAPHY_TABLE.defaultBlockState(),3);table=q;
@@ -81,6 +81,6 @@ public final class UiExtrasSteps {
                 LOG.info("OMNI_UI_EXTRAS pass={} keyOpened={} ready={} party={} entered={} allExcludes5={} filter={} hostAtEntry={} ownerAttempt={} ownerToggle={} localRimRestored={} cartographyGreenPixels={} mapVisible={} restored={} allRestored={}",pass,key,ready,party,entered,all,filtered,hostAtEntry,ownerAttempt,host,device,mapGreen,drawn,removed,restored);
                 if(!pass)throw new IllegalStateException("settings/map entry-point acceptance failed; inspect OMNI_UI_EXTRAS");}
         }
-        if(t>=102&&t<118){int i=t-102;String k=AutoPreferences.ROWS.get(i).id();if(RoomView.auto(k)!=((before&(1<<i))!=0))RoomView.toggleAuto(k);}
+        if(t>=102&&t<102+AutoPreferences.ROWS.size()){int i=t-102;String k=AutoPreferences.ROWS.get(i).id();if(RoomView.auto(k)!=((before&(1<<i))!=0))RoomView.toggleAuto(k);}
     }
 }

@@ -33,7 +33,7 @@ public final class CartographyOverlay {
     public static boolean active(){
         var p=Minecraft.getInstance().player;if(p==null)return false;
         var sample=MimicView.sample(p);return sample!=null&&MimicAppearance.form(sample).equals("block")
-                &&MimicAppearance.block(sample,false).is(Blocks.CARTOGRAPHY_TABLE);
+                &&!sample.getBoolean("AppearanceOnly")&&MimicAppearance.block(sample,false).is(Blocks.CARTOGRAPHY_TABLE);
     }
     private static void close(){
         if(id!=null)Minecraft.getInstance().getTextureManager().release(id);

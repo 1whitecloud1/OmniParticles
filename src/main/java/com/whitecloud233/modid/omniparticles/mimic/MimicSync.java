@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /** One owner/tracking-only stream. Never send inventories or the owner's catalog. */
 final class MimicSync {
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
         new ResourceLocation("omniparticles", "mimic"), () -> VERSION, VERSION::equals, VERSION::equals);
     private record Snapshot(UUID actor, int entity, ResourceLocation dimension, CompoundTag appearance) {}
@@ -73,6 +73,7 @@ final class MimicSync {
 
     private static Snapshot snapshot(ServerPlayer player, CompoundTag appearance) {
         var visible = appearance.copy();
+        NativePoses.decorate(player, visible);
         MimicVisitorArmor.decorate(player, visible);
         return new Snapshot(player.getUUID(), player.getId(), player.level().dimension().location(), visible);
     }

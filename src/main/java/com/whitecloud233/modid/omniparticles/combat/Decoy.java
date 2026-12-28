@@ -1,5 +1,8 @@
 package com.whitecloud233.modid.omniparticles.combat;
 
+import com.whitecloud233.modid.omniparticles.study.EchoStudies;
+import com.whitecloud233.modid.omniparticles.tuning.Tuning;
+import com.whitecloud233.modid.omniparticles.tuning.TuningSnapshot.Timing;
 import java.util.BitSet;
 import java.util.HashSet;
 import java.util.Set;
@@ -12,6 +15,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 
@@ -26,7 +30,9 @@ final class Decoy {
     private GrainDecoy body;
     private BitSet grainClaim=new BitSet();
     private long until, swapAt = -1;
-    private float damageShared;
+    private float damageShared, shareRatio;
+    private double lureRange, swapRange;
+    private Timing breakDelay, swapDelay;
 
     private long alertUntil;
     private int alertBearing=-1;
@@ -37,8 +43,8 @@ final class Decoy {
     }
     boolean active() { return body != null; }
     HudSync.Buttons hud(ServerPlayer p) {
-        int cd=cooldowns.remainingTicks(p,"decoy");
-        return new HudSync.Buttons(!active()?"ready":swapAt>=0?"swap":"live",active()?0:cd,active()?cd:0,300,300);
+        int cd=cooldowns.remainingTicks(p,"decoy"), total=cooldowns.totalTicks(p,"decoy",300);
+        return new HudSync.Buttons(!active()?"ready":swapAt>=0?"swap":"live",active()?0:cd,active()?cd:0,total,total);
     }
 
     void deploy(ServerPlayer p, long now) {
@@ -52,11 +58,14 @@ final class Decoy {
                 || !p.level().getEntities(p, bounds, entity -> entity.isAlive() && entity.isPickable()).isEmpty()
                 || !p.level().getWorldBorder().isWithinBounds(bounds)
                 || MorphResources.borrowRegion(p, LEASE, GrainRegions.DECOY, 864) <= 0) {
-            CombatCooldowns.notice(p, "替身没有足够的落脚空间或可分离微粒");
+            CombatCooldowns.notice(p, "combat.omniparticles.decoy.needs_space");
             return;
         }
         var actual=DetachedGrains.acquired(p,before);
         candidate.bind(p,now,actual);
+        double hp = Tuning.number(p, "decoy_hp");
+        candidate.getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
+        candidate.setHealth((float) hp);
         if (!p.serverLevel().addFreshEntity(candidate)) {
             MorphResources.release(p, LEASE);
             return;
@@ -65,12 +74,19 @@ final class Decoy {
         grainClaim=actual;alertUntil=0;
         until = now + 600;
         damageShared = 0;
+        shareRatio = (float) (Tuning.number(p, "decoy_share") / 100);
+        lureRange = Tuning.number(p, "decoy_lure");
+        breakDelay = Tuning.timing(p, "decoy", 300);
+        EchoStudies.deployed(p,body);
         lure(p);
         CombatFx.sound(p, body.position(), SoundEvents.ARMOR_STAND_PLACE, .9f, .85f);
     }
 
     void swap(ServerPlayer player, long now) {
-        if (swapAt >= 0 || !destination(player) || !cooldowns.ready(player, "decoy")) return;
+        if (swapAt >= 0 || !active() || !cooldowns.ready(player, "decoy")) return;
+        swapRange = Tuning.number(player, "decoy_reach");
+        if (!destination(player)) return;
+        swapDelay = Tuning.timing(player, "decoy", 300);
         swapAt = now + 8;
         body.swapBy(swapAt);
     }
@@ -93,26 +109,29 @@ final class Decoy {
         if (swapAt < 0 || now < swapAt) return;
         cancelSwap();
         if (!destination(p)) {
-            CombatCooldowns.notice(p, "换位落点已受阻");
+            CombatCooldowns.notice(p, "combat.omniparticles.decoy.swap_blocked");
             return;
         }
         if (!MorphResources.spend(p, 25)) {
-            CombatCooldowns.notice(p, "换位所需质量不足");
+            CombatCooldowns.notice(p, "combat.omniparticles.decoy.swap_mass");
             return;
         }
         Vec3 at = body.position();
+        double previousDistance = p.position().distanceTo(at);
+        var actorUuid = body.getUUID();
         BitSet used=grainClaim;
         remove(p,false);
         p.connection.teleport(at.x, at.y, at.z, p.getYRot(), p.getXRot());
         p.setDeltaMovement(Vec3.ZERO);
         p.fallDistance = 0;
-        cooldowns.start(p, "decoy", 15);
+        cooldowns.startResolved(p, "decoy", swapDelay);
+        EchoStudies.swapped(p,at,previousDistance,actorUuid);
         GrainHomeVisual.returnTo(p,at.add(0,1,0),DetachedGrains.CHEST,used,false);
     }
 
     private boolean destination(ServerPlayer p) {
         if (!active() || !body.isAlive() || body.level() != p.level() || p.isPassenger()
-                || p.isChangingDimension() || p.distanceToSqr(body) > 96 * 96
+                || p.isChangingDimension() || p.distanceToSqr(body) > swapRange * swapRange
                 || !p.level().hasChunkAt(body.blockPosition())) return false;
         var box = p.getBoundingBox().move(body.position().subtract(p.position())).deflate(.0001);
         var floor = box.move(0, -.08, 0);
@@ -130,8 +149,8 @@ final class Decoy {
 
     private void lure(ServerPlayer p) {
         // Don't redirect explosives, world-editing bosses, or arbitrary modded mobs.
-        var actors = p.level().getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(20),
-                mob -> LURE.contains(mob.getType()) && mob.distanceToSqr(body) <= 400
+        var actors = p.level().getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(lureRange),
+                mob -> LURE.contains(mob.getType()) && mob.distanceToSqr(body) <= lureRange * lureRange
                         && (mob.getTarget() == p || mob.getTarget() == null) && CombatWorld.canHit(p, mob, false));
         for (int i = 0; i < Math.min(40, actors.size()) && lured.size() < 48; i++) {
             var mob = actors.get(i);
@@ -145,9 +164,11 @@ final class Decoy {
         if (!active() || !body.isAlive() || body.level() != p.level() || source.getEntity() == null
                 || !(source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypes.PLAYER_ATTACK)
                 || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO))) return amount;
-        float paid = Math.min(body.getHealth(), amount * .5f);
+        float paid = Math.min(body.getHealth(), amount * shareRatio);
+        if (!(paid > 0)) return amount;
         body.setHealth(body.getHealth() - paid);
-        damageShared += amount - paid;
+        com.whitecloud233.modid.omniparticles.growth.Growth.unlock(p,"halo");
+        damageShared += paid;
         if (body.getHealth() <= 0) broken(p);
         return amount - paid;
     }
@@ -165,7 +186,7 @@ final class Decoy {
         remove(p,false);
         alertBearing=DecoyCompass.capture(at.x-p.getX(),at.z-p.getZ());alertUntil=p.level().getGameTime()+37;
         GrainHomeVisual.shatter(p,at,used);
-        cooldowns.start(p, "decoy", 15);
+        cooldowns.startResolved(p, "decoy", breakDelay);
         for (var target : CombatWorld.enemies(p, at, 3)) {
             target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40), p);
             CombatWorld.push(target, at, .48, .05);

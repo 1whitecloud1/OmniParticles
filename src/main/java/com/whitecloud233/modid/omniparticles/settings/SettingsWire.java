@@ -19,7 +19,7 @@ import java.util.UUID;
 /** Owner-only snapshot. Every mutation rechecks room ownership and the shared sequence/dimension gate. */
 @Mod.EventBusSubscriber(modid="omniparticles",bus=Mod.EventBusSubscriber.Bus.MOD)
 public final class SettingsWire {
-    private static final String VERSION="2";
+    private static final String VERSION="3";
     private static final SimpleChannel CH=NetworkRegistry.newSimpleChannel(new ResourceLocation("omniparticles","settings"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Snapshot(UUID owner,ResourceLocation dimension,boolean host,boolean party,String mode,
                            boolean terrain,boolean friendly,boolean absorb,boolean writable,int bits,int decayOverride) {

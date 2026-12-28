@@ -1,6 +1,9 @@
 package com.whitecloud233.modid.omniparticles.mimic;
 
+import com.whitecloud233.modid.omniparticles.combat.CombatWorld;
+import com.whitecloud233.modid.omniparticles.growth.Growth;
 import com.whitecloud233.modid.omniparticles.network.OmniIntents;
+import com.whitecloud233.modid.omniparticles.study.BioStudies;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -9,9 +12,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -26,7 +26,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 /** Target, range, visibility and uninterrupted hold time are all server decisions. */
 final class MimicSampling {
@@ -35,7 +34,7 @@ final class MimicSampling {
     private static final Map<ServerPlayer, Hold> HOLDS = new HashMap<>();
 
     private record Hold(long started, long since, ServerLevel level, String focus) {}
-    private record Focus(String id, CompoundTag appearance) {}
+    private record Focus(String id, CompoundTag appearance, Entity actor) {}
     private record Sight(Vec3 start, Vec3 end, BlockHitResult hit) {}
 
     private MimicSampling() {}
@@ -59,7 +58,7 @@ final class MimicSampling {
                 sampleBlock(player);
             } else {
                 tick(player);
-                if (HOLDS.remove(player) != null) notify(player, "请对准同一实体持续采样 0.6 秒");
+                if (HOLDS.remove(player) != null) notify(player, "mimic.omniparticles.sample.hold");
             }
         } else if (phase == OmniIntents.Phase.TAP) {
             cancel(player);
@@ -83,11 +82,37 @@ final class MimicSampling {
         }
         if (target == null || now - hold.since < SCAN_TICKS) return;
         cancel(player);
-        CompoundTag tag = target.appearance;
-        if (!MimicAppearance.usable(tag)) { notify(player, "目标形态暂不可用"); return; }
-        if (!MimicMemory.learn(player, tag)) { notify(player, "已登记的形态数量达到上限"); return; }
-        if (MimicForms.manualEnter(player, tag)) notify(player, "已登记并拟态：" + MimicAppearance.label(tag).getString());
-        else notify(player, "已登记形态，移至开阔处后可从图鉴切换");
+        complete(player, target.appearance, target.actor);
+    }
+
+    /** Only an actual server sighting, not a pin, pose or automatic choice, supplies evidence. */
+    static void complete(ServerPlayer player, CompoundTag tag, Entity actor) {
+        if (actor instanceof net.minecraft.world.entity.item.ItemEntity drop && drop.getItem().isEmpty()) return;
+        if (!MimicAppearance.usable(tag)) { notify(player, "mimic.omniparticles.sample.form"); return; }
+        boolean paid = Growth.enabled(player); // Load/migrate the prior book before adding a new entry.
+        var discovery = MimicMemory.record(player, tag);
+        if (discovery == MimicMemory.Discovery.FULL) { notify(player, "mimic.omniparticles.sample.limit"); return; }
+        boolean block = MimicAppearance.BLOCK.equals(MimicAppearance.form(tag));
+        String kind = MimicGrowth.kind(tag);
+        if (block) Growth.scannedBlock(player, MimicAppearance.block(tag, false), "functional".equals(kind));
+        else if (actor instanceof LivingEntity living) {
+            BioStudies.sample(player, living);
+            if (paid && "boss".equals(kind)) MimicUpkeep.observe(player, living);
+        }
+        if (paid && (discovery == MimicMemory.Discovery.NEW || Growth.scanOnly(player))) {
+            if (block && "functional".equals(kind)) {
+                notify(player, "mimic.omniparticles.growth.block", MimicAppearance.label(tag));
+                return;
+            }
+            int drain = MimicGrowth.drain(MimicDefinitions.species(MimicAppearance.species(tag)));
+            if (drain > 0) notify(player, "mimic.omniparticles.growth.heavy", MimicAppearance.label(tag), Growth.entry(kind), drain);
+            else notify(player, "mimic.omniparticles.growth.entity", MimicAppearance.label(tag), Growth.entry(kind));
+            return;
+        }
+        boolean changed = MimicForms.manualEnter(player, tag);
+        if (paid) return; // Preserve the actual growth refusal or payment notice.
+        if (changed) notify(player, block ? "mimic.omniparticles.sample.block" : "mimic.omniparticles.sample.registered", MimicAppearance.label(tag));
+        else notify(player, block ? "mimic.omniparticles.sample.space" : "mimic.omniparticles.sample.saved");
     }
 
     private static boolean allowed(ServerPlayer player) {
@@ -107,19 +132,22 @@ final class MimicSampling {
 
     private static Sight sight(ServerPlayer player, int reach, ClipContext.Block mode) {
         Vec3 start = player.getEyePosition(), end = start.add(player.getLookAngle().scale(reach));
-        Vec3 step = end.subtract(start).scale(1D / (reach * 2));
-        // A six-block ray is too short to skip a whole chunk. Do not cause chunk loads.
-        for (int i = 0; i <= reach * 2; i++)
-            if (!player.level().hasChunkAt(BlockPos.containing(start.add(step.scale(i))))) return null;
+        if (!CombatWorld.loaded(player, start, end)) return null;
         BlockHitResult hit = player.level().clip(new ClipContext(start, end,
             mode, ClipContext.Fluid.NONE, player));
         return new Sight(start, hit.getType() == HitResult.Type.MISS ? end : hit.getLocation(), hit);
     }
 
+    static Entity aimedEntity(ServerPlayer player) {
+        Entity actor = target(player, REACH, true, candidate -> candidate instanceof net.minecraft.world.entity.boss.EnderDragonPart
+                || MimicDefinitions.canRead(candidate));
+        return actor instanceof net.minecraft.world.entity.boss.EnderDragonPart part ? part.parentMob : actor;
+    }
+
     private static Focus focus(ServerPlayer player) {
         var hand = player.getMainHandItem();
         var handId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(hand.getItem());
-        Entity actor = target(player, REACH, true, MimicDefinitions::canRead);
+        Entity actor = aimedEntity(player);
         if (actor != null) {
             var tag = MimicAppearance.entity(actor);
             var base = MimicAppearance.species(tag);
@@ -131,18 +159,18 @@ final class MimicSampling {
                     break;
                 }
             }
-            return new Focus(actor.getUUID().toString() + "/" + MimicAppearance.key(tag), tag);
+            return new Focus(actor.getUUID().toString() + "/" + MimicAppearance.key(tag), tag, actor);
         }
         var block = aimedBlock(player);
         if (block != null && player.level().getBlockEntity(block.getBlockPos())
                 instanceof net.minecraft.world.level.block.piston.PistonMovingBlockEntity moving) {
             var tag = MimicAppearance.moving(moving.getMovedState());
-            return new Focus("moving/" + block.getBlockPos().asLong() + "/" + MimicAppearance.key(tag), tag);
+            return new Focus("moving/" + block.getBlockPos().asLong() + "/" + MimicAppearance.key(tag), tag, null);
         }
         var source = MimicDefinitions.byItem(handId);
         if (source == null || !source.present() || hand.isEmpty()) return null;
         var tag = MimicAppearance.item(source, hand);
-        return new Focus(MimicAppearance.key(tag), tag);
+        return new Focus(MimicAppearance.key(tag), tag, null);
     }
 
     static Entity target(ServerPlayer player, int reach, boolean outline, java.util.function.Predicate<Entity> filter) {
@@ -165,14 +193,14 @@ final class MimicSampling {
 
     private static void sampleBlock(ServerPlayer player) {
         Sight sight = sight(player);
-        if (sight == null) { notify(player, "目标区域尚未加载"); return; }
+        if (sight == null) { notify(player, "mimic.omniparticles.sample.unloaded"); return; }
         BlockPos pos = sight.hit.getType() == HitResult.Type.BLOCK ? sight.hit.getBlockPos()
             : BlockPos.containing(player.position().add(0, -.08, 0));
         ServerLevel level = player.serverLevel();
         if (!level.hasChunkAt(pos)) return;
         BlockState lower = level.getBlockState(pos), upper = null;
         if (lower.isAir() || lower.getRenderShape() == RenderShape.INVISIBLE || lower.getBlock() instanceof net.minecraft.world.level.block.GameMasterBlock) {
-            notify(player, "请瞄准六格内可见的方块");
+            notify(player, "mimic.omniparticles.sample.range");
             return;
         }
         if (lower.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
@@ -184,7 +212,7 @@ final class MimicSampling {
                 lower = bottom;
                 upper = top;
             } else if (lower.getBlock() instanceof DoorBlock) {
-                notify(player, "门的上下两半不完整");
+                notify(player, "mimic.omniparticles.sample.door");
                 return;
             }
         }
@@ -197,13 +225,10 @@ final class MimicSampling {
             height = Mth.clamp((float) box.maxY, .05F, 1F);
         }
         if (upper != null) height = 2;
-        CompoundTag tag = MimicAppearance.block(lower, upper, width, height);
-        if (!MimicMemory.learn(player, tag)) { notify(player, "已登记的形态数量达到上限"); return; }
-        if (MimicForms.manualEnter(player, tag)) notify(player, "方块拟态：" + lower.getBlock().getName().getString());
-        else notify(player, "这里放不下这个方块");
+        complete(player, MimicAppearance.block(lower, upper, width, height), null);
     }
 
-    static void notify(ServerPlayer player, String text) {
-        player.displayClientMessage(Component.literal(text), true);
+    static void notify(ServerPlayer player, String key, Object... args) {
+        player.displayClientMessage(Component.translatable(key, args), true);
     }
 }

@@ -78,7 +78,10 @@ public final class NativeQaDriver {
             new Scenario("SHADER_SLIM_ARMS", "SlimArmsSteps", 120),
             new Scenario("SHADER_OCULUS_LANES", "OculusLaneSteps", 230),
             new Scenario("SHADER_OCULUS_SKILL_DEPTH", "OculusSkillDepthSteps", 197),
-            new Scenario("SHADER_BALL_PARRY", "BallParrySteps", 274));
+            new Scenario("SHADER_BALL_PARRY", "BallParrySteps", 274),
+            new Scenario("AWAKENING", "AwakeningSteps", 1082),
+            new Scenario("AWAKE_LENS", "AwakeningLensSteps", AwakeningLensSteps.TICKS),
+            new Scenario("AWAKE_DURATION", "AwakeningDurationSteps", AwakeningDurationSteps.TICKS));
     private static final List<Scenario> SCENARIOS = selected();
     private static int titleTicks, playableTicks, phaseIndex, relative = -25;
     private static boolean created, ended, phaseSetUp, unsupported;
@@ -152,8 +155,9 @@ public final class NativeQaDriver {
 
     private static List<Scenario> selected() {
         String only=System.getProperty("omniparticles.qa.phases","").trim();
-        if(only.isEmpty())return ALL_SCENARIOS.stream().filter(s -> !s.phase.equals("PURGE")
-                && !s.phase.equals("AUTO_MORPH") && !s.phase.equals("AUTO_FIELD") && !s.phase.startsWith("SHADER_")).toList();
+        if(only.isEmpty())return ALL_SCENARIOS.stream().filter(s -> !s.phase.equals("PURGE") && !s.phase.equals("AWAKENING") && !s.phase.equals("AWAKE_LENS")
+                && !s.phase.equals("AWAKE_DURATION") && !s.phase.equals("AUTO_MORPH")
+                && !s.phase.equals("AUTO_FIELD") && !s.phase.startsWith("SHADER_")).toList();
         var names=java.util.Set.copyOf(java.util.Arrays.stream(only.split(","))
                 .map(s -> s.trim().toUpperCase(java.util.Locale.ROOT)).filter(s -> !s.isEmpty()).toList());
         var selection=ALL_SCENARIOS.stream().filter(s -> names.contains(s.phase)).toList();
@@ -164,6 +168,7 @@ public final class NativeQaDriver {
 
     private static boolean captureAt(String phase, int tick) {
         return switch (phase) {
+            case "AWAKENING", "AWAKE_LENS", "AWAKE_DURATION" -> phaseCapture(tick);
             case "P1" -> tick == 32;
             case "P2" -> tick == 54 || tick == 110 || tick == 165 || tick == 207 || tick == 366 || tick == 411;
             case "P3" -> tick == 25 || tick == 98 || tick == 124 || tick == 198 || tick == 269 || tick == 355 || tick == 371 || tick == 431;

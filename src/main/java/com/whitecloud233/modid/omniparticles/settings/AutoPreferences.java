@@ -6,26 +6,19 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.List;
 
-/** Known v1 Bedrock wire options; 'all' deliberately excludes the five choices of preference. */
+/** Only ecology and surface boarding belong to the master switch; co-op grants are explicit. */
 public final class AutoPreferences {
     public record Option(String id,String label,boolean initial,String group,boolean includedInAll) {}
     public static final List<Option> ROWS=List.of(
             new Option("ecology","drawer.omniparticles.auto.ecology",false,"",true),
-            new Option("rescue","drawer.omniparticles.auto.rescue",true,"",true),
-            new Option("terrain","drawer.omniparticles.auto.terrain",true,"",true),
-            new Option("work","drawer.omniparticles.auto.work",false,"",true),
-            new Option("shore","drawer.omniparticles.auto.shore",true,"ecology",true),
-            new Option("escape","drawer.omniparticles.auto.escape",true,"rescue",true),
-            new Option("refine","drawer.omniparticles.auto.refine",false,"work",true),
-            new Option("harvest","drawer.omniparticles.auto.harvest",false,"work",true),
-            new Option("board","drawer.omniparticles.auto.board",false,"work",true),
-            new Option("tow","drawer.omniparticles.auto.tow",false,"work",true),
-            new Option("inspect","drawer.omniparticles.auto.inspect",false,"terrain",true),
-            new Option("school","drawer.omniparticles.auto.school",false,"ecology",false),
-            new Option("dolphin_seat","drawer.omniparticles.auto.dolphin_seat",false,"ecology",false),
-            new Option("wide_pouch","drawer.omniparticles.auto.wide_pouch",false,"work",false),
-            new Option("lock_swell","drawer.omniparticles.auto.lock_swell",false,"work",false),
-            new Option("compact_swell","drawer.omniparticles.auto.compact_swell",false,"rescue",false));
+            new Option("shore","drawer.omniparticles.auto.shore",true,"",true),
+            new Option("school","drawer.omniparticles.auto.school",false,"",false),
+            new Option("lock_swell","drawer.omniparticles.auto.lock_swell",false,"",false),
+            new Option("compact_swell","drawer.omniparticles.auto.compact_swell",false,"",false),
+            new Option("work","drawer.omniparticles.auto.work",false,"coop",false),
+            new Option("board","drawer.omniparticles.auto.board",false,"coop",false),
+            new Option("tow","drawer.omniparticles.auto.tow",false,"coop",false));
+
     private static final String KEY="omniparticles_auto_preferences";
     public static final int DEFAULTS=defaults(), ALL_MASK=allMask();
     private AutoPreferences() {}

@@ -1,6 +1,6 @@
 """Verify the actual final-color draw masks of all controlled world-skill lanes.
 Run on the explicit world directory from one isolated off/active Oculus receipt.
-A lane receipt proves capture/draw routing; it is not a claim of 52 real casts.
+A lane receipt proves capture/draw routing, not a real cast of every skill.
 """
 import argparse
 import json
@@ -23,8 +23,8 @@ def programs():
             mode,lo,hi=map(int,line.split())
             suffix='' if lo<0 else (f'_p{lo:02}' if lo==hi else f'_p{lo:02}_{hi:02}')
             names.add(f'bedrock_fx_{mode:02}{suffix}')
-    if len(names)!=52:
-        raise ValueError(f'Expected 52 distinct shader programs, got {len(names)}')
+    if len(names)!=53 or 'bedrock_fx_32_p08' not in names:
+        raise ValueError(f'Expected 53 distinct shader programs including wing rain, got {len(names)}')
     return names
 
 def parse_receipt(world, expected_mode):

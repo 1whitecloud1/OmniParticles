@@ -34,12 +34,35 @@ final class DeconstructPaths {
         Vec3 eye=owner.getEyePosition(), direction=owner.getLookAngle();
         double range=reach(owner,cast);
         if(cast.is(Element.PULSE)) return reflect(owner,cast,eye,direction,range);
+        if(cast.is(Element.STEAM)) {
+            var direct=straight(owner,eye,direction,range,true,Set.of());
+            if (direct.target()!=null) return direct;
+            var fan=fan(owner,cast);
+            if (!fan.isEmpty()) {
+                var target=fan.get(0);
+                Vec3 point=CombatWorld.center(target);
+                return new Sight(point,target,point,List.of());
+            }
+            return direct;
+        }
         if(cast.is(Element.WATER)) {
             double near=range-(cast.overdrive()?4:2)*cast.strength();
             Sight close=straight(owner,eye,direction,near,true,Set.of());
             if(close.target()!=null) return close;
         }
         return straight(owner,eye,direction,range,true,Set.of());
+    }
+
+    static List<LivingEntity> fan(ServerPlayer owner, CombatTuning cast) {
+        Vec3 start=owner.getEyePosition(), aim=owner.getLookAngle();
+        double length=reach(owner,cast), width=cast.radius(cast.overdrive()?1.5:1.1)*cast.strength();
+        return CombatWorld.enemies(owner,start,length).stream().filter(target -> {
+            Vec3 at=CombatWorld.center(target);
+            double depth=at.subtract(start).dot(aim);
+            if (depth<0 || depth>length) return false;
+            double band=BODY_MARGIN+width*depth/length;
+            return target.getBoundingBox().distanceToSqr(start.add(aim.scale(depth)))<=band*band;
+        }).toList();
     }
 
     private static Sight straight(ServerPlayer owner,Vec3 from,Vec3 dir,double reach,boolean direct,Set<UUID> excluded) {

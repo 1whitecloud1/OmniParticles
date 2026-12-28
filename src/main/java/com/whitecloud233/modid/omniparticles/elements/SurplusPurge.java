@@ -19,7 +19,7 @@ final class SurplusPurge {
     private SurplusPurge() {}
     static void cast(ServerPlayer player) {
         if (MorphSessions.current(player).nativeBody() || ElementSurplus.stage(player) < 4) {
-            InfusionActions.notice(player,"终焉净世需要达到膨胀四阶"); return;
+            InfusionActions.notice(player,"element.omniparticles.purge.stage"); return;
         }
         Element coat = ElementLoadout.equipped(player).orElse(null);
         float factor = ElementLoadout.strength(player);

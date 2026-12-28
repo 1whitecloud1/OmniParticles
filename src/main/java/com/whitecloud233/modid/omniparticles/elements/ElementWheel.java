@@ -21,6 +21,11 @@ public final class ElementWheel {
         });
     }
 
+    private static Component material(String family) {
+        return Component.translatable(family.equals("leaves")
+                ? "element.omniparticles.material.leaves" : "block.minecraft." + family);
+    }
+
     private static void equip(ServerPlayer player, String arg, OmniIntents.Phase phase) {
         if (phase != OmniIntents.Phase.TAP || !player.isAlive()) return;
         if (arg.equals("free")) { BookInfusion.free(player);return; }
@@ -29,7 +34,7 @@ public final class ElementWheel {
             com.whitecloud233.modid.omniparticles.combat.SpecialSkills.appliedMixture(player,false);
             InfusionActions.reset(player);
             ElementPackets.changed(player);
-            player.displayClientMessage(Component.literal("已移除元素外皮与内核"), true);
+            player.displayClientMessage(Component.translatable("element.omniparticles.removed"), true);
             return;
         }
 
@@ -39,16 +44,15 @@ public final class ElementWheel {
         }
         Element.byId(arg).ifPresent(element -> {
             if (!ElementLoadout.canEquip(player, element)) {
-                player.displayClientMessage(Component.literal("需要携带配方材料：" + element.shell() + " + " + element.core()), true);
+                player.displayClientMessage(Component.translatable("element.omniparticles.materials",
+                        material(element.shell()), material(element.core())), true);
                 return;
             }
-            if(!com.whitecloud233.modid.omniparticles.combat.DiscreteLoadout.prepareCoat(player))return;
-            ElementLoadout.equip(player,element);
-            InfusionActions.reset(player);
-            ElementPackets.changed(player);
+            if (!LoadoutInfusion.standalone(player, element.id())) return;
             com.whitecloud233.modid.omniparticles.combat.SpecialSkills.appliedMixture(player,true);
             var variant = VariantNames.name(MorphSessions.current(player).form(), element);
-            player.displayClientMessage(Component.literal("已装配：" + (variant.isEmpty() ? element.id() : variant)), true);
+            player.displayClientMessage(Component.translatable("element.omniparticles.equipped",
+                    Component.translatable(variant.isEmpty() ? "element.omniparticles.wheel." + element.id() : variant)), true);
         });
     }
 }

@@ -19,6 +19,11 @@ final class AutoEcologyRules {
     record Pick<T>(Rule rule,T look) {}
     record Facts(EnumSet<Rule> met,boolean narrow,boolean explicitDive){}
     private final EnumMap<Rule,Long> since=new EnumMap<>(Rule.class);
+    private final EnumSet<Rule> spent=EnumSet.noneOf(Rule.class);
+    // Only a successful paid entry consumes the event. A manual exit or UI interruption isn't
+    // evidence that the player left the triggering environment.
+    void paid(Rule rule){if(rule!=null)spent.add(rule);}
+    void observe(Facts facts, boolean gated){if(gated)spent.retainAll(facts.met());else spent.clear();}
     private long last=-1;
     Rule active;
     void interrupted(){since.clear();}
@@ -34,6 +39,7 @@ final class AutoEcologyRules {
                     :r.run()&&active!=null&&active.run()?16:r.enter;
             Long start=since.get(r); if(start==null||now-start<wait)continue;
             if(r==active){last=now;return null;}
+            if(spent.contains(r))continue;
             for(int i=0;i<r.species.length;i++){
                 String species=r.species[(i+(fishFirst&&r==Rule.DIVE?1:0))%r.species.length];
                 T look=known.lookup(species,r==Rule.SNOW_POUNCE);

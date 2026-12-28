@@ -54,6 +54,18 @@ public final class AutoEcologyRulesCheck {
         ok(pick(guard,facts(STALK),48,ALL,false).equals("cat"),"fresh crouch");
         var interrupted=new AutoEcologyRules();pick(interrupted,facts(STALK),0,ALL,false);interrupted.interrupted();
         ok(pick(interrupted,facts(STALK),20,ALL,false).equals("unchanged"),"open GUI clears dwell");
+        var paid=new AutoEcologyRules();
+        paid.observe(pair,true);
+        ok(pick(paid,pair,0,ALL,false).equals("strider"),"first environment eligible");
+        ok(pick(paid,pair,8,ALL,false).equals("strider"),"failed entry consumes no event");
+        paid.commit(LAVA,8);paid.paid(LAVA);
+        ok(pick(paid,pair,10,ALL,false).equals("unchanged"),"paid active environment keeps priority");
+        paid.commit(null,20);paid.interrupted();paid.observe(pair,true);
+        ok(pick(paid,pair,300,ALL,false).equals("iron_golem"),"same paid event skipped, other event still eligible");
+        paid.observe(facts(SURROUNDED),true);paid.observe(pair,true);
+        ok(pick(paid,pair,304,ALL,false).equals("strider"),"observed exit rearms paid event");
+        paid.paid(LAVA);paid.observe(pair,false);
+        ok(pick(paid,pair,306,ALL,false).equals("strider"),"legacy and party bypass paid-event gate");
         System.out.println("OMNI_AUTO_ECOLOGY_RULES checks="+checks+" sourceRules="+source.length+" result=PASS");
     }
 }

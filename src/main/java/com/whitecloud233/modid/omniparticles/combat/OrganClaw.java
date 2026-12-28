@@ -87,12 +87,14 @@ final class OrganClaw {
         altMode=0; visualAim=owner.getLookAngle();
         Vec3 at=owner.position().add(0,.35,0), front=SpecialMotion.forward(owner);
         var mod=CombatTuning.now(owner);
-        double reach=mod.radius(5); int paid=0;
+        double reach=mod.radius(5);
+        var paid = new ArrayList<LivingEntity>();
+        com.whitecloud233.modid.omniparticles.study.ArmsStudies.practice(owner,"claw",reach);
         for (var target : CombatWorld.enemies(owner,at,reach)) {
             if (front.dot(SpecialMotion.flat(CombatWorld.center(target).subtract(at))) < .17
                     || !CombatWorld.clear(owner,owner.getEyePosition(),CombatWorld.center(target))) continue;
             if (CombatWorld.coated(owner,target,"claw_sweep",4.5f,at,true,false,mod)) {
-                CombatWorld.push(target,at,.9,.18); paid++;
+                CombatWorld.push(target,at,.9,.18); paid.add(target);
                 if (mod.is(Element.STEAM)) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,mod.duration(90),2));
             }
         }
@@ -105,8 +107,11 @@ final class OrganClaw {
                 OrganProjectiles.stop(owner,shot,true);
             }
         }
-        if (paid>0) ElementSurplus.creditCombat(owner,Math.min(100,25*paid),false);
-        if(paid>0)hitAt=now;
+        if (!paid.isEmpty()) {
+            CombatLinks.spread(owner,paid,mod,now);
+            ElementSurplus.creditCombat(owner,Math.min(100,25*paid.size()),false);
+            hitAt=now;
+        }
         OrganShaderFx.slash(owner,owner.position(),front,reach,null,OrganShaderFx.SWEEP,mod);
         CombatFx.sound(owner,at,SoundEvents.PLAYER_ATTACK_SWEEP,.85f,.63f);
     }
@@ -132,8 +137,11 @@ final class OrganClaw {
                     SpecialMotion.place(owner, safeTo);
                     owner.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,SpecialMotion.ticks(15)));
                 } else if (!(target instanceof net.minecraft.world.entity.player.Player)) {
+                    Vec3 start=target.position();
                     Vec3 desired=owner.position().add(front.scale(2));
-                    SpecialMotion.place(target,SpecialMotion.sweep(owner,target,target.position(),desired));
+                    Vec3 landing=SpecialMotion.sweep(owner,target,start,desired);
+                    SpecialMotion.place(target,landing);
+                    if (landing.distanceToSqr(start)>.01) CombatLinks.pulled(owner,target);
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,SpecialMotion.ticks(30),2));
                 }
             }
@@ -166,12 +174,14 @@ final class OrganClaw {
         CombatTuning mod=armed;
         double radius=mod.radius(5.5+(mod.is(Element.WATER)?.5*mod.strength():0));
         double inner = mod.radius(3);
+        Vec3 core = CombatLinks.core(owner);
         int paid=0;
         for (var target:CombatWorld.enemies(owner,at,radius)) {
             float amount=target.position().distanceToSqr(at)<=inner*inner?9f:5.5f;
             if (CombatWorld.coated(owner,target,"claw_slam",amount,at,false,false,mod)) {
                 paid++;
-                CombatWorld.push(target,at,mod.is(Element.WATER)?.5+.9*mod.strength():.5,.55);
+                double strength=mod.is(Element.WATER)?.5+.9*mod.strength():.5;
+                if (!CombatLinks.gather(owner,target,core,strength,true)) CombatWorld.push(target,at,strength,.55);
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,SpecialMotion.ticks(36),3));
                 if (mod.is(Element.WATER)) target.clearFire();
                 if (mod.is(Element.STEAM)) target.setSecondsOnFire(3);

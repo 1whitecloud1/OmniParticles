@@ -34,7 +34,7 @@ public final class Mobility {
     boolean select(ServerPlayer player, String id) {
         if (!id.equals("off") && !capable(id)) return false;
         if (!id.equals("off") && MorphSessions.current(player).nativeBody()) {
-            CombatCooldowns.notice(player, "请先切换到基础形态");
+            CombatCooldowns.notice(player, "wheel.omniparticles.base_required");
             return false;
         }
         clear(player);
@@ -42,10 +42,10 @@ public final class Mobility {
             focus = id;
             WORN.put(player, this);
             CombatCooldowns.notice(player, id.equals("tether")
-                    ? "飞索 · 主功能出索／松索，副功能收绳；前进滑索，跳跃弹射"
-                    : id.equals("decoy") ? "替身 · 主功能留下／收回，长按或副功能换位"
-                    : id.equals("scout") ? "蜂群侦察 · 主功能出窍；方向键移动，跳／蹲升降，副功能标点，长按主功能重组或召回"
-                    : "光学迷彩 · 主功能切换，稳定后强化一次近战");
+                    ? "combat.omniparticles.hint.tether"
+                    : id.equals("decoy") ? "combat.omniparticles.hint.decoy"
+                    : id.equals("scout") ? "combat.omniparticles.hint.scout"
+                    : "combat.omniparticles.hint.camouflage");
         }
         return true;
     }
@@ -63,7 +63,7 @@ public final class Mobility {
     HudSync.Buttons hudButtons(ServerPlayer p){return switch(focus){
         case "tether"->new HudSync.Buttons(tether.hudPhase(),0,0,0,0);
         case "decoy"->decoy.hud(p);case "camouflage"->camo.hud(p);
-        case "scout"->new HudSync.Buttons(!scout.active()?"ready":scout.phase()==2?"transfer":scout.valid()?"scouting":"blocked",0,0,0,0);
+        case "scout"->scout.hud(p);
         default->HudSync.Buttons.EMPTY;};}
 
     boolean selected() { return !focus.isEmpty(); }
@@ -150,7 +150,12 @@ public final class Mobility {
     void recall(ServerPlayer player) {
         if (focus.equals("tether")) tether.stop(player);
         if (focus.equals("decoy")) decoy.recall(player);
-        if (focus.equals("scout")) scout.end(player,false,false);
+        if (focus.equals("scout")) scout.recall(player);
+    }
+
+    public static boolean hasDecoy(ServerPlayer player) {
+        var row = WORN.get(player);
+        return row != null && row.decoy.active();
     }
 
     void cancel(ServerPlayer player) {

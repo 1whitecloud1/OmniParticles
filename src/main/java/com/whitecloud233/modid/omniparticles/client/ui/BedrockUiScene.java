@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.locale.Language;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -23,6 +24,7 @@ public final class BedrockUiScene {
     private String pressed="";
     private Node root;
     private ResourceManager manager;
+    private Language language;
     private JsonObject defs,dims;
     private static final class Shared {
         static ResourceManager rm; static JsonObject defs, dims;
@@ -50,7 +52,9 @@ public final class BedrockUiScene {
     public BedrockUiScene(String definition){this.definition=definition;}
     private void load(){
         var rm=Minecraft.getInstance().getResourceManager();
-        if(manager==rm&&root!=null)return;
+        Language current = Language.getInstance();
+        if (manager == rm && root != null && language == current) return;
+        language = current;
         Shared.read(rm); defs=Shared.defs; dims=Shared.dims;
         if(!defs.has(definition))throw new IllegalStateException("Unknown authored UI "+definition);
         nodes.clear(); order.clear();
@@ -66,7 +70,9 @@ public final class BedrockUiScene {
         if(spec.has("$caption")){vars=new HashMap<>(variables);vars.put("$caption",s(spec,"$caption",""));}
         Node n=new Node(); n.parent=parent;n.name=name;n.path=parent==null||parent.path.isEmpty()?name:parent.path+"/"+name;
         n.type=s(spec,"type","panel");n.spec=spec;n.depth=layer+(int)num(spec,"layer",0);
-        n.align=s(spec,"text_alignment","center");String label=s(spec,"text","");n.label=vars.getOrDefault(label,label);n.texture=s(spec,"texture","");
+        n.align=s(spec,"text_alignment","center");String label=s(spec,"text","");
+        n.label=HudText.template(language,n.path,vars.getOrDefault(label,label));
+        n.texture=s(spec,"texture","");
         var col=spec.get("color");if(col!=null&&col.isJsonArray()){var a=col.getAsJsonArray();n.r=a.get(0).getAsFloat();n.g=a.get(1).getAsFloat();n.b=a.get(2).getAsFloat();}
         if(parent!=null&&parent.type.equals("button")&&(name.equals("default")||name.equals("hover")||name.equals("pressed"))){n.buttonPart=name;n.parentButton=parent.path;}
         n.index=order.size();nodes.put(n.path,n);order.add(n);if(parent!=null)parent.kids.add(n);
@@ -81,6 +87,7 @@ public final class BedrockUiScene {
     private static String key(String p){return p.startsWith("/")?p.substring(1):p;}
     public void visible(String p,boolean on){overrides.put(key(p)+"#visible",on);}
     public void text(String p,String v){overrides.put(key(p)+"#text",v==null?"":v);}
+    public void textScale(String p,double value){overrides.put(key(p)+"#textScale",value);}
     public void texture(String p,String v){overrides.put(key(p)+"#texture",v);}
     public void clip(String p,double ratio){overrides.put(key(p)+"#clip",Math.max(0,Math.min(1,ratio)));}
     public void color(String p,float r,float g,float b){overrides.put(key(p)+"#color",new float[]{r,g,b});}
@@ -175,8 +182,16 @@ public final class BedrockUiScene {
     private void label(GuiGraphics g,Node n){
         String text=(String)overrides.getOrDefault(n.path+"#text",n.label);if(text==null||text.isEmpty())return;
         var font=Minecraft.getInstance().font; double f=num(n.spec,"font_scale_factor",1)*(s(n.spec,"font_size","normal").equals("small")?.5:1);
+        if (overrides.get(n.path+"#textScale") instanceof Double value) f=value;
+        if (!definition.equals("hud")) f *= com.whitecloud233.modid.omniparticles.settings.client.LayoutPrefs.menuScale();
         if(f<=0)return; int c=(Math.max(4,(int)Math.round(n.alpha*255))<<24)|((int)(n.r*255)<<16)|((int)(n.g*255)<<8)|(int)(n.b*255);
         String[] lines=text.split("\\n",-1);boolean shadow=!n.spec.has("shadow")||n.spec.get("shadow").getAsBoolean();
+        // Keep translated captions inside the authored control, without changing its hit box.
+        for (String line : lines) {
+            int width = font.width(line);
+            if (width > 0) f = Math.min(f, n.w / width);
+        }
+        f = Math.min(f,n.h / (lines.length * font.lineHeight));
         double y=n.y+(n.h-lines.length*font.lineHeight*f)/2;
         for(String line:lines){double w=font.width(line)*f,x=switch(n.align){case "left"->n.x;case "right"->n.x+n.w-w;default->n.x+(n.w-w)/2;};
             g.pose().pushPose();g.pose().translate(x,y,0);g.pose().scale((float)f,(float)f,1);g.drawString(font,line,0,0,c,shadow);g.pose().popPose();y+=font.lineHeight*f;}

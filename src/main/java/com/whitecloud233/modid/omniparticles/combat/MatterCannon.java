@@ -31,6 +31,15 @@ final class MatterCannon {
     private final List<Shell> orbit = new ArrayList<>();
     private final Map<BlockPos,Long> eaten=new LinkedHashMap<>();
     private int orbitSerial, roundSerial;
+    private record Hook(UUID target, long until) {}
+    private Hook hook;
+    void forgetHook() { hook=null; }
+    void hook(LivingEntity actor, long now) { hook=new Hook(actor.getUUID(),now+30); }
+    private Hook nextHook(ServerPlayer owner) {
+        Hook next=hook;
+        hook=null;
+        return next!=null && SpecialMotion.now(owner)<next.until && SpecialSkills.worn(owner,"claw") ? next : null;
+    }
     int loaded(){return orbit.size();}
 
     private enum Panel {
@@ -67,7 +76,7 @@ final class MatterCannon {
         final long risesUntil;
         double turn;
         int armor=2;
-        boolean shown;
+        boolean shown, broken;
         Shell(BlockState state,BlockPos source,int slot,long now,double turn) {
             this.state=state;
             this.source=source.immutable();
@@ -84,8 +93,8 @@ final class MatterCannon {
     }
 
     void lift(ServerPlayer owner) {
-        if (orbit.size() >= 3) {
-            CombatCooldowns.notice(owner, "公转方块已满");
+        if (orbit.size() >= switch (CombatTuning.now(owner).stage()) { case 0 -> 3; case 1,2 -> 4; default -> 6; }) {
+            CombatCooldowns.notice(owner, "combat.omniparticles.cannon.full");
             return;
         }
         var level = owner.serverLevel();
@@ -96,14 +105,14 @@ final class MatterCannon {
                 : BlockPos.containing(owner.position().add(0, -.1, 0));
         BlockState state = level.getBlockState(pos);
         if (state.isAir() || state.liquid() || state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)) {
-            CombatCooldowns.notice(owner, "请瞄准六格内的方块或站在实地上");
+            CombatCooldowns.notice(owner, "combat.omniparticles.cannon.aim");
             return;
         }
         long now=level.getGameTime();
         double turn=orbit.size()/(double)(orbit.size()+1);
         Shell shell=new Shell(state,pos,20100+orbitSerial++%100,now,turn);
         orbit.add(shell);
-        MatterSourcePermission.consume(owner,pos,state);
+        shell.broken = MatterSourcePermission.consume(owner,pos,state);
         CannonVisual.lift(owner,owner.position(),CannonVisual.slot(owner,turn,now),shell.art);
         CombatFx.sound(owner, owner.position(), SoundEvents.GRAVEL_BREAK, .6f, .8f);
         count(owner);
@@ -111,7 +120,7 @@ final class MatterCannon {
 
     void fire(ServerPlayer owner, CombatCooldowns cooldowns, boolean meteor) {
         if (orbit.size() < (meteor ? 2 : 1)) {
-            CombatCooldowns.notice(owner, meteor ? "陨石至少需要两个公转方块" : "先用副功能掀起方块");
+            CombatCooldowns.notice(owner, meteor ? "combat.omniparticles.cannon.meteor" : "combat.omniparticles.cannon.lift");
             return;
         }
         if (meteor && !cooldowns.ready(owner, "cannon_meteor")) return;
@@ -125,13 +134,17 @@ final class MatterCannon {
             orbit.clear();
             cooldowns.start(owner, "cannon_meteor", 4);
         }
-        rounds.add(new Round(owner,shell,count,21000+roundSerial++%1000,cast,2*matches>=count));
+        var hook = meteor ? null : nextHook(owner);
+        rounds.add(new Round(owner,shell,count,21000+roundSerial++%1000,cast,2*matches>=count,hook));
+        com.whitecloud233.modid.omniparticles.study.ArmsStudies.practice(owner,"cannon",12);
         CombatFx.sound(owner, owner.getEyePosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, .65f, meteor ? .45f : .9f);
         count(owner);
     }
 
     void devour(ServerPlayer owner,CombatCooldowns cooldowns) {
-        if(orbit.isEmpty()||!cooldowns.ready(owner,"cannon_devour"))return;
+        boolean party = com.whitecloud233.modid.omniparticles.settings.RoomRules.party(owner);
+        if (orbit.isEmpty() || !com.whitecloud233.modid.omniparticles.tuning.Tuning.require(owner,"cannon_devour")
+                || !party && !cooldowns.ready(owner,"cannon_devour")) return;
         long now=owner.serverLevel().getGameTime();
         eaten.values().removeIf(until->until<=now);
         var cast=CombatTuning.now(owner);
@@ -139,8 +152,8 @@ final class MatterCannon {
         for(var shell:orbit) {
             shell.vanish(owner);
             CannonVisual.devour(owner,CannonVisual.slot(owner,shell.turn,now),shell.turn,shell.art);
-            if(eaten.putIfAbsent(shell.source,now+600)==null) {
-                float paid=.6f*shell.art.grains();
+            if(party || eaten.putIfAbsent(shell.source,now+600)==null) {
+                float paid=(shell.broken||party?1f:.6f)*shell.art.grains();
                 if(shell.art.matches(cast.element())) {
                     paid*=1+(cast.overdrive()?.35f:.25f)*cast.strength();
                     if(cast.is(Element.STEAM)||cast.is(Element.LANTERN))
@@ -151,13 +164,13 @@ final class MatterCannon {
         }
         while(eaten.size()>64)eaten.remove(eaten.keySet().iterator().next());
         orbit.clear();
-        cooldowns.start(owner,"cannon_devour",5);
+        if (!party) cooldowns.start(owner,"cannon_devour",5);
         if(gain>0)ElementSurplus.creditAmbient(owner,Math.round(gain));
         count(owner);
     }
 
     private void count(ServerPlayer owner) {
-        CombatCooldowns.notice(owner, "公转方块 " + orbit.size() + "/3");
+        CombatCooldowns.notice(owner, "combat.omniparticles.cannon.orbit", orbit.size());
     }
 
     boolean intercept(ServerPlayer owner) {
@@ -211,46 +224,64 @@ final class MatterCannon {
         private final Set<UUID> paid = new HashSet<>();
         private Vec3 point, direction;
         private double traveled;
-        private int remainingBounces;
+        private final int pierce;
+        private double speed, spread=1;
+        private int remainingBounces, surplusPaid;
+        private boolean falling;
+        private final Hook hook;
+        private final double range;
 
-        Round(ServerPlayer owner,Shell shell,int count,int slot,CombatTuning cast,boolean powered) {
+        Round(ServerPlayer owner,Shell shell,int count,int slot,CombatTuning cast,boolean powered,Hook hook) {
+            this.hook=hook;
+            this.range=CannonBallistics.range(cast);
             this.shell=shell;
             this.count=count;
             this.slot=slot;
             this.cast=cast;
             this.powered=powered;
             point=owner.getEyePosition();
-            direction=owner.getLookAngle();
-            remainingBounces=count==1&&shell.state.is(Blocks.SLIME_BLOCK)?2:0;
+            direction=count==1 ? CombatLinks.steer(owner,point,owner.getLookAngle(),range) : owner.getLookAngle();
+            speed=CannonBallistics.speed(cast);
+            pierce=CannonBallistics.pierce(cast,count>1,shell.panel==Panel.METAL);
+            remainingBounces=CannonBallistics.bounces(cast,shell.state.is(Blocks.SLIME_BLOCK),count>1);
             CannonVisual.muzzle(owner,point,direction,count,shell.art,cast,powered);
             draw(owner);
         }
 
         private void draw(ServerPlayer owner) {
-            CannonVisual.shot(owner,slot,point,direction.scale(1.45),count,shell.art,cast,powered);
+            CannonVisual.shot(owner,slot,point,direction.scale(speed),count,shell.art,cast,powered);
         }
 
         boolean advance(ServerPlayer owner) {
-            Vec3 end = point.add(direction.scale(Math.min(24 - traveled, 1.45 * 1.5)));
+            double gravity=falling?.14:cast.is(Element.STEAM)?.045:0;
+            if (gravity>0) {
+                Vec3 velocity=direction.scale(speed).add(0,-gravity*1.5,0);
+                speed=velocity.length();
+                direction=velocity.normalize();
+            }
+            Vec3 end = point.add(direction.scale(Math.min(range - traveled, speed * 1.5)));
             var result = CombatWorld.sweep(owner, point, end, count == 1 ? .18 : .35, true, paid);
             if (result.unloaded()) return true;
             Vec3 contact = result.point();
             traveled += point.distanceTo(contact);
             point=contact;
-            if(result.wall()==null&&result.target()==null&&traveled<23.999) {
+            if(result.wall()==null&&result.target()==null&&traveled<range-.001) {
                 draw(owner);
                 return false;
             }
-            // Offset a wall impact toward free space before checking blast visibility.
             Vec3 center = result.wall() == null ? point : point.subtract(direction.scale(.015));
             impact(owner, center, result.target());
-            if (traveled >= 23.999) return true;
-            if(result.target()!=null&&shell.panel==Panel.METAL&&count==1) {
+            if (traveled >= range-.001) return true;
+            if(result.target()!=null && pierce>0) {
+                if (paid.size()>=pierce) return true;
                 draw(owner);
                 return false;
             }
             if (remainingBounces <= 0) return true;
             remainingBounces--;
+            falling=true;
+            speed*=.8;
+            if (cast.is(Element.PULSE)) spread*=.85;
             Direction face = result.wall() == null ? Direction.UP : result.wall().getDirection();
             Vec3 normal = Vec3.atLowerCornerOf(face.getNormal());
             direction = direction.subtract(normal.scale(2 * direction.dot(normal)));
@@ -262,14 +293,21 @@ final class MatterCannon {
 
         private void impact(ServerPlayer owner, Vec3 center, LivingEntity direct) {
             float amount = count > 1 ? 6 + 3 * count : shell.panel.damage;
-            double radius = count > 1 ? 3.5 + .6 * count : shell.panel.radius;
+            if (cast.is(Element.PULSE) && !(powered && shell.art.natural()==Element.PULSE)) amount*=spread;
+            double radius=CannonBallistics.radius(cast,count>1,count>1?3.5+.6*count:shell.panel.radius,spread);
             var victims = new ArrayList<LivingEntity>();
             if (direct != null) victims.add(direct);
-            if (radius > 0) victims.addAll(CombatWorld.enemies(owner, center, radius));
+            if (radius > 0) victims.addAll(CannonBallistics.contacts(owner,center,direction,radius,cast));
+            int enemies=0;
             for (var target : victims) {
                 if (!paid.add(target.getUUID())) continue;
-                if (!CombatWorld.damage(owner, target, "cannon", amount, center, target == direct, false)) continue;
-                CombatWorld.push(target, center, shell.panel == Panel.STONE ? 1.25 : .48, .1);
+                boolean hostile=CombatWorld.canHit(owner,target,false);
+                if (!CombatWorld.coated(owner,target,count>1?"cannon_meteor":"cannon",amount,center,target==direct,false,cast)) continue;
+                if (hostile) enemies++;
+                if (hook!=null && direct==target && hook.target.equals(target.getUUID()) && SpecialMotion.now(owner)<hook.until
+                        && hostile && target.getMaxHealth()<50) SpecialMotion.velocity(target,new Vec3(0,.64,0));
+                else if (!cast.is(Element.WATER)) CombatWorld.push(target, center, shell.panel == Panel.STONE ? 1.25 : .48, .1);
+                CannonBallistics.contact(owner,target,center,direction,cast,powered,count>1);
                 switch (shell.panel) {
                     case ICE -> {
                         target.clearFire();
@@ -288,6 +326,12 @@ final class MatterCannon {
                     default -> { }
                 }
             }
+            int credit=CannonBallistics.credit(count>1,count,enemies,surplusPaid);
+            if (credit>0) {
+                surplusPaid+=credit;
+                ElementSurplus.creditCombat(owner,credit,false);
+            }
+            CannonBallistics.field(owner,center,cast,powered,count>1);
             CannonVisual.impact(owner,center,direction,count,radius,shell.art,cast,powered);
             CombatFx.sound(owner, center, SoundEvents.STONE_BREAK, .9f, .75f);
         }

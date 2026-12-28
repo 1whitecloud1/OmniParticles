@@ -20,8 +20,9 @@ public final class DiscreteLoadout {
         boolean main=CombatLoadout.HINTS.containsKey(skill), organ=OrganArsenal.known(skill);
         if(BaseForm.byId(form)==null||!(recipe.equals("none")||recipe.equals("free")||Element.byId(recipe).isPresent())
                 ||!(main||organ||skill.equals("none")))return;
-        if(main&&!form.equals("human")){CombatCooldowns.notice(p,"离散战斗编队需要微粒人形");return;}
-        if(!available(p,form))return;
+        if(main&&!form.equals("human")){CombatCooldowns.notice(p,"combat.omniparticles.loadout.humanoid");return;}
+        if(!available(p,form) || (main || organ) && !SpecialSkills.canEquip(p,skill)) return;
+        if(!LoadoutInfusion.preflight(p,form,recipe)) return;
         boolean crossing=!MorphSessions.current(p).form().equals(form);
         if(crossing&&!Forms.select(p,form))return;
         if(!MorphSessions.current(p).form().equals(form))return;
@@ -32,7 +33,7 @@ public final class DiscreteLoadout {
         else if(form.equals("human")&&!crossing&&(recipe.equals("none")||!found)
                 &&!CombatHooks.main(p).isEmpty())CombatHooks.select(p,"off",Phase.TAP);
         if(!main&&!organ)SpecialSkills.appliedMixture(p,found&&!recipe.equals("none"));
-        if(!found)CombatCooldowns.notice(p,skill.equals("none")?"缺少配方材料，已仅切换基础形态":"缺少配方材料，已切换纯净特技");
+        if(!found)CombatCooldowns.notice(p,skill.equals("none")?"combat.omniparticles.loadout.missing_form":"combat.omniparticles.loadout.missing_skill");
     }
 
     /** Standalone recipe wheel selection uses the same body/transfer/vehicle guards. */
@@ -49,11 +50,11 @@ public final class DiscreteLoadout {
     static boolean available(ServerPlayer p,String form,boolean notify) {
         if(!p.isAlive()||p.isRemoved()||p.isSpectator())return false;
         String reason=null;
-        if(Forms.transiting(p)||Mobility.scoutTransferring(p))reason="请等微粒在落点重聚";
-        else if(p.isVehicle())reason="请等乘客离座后再装备特技";
+        if(Forms.transiting(p)||Mobility.scoutTransferring(p))reason="combat.omniparticles.loadout.in_transit";
+        else if(p.isVehicle())reason="combat.omniparticles.loadout.passengers";
         else if(p.isPassenger()&&!(form.equals("human")&&p.getVehicle() instanceof ParticleBoat b&&b.drivenBy(p)
-                &&b.getPassengers().size()==1))reason="请先离开当前坐骑或载具，再装备特技";
-        else if(p.containerMenu!=p.inventoryMenu)reason="请先关闭当前交互窗口再装备特技";
+                &&b.getPassengers().size()==1))reason="combat.omniparticles.loadout.mounted";
+        else if(p.containerMenu!=p.inventoryMenu)reason="combat.omniparticles.loadout.menu";
         if(reason!=null){if(notify)CombatCooldowns.notice(p,reason);return false;}
         return true;
     }

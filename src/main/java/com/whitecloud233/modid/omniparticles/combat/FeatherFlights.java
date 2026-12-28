@@ -28,6 +28,7 @@ final class FeatherFlights {
         final boolean barrage;
         final CombatTuning mod;
         final Volley volley;
+        final Set<UUID> healed = new HashSet<>();
         final long born;
         Vec3 point, heading, offset;
         double remaining;
@@ -79,6 +80,7 @@ final class FeatherFlights {
 
     void launch(ServerPlayer owner, int mask, boolean barrage, CombatTuning mod, long now) {
         Vec3 start = owner.getEyePosition();
+        com.whitecloud233.modid.omniparticles.study.ArmsStudies.practice(owner,"wings",mod.radius(barrage ? 18 : 16));
         LivingEntity picked = CombatWorld.aimed(owner, mod.radius(barrage ? 18 : 16), .97);
         Vec3 aim = picked == null ? owner.getLookAngle() : CombatWorld.center(picked).subtract(start).normalize();
         int slots = Integer.bitCount(mask), clusters = barrage ? Math.min(3, slots) : 1;
@@ -105,6 +107,7 @@ final class FeatherFlights {
                 double step = Math.min(1.85, f.remaining);
                 var hit = CombatWorld.sweep(owner, f.point, f.point.add(f.heading.scale(step)), .35, true, Set.of());
                 if (hit.unloaded()) { f.hide(owner);it.remove(); continue; }
+                if (f.mod.is(Element.LANTERN)) healPath(owner,f,hit.point());
                 f.point = hit.point(); f.remaining -= step;
                 LivingEntity target = hit.target();
                 if (target != null) contact(owner, f, target);
@@ -143,6 +146,17 @@ final class FeatherFlights {
         }
     }
 
+    private static void healPath(ServerPlayer owner, Flight shot, Vec3 end) {
+        var bounds = new net.minecraft.world.phys.AABB(shot.point,end).inflate(1);
+        for (var ally : owner.serverLevel().getEntitiesOfClass(LivingEntity.class,bounds)) {
+            if (ally==owner || !ally.isAlive() || !OrganArsenal.friendly(owner,ally) || ally.getHealth()>=ally.getMaxHealth()
+                    || shot.healed.size()>=16 || !CombatLinks.nearSegment(CombatWorld.center(ally),shot.point,end,1)
+                    || !CombatWorld.clear(owner,shot.point,CombatWorld.center(ally)) || !shot.healed.add(ally.getUUID())) continue;
+            ally.heal(Integer.bitCount(shot.slots)*1.5f*shot.mod.strength());
+            ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,shot.mod.duration(40),0),owner);
+        }
+    }
+
     private static void contact(ServerPlayer owner, Flight shot, LivingEntity target) {
         int slots = Integer.bitCount(shot.slots);
         if (shot.bounced) {
@@ -158,6 +172,10 @@ final class FeatherFlights {
         if (!paid) return;
         int gain = shot.barrage ? Math.min(140 - shot.volley.gain, 15 * slots) : 15 * slots;
         if (gain > 0) { ElementSurplus.creditCombat(owner, gain, false); shot.volley.gain += gain; }
+        if (shot.mod.is(Element.STEAM)) {
+            if ((shot.slots & 0x55555) != 0) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,shot.mod.duration(60),2));
+            if ((shot.slots & 0xaaaaa) != 0) target.setSecondsOnFire(Math.max(1,Math.round(2*shot.mod.strength())));
+        }
         if (shot.mod.is(Element.AMBER) || shot.mod.is(Element.WATER) && owner.isInWaterOrRain()) {
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, shot.mod.duration(60), 1));
         }
@@ -166,15 +184,24 @@ final class FeatherFlights {
     void recall(ServerPlayer owner, CombatTuning current, long now) {
         var struck = new HashMap<UUID, Integer>();
         Vec3 eye = owner.getEyePosition();
-        Set<UUID> exclude = new HashSet<>();
+        Set<UUID> exclude = new HashSet<>(), gathered = new HashSet<>();
+        Vec3 core = CombatLinks.core(owner);
+        var extracted = new HashMap<LivingEntity,Integer>();
+        if (current.is(Element.STORM)) electricGrid(owner,current);
         for (Flight f : active) {
             if (f.stage == 2) continue;
+            boolean crosses = CombatLinks.crosses(core,f.point,eye);
+            if (current.is(Element.AMBER) && f.target != null) {
+                extracted.merge(f.target,Math.min(3,Integer.bitCount(f.slots)),(a,b) -> Math.min(3,a+b));
+            }
             exclude.clear();
             for (int i = 0; i < 8; i++) {
                 var trace = CombatWorld.sweep(owner, f.point, eye, .6, false, exclude);
                 LivingEntity a = trace.target();
                 if (a == null) break;
                 exclude.add(a.getUUID());
+                if (crosses && !gathered.contains(a.getUUID()) && CombatLinks.gather(owner,a,core,.45,false))
+                    gathered.add(a.getUUID());
                 int seen = struck.getOrDefault(a.getUUID(),0);
                 if (seen >= 2) continue;
                 if (CombatWorld.coated(owner,a,"wings_recall",2,trace.point(),false,true,f.mod))
@@ -186,6 +213,30 @@ final class FeatherFlights {
             f.show(owner,now);
             f.until = now + Math.min(23, Math.max(2, (long)Math.ceil(f.point.distanceTo(eye)/3) + 1));
         }
+        for (var entry : extracted.entrySet()) {
+            LivingEntity host = entry.getKey();
+            if (host.level()!=owner.level() || !host.isAlive()) continue;
+            for (var enemy : CombatWorld.enemies(owner,host.position(),2))
+                CombatWorld.coated(owner,enemy,"wings_crystal",entry.getValue()*current.strength(),host.position(),false,true,current);
+        }
         ElementSurplus.creditCombat(owner, Math.min(100, 20 * struck.size()), false);
+    }
+
+    private void electricGrid(ServerPlayer p, CombatTuning coat) {
+        var seen = new HashSet<UUID>();
+        var anchors = active.stream().filter(f -> f.stage == OrganShaderFx.STUCK).map(f -> f.point).toList();
+        for (int i=0; i<anchors.size(); i++) for (int j=i+1; j<anchors.size(); j++) {
+            Vec3 start=anchors.get(i), end=anchors.get(j);
+            if (!CombatWorld.clear(p,start,end)) continue;
+            OrganShaderFx.beam(p,start,end,OrganShaderFx.LIGHTNING,1,coat);
+            for (int k=0;k<8;k++) {
+                var trace=CombatWorld.sweep(p,start,end,.8,false,seen);
+                var enemy=trace.target();
+                if (enemy==null) break;
+                seen.add(enemy.getUUID());
+                if (CombatWorld.coated(p,enemy,"wings_grid",2.5f*coat.strength(),trace.point(),false,true,coat))
+                    enemy.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,coat.duration(12),6),p);
+            }
+        }
     }
 }

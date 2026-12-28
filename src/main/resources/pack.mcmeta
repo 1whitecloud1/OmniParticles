@@ -1,6 +1,6 @@
 {
   "pack": {
-    "description": "omniparticles resources",
+    "description": {"translate": "pack.omniparticles.description", "fallback": "OmniParticles resources"},
     "pack_format": 15
   }
 }

@@ -158,9 +158,10 @@ final class RibbonSnare {
         Vec3 feet=player.position().add(0,.4,0);
         Vec3 previous=new Vec3(player.xo,player.yo+.4,player.zo);
         if (!sprung && !Forms.externalMotion(player) && "ball".equals(Forms.state(player).form())
-                && swept(a,b,previous,feet,.55)) {
+                && swept(a,b,previous,feet,.55) && body.spring(player, FormPhysics.flat(player.getLookAngle()), now)) {
             sprung = true;
-            body.spring(player, FormPhysics.flat(player.getLookAngle()), now);
+            com.whitecloud233.modid.omniparticles.growth.Growth.relay(player, "ball");
+            com.whitecloud233.modid.omniparticles.study.StudyFacts.record(player, "rail_turn");
         }
     }
 

@@ -116,7 +116,8 @@ abstract class VariantRule {
     }
 
     final boolean hit(LivingEntity a, double damage) {
-        return direct(a) && damage > 0 && a.hurt(p.damageSources().indirectMagic(p,p), (float)damage);
+        damage *= com.whitecloud233.modid.omniparticles.tuning.Tuning.number(p,"damage");
+        return direct(a) && damage > 0 && Double.isFinite(damage) && a.hurt(p.damageSources().indirectMagic(p,p), (float)damage);
     }
 
     static void effect(LivingEntity a, MobEffect effect, int ticks, int power) {
@@ -184,6 +185,7 @@ abstract class VariantRule {
             if (!net.minecraftforge.common.ForgeHooks.onCropsGrowPre(world,cell,state,true)) continue;
             if (!world.setBlock(cell,crop.getStateForAge(crop.getAge(state)+1),2)) continue;
             net.minecraftforge.common.ForgeHooks.onCropsGrowPost(world,cell,state);
+            com.whitecloud233.modid.omniparticles.study.StudyHarvest.accelerated(world,cell);
             if (--limit <= 0) return;
         }
     }

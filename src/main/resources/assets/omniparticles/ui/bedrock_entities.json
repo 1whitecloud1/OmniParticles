@@ -1,805 +1,3100 @@
 {
-  "namespace": "voxel_morph",
-  "entity_book": {
-    "type": "screen",
-    "is_showing_menu": true,
-    "render_game_behind": true,
-    "absorbs_input": true,
-    "controls": [
+ "namespace": "voxel_morph",
+ "cargo_cell": {
+  "type": "button",
+  "size": [
+   58,
+   38
+  ],
+  "default_control": "default",
+  "hover_control": "hover",
+  "pressed_control": "pressed",
+  "button_mappings": [],
+  "is_handle_button_move_event": true,
+  "controls": [
+   {
+    "default": {
+     "type": "image",
+     "texture": "textures/voxel_morph_ui/drawer_key_58x38",
+     "size": [
+      58,
+      38
+     ],
+     "keep_ratio": false,
+     "layer": 1,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "hover": {
+     "type": "image",
+     "texture": "textures/voxel_morph_ui/drawer_hot_58x38",
+     "size": [
+      58,
+      38
+     ],
+     "keep_ratio": false,
+     "layer": 1,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "pressed": {
+     "type": "image",
+     "texture": "textures/voxel_morph_ui/drawer_active_58x38",
+     "size": [
+      58,
+      38
+     ],
+     "keep_ratio": false,
+     "layer": 1,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "mark": {
+     "type": "label",
+     "text": "",
+     "size": [
+      19,
+      8
+     ],
+     "color": [
+      0.73,
+      0.8,
+      1.0
+     ],
+     "shadow": true,
+     "font_size": "small",
+     "text_alignment": "left",
+     "font_scale_factor": 1.17,
+     "layer": 3,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      3,
+      4
+     ]
+    }
+   },
+   {
+    "empty": {
+     "type": "image",
+     "texture": "textures/voxel_morph_ui/icon_store",
+     "size": [
+      16,
+      16
+     ],
+     "keep_ratio": false,
+     "layer": 4,
+     "alpha": 0.8,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      20,
+      13
+     ]
+    }
+   },
+   {
+    "item": {
+     "type": "custom",
+     "renderer": "inventory_item_renderer",
+     "property_bag": {
+      "#item_id_aux": 0
+     },
+     "layer": 4,
+     "visible": false,
+     "size": [
+      19,
+      19
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      18,
+      7
+     ]
+    }
+   },
+   {
+    "fallback": {
+     "type": "image",
+     "texture": "textures/voxel_morph_ui/icon_cube",
+     "size": [
+      19,
+      19
+     ],
+     "keep_ratio": false,
+     "layer": 4,
+     "visible": false,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      18,
+      7
+     ]
+    }
+   },
+   {
+    "count": {
+     "type": "label",
+     "text": "",
+     "size": [
+      20,
+      9
+     ],
+     "color": [
+      1.0,
+      0.87,
+      0.52
+     ],
+     "shadow": true,
+     "font_size": "small",
+     "text_alignment": "right",
+     "font_scale_factor": 1.261,
+     "layer": 6,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      34,
+      18
+     ]
+    }
+   },
+   {
+    "caption": {
+     "type": "label",
+     "text": "",
+     "size": [
+      53,
+      9
+     ],
+     "color": [
+      1.0,
+      0.98,
+      0.95
+     ],
+     "shadow": true,
+     "font_size": "small",
+     "text_alignment": "center",
+     "font_scale_factor": 1.3,
+     "layer": 6,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      1,
+      27
+     ]
+    }
+   }
+  ],
+  "visible": false,
+  "layer": 5,
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
+  "offset": [
+   0,
+   0
+  ]
+ },
+ "entity_book": {
+  "type": "screen",
+  "is_showing_menu": true,
+  "render_game_behind": true,
+  "absorbs_input": true,
+  "controls": [
+   {
+    "veil": {
+     "type": "image",
+     "texture": "textures/voxel_morph_ui/wheel_sky",
+     "size": [
+      "100%",
+      "100%"
+     ],
+     "keep_ratio": false,
+     "layer": 1,
+     "alpha": "@voxel_morph.vm_veil"
+    }
+   },
+   {
+    "book": {
+     "type": "panel",
+     "size": [
+      320,
+      204
+     ],
+     "controls": [
       {
-        "book": {
-          "type": "panel",
-          "size": [
-            306,
-            210
-          ],
-          "anchor_from": "center",
-          "anchor_to": "center",
-          "controls": [
-            {
-              "background": {
-                "type": "image",
-                "size": [
-                  "100%",
-                  "100%"
-                ],
-                "alpha": 0.89,
-                "texture": "textures/ui/Black",
-                "layer": 1
-              }
-            },
-            {
-              "title": {
-                "type": "label",
-                "text": "实体图鉴",
-                "size": [
-                  140,
-                  16
-                ],
-                "offset": [
-                  0,
-                  -89
-                ],
-                "color": [
-                  1.0,
-                  0.97,
-                  0.84
-                ],
-                "text_alignment": "center",
-                "shadow": true,
-                "font_size": "normal",
-                "layer": 3
-              }
-            },
-            {
-              "category": {
-                "type": "label",
-                "text": "农牧",
-                "size": [
-                  200,
-                  16
-                ],
-                "offset": [
-                  0,
-                  -67
-                ],
-                "color": [
-                  1.0,
-                  0.97,
-                  0.84
-                ],
-                "text_alignment": "center",
-                "shadow": true,
-                "font_size": "small",
-                "layer": 3
-              }
-            },
-            {
-              "prev@voxel_morph.button": {
-                "$caption": "‹ 分类",
-                "offset": [
-                  -122,
-                  -67
-                ],
-                "size": [
-                  50,
-                  21
-                ]
-              }
-            },
-            {
-              "next@voxel_morph.button": {
-                "$caption": "分类 ›",
-                "offset": [
-                  122,
-                  -67
-                ],
-                "size": [
-                  50,
-                  21
-                ]
-              }
-            },
-            {
-              "selection": {
-                "type": "label",
-                "text": "选择一个形态",
-                "size": [
-                  240,
-                  16
-                ],
-                "offset": [
-                  0,
-                  25
-                ],
-                "color": [
-                  1.0,
-                  0.97,
-                  0.84
-                ],
-                "text_alignment": "center",
-                "shadow": true,
-                "font_size": "normal",
-                "layer": 3
-              }
-            },
-            {
-              "description": {
-                "type": "label",
-                "text": "短按拟态采方块，长按拟态采实体",
-                "size": [
-                  281,
-                  16
-                ],
-                "offset": [
-                  0,
-                  46
-                ],
-                "color": [
-                  1.0,
-                  0.97,
-                  0.84
-                ],
-                "text_alignment": "center",
-                "shadow": true,
-                "font_size": "small",
-                "layer": 3
-              }
-            },
-            {
-              "left@voxel_morph.button": {
-                "$caption": "上一页",
-                "offset": [
-                  -118,
-                  70
-                ],
-                "size": [
-                  54,
-                  21
-                ]
-              }
-            },
-            {
-              "right@voxel_morph.button": {
-                "$caption": "下一页",
-                "offset": [
-                  -61,
-                  70
-                ],
-                "size": [
-                  54,
-                  21
-                ]
-              }
-            },
-            {
-              "variant@voxel_morph.button": {
-                "$caption": "换变体",
-                "offset": [
-                  -2,
-                  70
-                ],
-                "size": [
-                  54,
-                  21
-                ]
-              }
-            },
-            {
-              "choose@voxel_morph.button": {
-                "$caption": "变身",
-                "offset": [
-                  58,
-                  70
-                ],
-                "size": [
-                  58,
-                  21
-                ]
-              }
-            },
-            {
-              "close@voxel_morph.button": {
-                "$caption": "关闭",
-                "offset": [
-                  119,
-                  70
-                ],
-                "size": [
-                  54,
-                  21
-                ]
-              }
-            },
-            {
-              "mode@voxel_morph.button": {
-                "$caption": "自动",
-                "offset": [
-                  -53,
-                  95
-                ],
-                "size": [
-                  50,
-                  18
-                ]
-              }
-            },
-            {
-              "friendly@voxel_morph.button": {
-                "$caption": "友伤关",
-                "offset": [
-                  0,
-                  95
-                ],
-                "size": [
-                  50,
-                  18
-                ]
-              }
-            },
-            {
-              "terrain@voxel_morph.button": {
-                "$caption": "地形开",
-                "offset": [
-                  53,
-                  95
-                ],
-                "size": [
-                  50,
-                  18
-                ]
-              }
-            },
-            {
-              "row0@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -105,
-                  -38
-                ],
-                "size": [
-                  66,
-                  22
-                ]
-              }
-            },
-            {
-              "row1@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -35,
-                  -38
-                ],
-                "size": [
-                  66,
-                  22
-                ]
-              }
-            },
-            {
-              "row2@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  35,
-                  -38
-                ],
-                "size": [
-                  66,
-                  22
-                ]
-              }
-            },
-            {
-              "row3@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  105,
-                  -38
-                ],
-                "size": [
-                  66,
-                  22
-                ]
-              }
-            },
-            {
-              "row4@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -105,
-                  -13
-                ],
-                "size": [
-                  66,
-                  22
-                ]
-              }
-            },
-            {
-              "row5@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -35,
-                  -13
-                ],
-                "size": [
-                  66,
-                  22
-                ]
-              }
-            },
-            {
-              "row6@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  35,
-                  -13
-                ],
-                "size": [
-                  66,
-                  22
-                ]
-              }
-            },
-            {
-              "row7@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  105,
-                  -13
-                ],
-                "size": [
-                  66,
-                  22
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "entity_cargo": {
-    "type": "screen",
-    "is_showing_menu": true,
-    "render_game_behind": true,
-    "absorbs_input": true,
-    "controls": [
+       "column_left": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/wheel_rail",
+        "size": [
+         10.667,
+         140.0
+        ],
+        "keep_ratio": false,
+        "layer": 1,
+        "offset": [
+         -172.0,
+         6.667
+        ],
+        "alpha": 0.5
+       }
+      },
       {
-        "cargo": {
-          "type": "panel",
-          "size": [
-            303,
-            162
-          ],
-          "anchor_from": "center",
-          "anchor_to": "center",
-          "controls": [
-            {
-              "background": {
-                "type": "image",
-                "size": [
-                  "100%",
-                  "100%"
-                ],
-                "alpha": 0.89,
-                "texture": "textures/ui/Black",
-                "layer": 1
-              }
-            },
-            {
-              "title": {
-                "type": "label",
-                "text": "货仓",
-                "size": [
-                  240,
-                  16
-                ],
-                "offset": [
-                  0,
-                  -72
-                ],
-                "color": [
-                  1.0,
-                  0.97,
-                  0.84
-                ],
-                "text_alignment": "center",
-                "shadow": true,
-                "font_size": "normal",
-                "layer": 3
-              }
-            },
-            {
-              "help": {
-                "type": "label",
-                "text": "空格存入手持堆叠，已有物品的格取回",
-                "size": [
-                  250,
-                  16
-                ],
-                "offset": [
-                  0,
-                  -53
-                ],
-                "color": [
-                  1.0,
-                  0.97,
-                  0.84
-                ],
-                "text_alignment": "center",
-                "shadow": true,
-                "font_size": "small",
-                "layer": 3
-              }
-            },
-            {
-              "close@voxel_morph.button": {
-                "$caption": "关闭",
-                "offset": [
-                  0,
-                  67
-                ],
-                "size": [
-                  52,
-                  21
-                ]
-              }
-            },
-            {
-              "slot0@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -122.5,
-                  -32
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot1@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -73.5,
-                  -32
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot2@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -24.5,
-                  -32
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot3@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  24.5,
-                  -32
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot4@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  73.5,
-                  -32
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot5@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  122.5,
-                  -32
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot6@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -122.5,
-                  -12
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot7@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -73.5,
-                  -12
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot8@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -24.5,
-                  -12
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot9@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  24.5,
-                  -12
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot10@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  73.5,
-                  -12
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot11@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  122.5,
-                  -12
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot12@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -122.5,
-                  8
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot13@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -73.5,
-                  8
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot14@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -24.5,
-                  8
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot15@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  24.5,
-                  8
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot16@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  73.5,
-                  8
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot17@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  122.5,
-                  8
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot18@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -122.5,
-                  28
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot19@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -73.5,
-                  28
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot20@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -24.5,
-                  28
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot21@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  24.5,
-                  28
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot22@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  73.5,
-                  28
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot23@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  122.5,
-                  28
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot24@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -122.5,
-                  48
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot25@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -73.5,
-                  48
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            },
-            {
-              "slot26@voxel_morph.button": {
-                "$caption": "",
-                "offset": [
-                  -24.5,
-                  48
-                ],
-                "size": [
-                  47,
-                  18
-                ]
-              }
-            }
-          ]
-        }
+       "column_right": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/wheel_rail",
+        "size": [
+         10.667,
+         140.0
+        ],
+        "keep_ratio": false,
+        "layer": 1,
+        "offset": [
+         172.0,
+         6.667
+        ],
+        "alpha": 0.5
+       }
+      },
+      {
+       "title": {
+        "type": "label",
+        "text": "实体图鉴",
+        "size": [
+         62,
+         12
+        ],
+        "color": [
+         1.0,
+         0.87,
+         0.52
+        ],
+        "shadow": true,
+        "font_size": "normal",
+        "text_alignment": "left",
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         8,
+         7
+        ]
+       }
+      },
+      {
+       "prev": {
+        "type": "button",
+        "size": [
+         22,
+         20
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_key_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            8,
+            11
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "center",
+           "font_scale_factor": 1.3,
+           "layer": 5,
+           "offset": [
+            4,
+            1
+           ]
+          }
+         },
+         {
+          "symbol": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_prev",
+           "size": [
+            11,
+            11
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            2,
+            1
+           ]
+          }
+         }
+        ],
+        "visible": true,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         78,
+         3
+        ]
+       }
+      },
+      {
+       "category": {
+        "type": "label",
+        "text": "",
+        "size": [
+         82,
+         10
+        ],
+        "color": [
+         1.0,
+         0.98,
+         0.95
+        ],
+        "shadow": true,
+        "font_size": "small",
+        "text_alignment": "center",
+        "font_scale_factor": 1.352,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         102,
+         8
+        ]
+       }
+      },
+      {
+       "next": {
+        "type": "button",
+        "size": [
+         22,
+         20
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_key_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            8,
+            11
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "center",
+           "font_scale_factor": 1.3,
+           "layer": 5,
+           "offset": [
+            4,
+            1
+           ]
+          }
+         },
+         {
+          "symbol": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_next",
+           "size": [
+            11,
+            11
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            2,
+            1
+           ]
+          }
+         }
+        ],
+        "visible": true,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         186,
+         3
+        ]
+       }
+      },
+      {
+       "mass": {
+        "type": "label",
+        "text": "",
+        "size": [
+         92,
+         10
+        ],
+        "color": [
+         0.45,
+         0.92,
+         1.0
+        ],
+        "shadow": true,
+        "font_size": "small",
+        "text_alignment": "center",
+        "font_scale_factor": 1.3,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         216,
+         8
+        ]
+       }
+      },
+      {
+       "empty": {
+        "type": "label",
+        "text": "还没有记录，采样后会显示在这里",
+        "size": [
+         194,
+         16
+        ],
+        "color": [
+         0.45,
+         0.92,
+         1.0
+        ],
+        "shadow": true,
+        "font_size": "small",
+        "text_alignment": "center",
+        "font_scale_factor": 1.209,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         10,
+         86
+        ],
+        "visible": false
+       }
+      },
+      {
+       "row0": {
+        "type": "button",
+        "size": [
+         102,
+         30
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_teal",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "emblem": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_entity",
+           "size": [
+            18,
+            18
+           ],
+           "keep_ratio": false,
+           "layer": 4,
+           "offset": [
+            -37,
+            1
+           ]
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            55,
+            12
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "left",
+           "font_scale_factor": 1.326,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            28,
+            1
+           ]
+          }
+         },
+         {
+          "picked": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_picked",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "visible": false,
+           "layer": 3
+          }
+         },
+         {
+          "lock": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_lock",
+           "size": [
+            12,
+            12
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "visible": false,
+           "anchor_from": "right_middle",
+           "anchor_to": "right_middle",
+           "offset": [
+            -6,
+            1
+           ]
+          }
+         },
+         {
+          "glint": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_glint",
+           "size": [
+            18,
+            8
+           ],
+           "keep_ratio": false,
+           "layer": 7,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": "@voxel_morph.vm_row_glint_move0",
+           "alpha": "@voxel_morph.vm_row_glint_fade0"
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 5,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@voxel_morph.vm_row0"
+       }
+      },
+      {
+       "row1": {
+        "type": "button",
+        "size": [
+         102,
+         30
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lilac",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "emblem": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_entity",
+           "size": [
+            18,
+            18
+           ],
+           "keep_ratio": false,
+           "layer": 4,
+           "offset": [
+            -37,
+            1
+           ]
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            55,
+            12
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "left",
+           "font_scale_factor": 1.326,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            28,
+            1
+           ]
+          }
+         },
+         {
+          "picked": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_picked",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "visible": false,
+           "layer": 3
+          }
+         },
+         {
+          "lock": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_lock",
+           "size": [
+            12,
+            12
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "visible": false,
+           "anchor_from": "right_middle",
+           "anchor_to": "right_middle",
+           "offset": [
+            -6,
+            1
+           ]
+          }
+         },
+         {
+          "glint": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_glint",
+           "size": [
+            18,
+            8
+           ],
+           "keep_ratio": false,
+           "layer": 7,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": "@voxel_morph.vm_row_glint_move1",
+           "alpha": "@voxel_morph.vm_row_glint_fade1"
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 5,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@voxel_morph.vm_row1"
+       }
+      },
+      {
+       "row2": {
+        "type": "button",
+        "size": [
+         102,
+         30
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lilac",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "emblem": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_entity",
+           "size": [
+            18,
+            18
+           ],
+           "keep_ratio": false,
+           "layer": 4,
+           "offset": [
+            -37,
+            1
+           ]
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            55,
+            12
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "left",
+           "font_scale_factor": 1.326,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            28,
+            1
+           ]
+          }
+         },
+         {
+          "picked": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_picked",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "visible": false,
+           "layer": 3
+          }
+         },
+         {
+          "lock": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_lock",
+           "size": [
+            12,
+            12
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "visible": false,
+           "anchor_from": "right_middle",
+           "anchor_to": "right_middle",
+           "offset": [
+            -6,
+            1
+           ]
+          }
+         },
+         {
+          "glint": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_glint",
+           "size": [
+            18,
+            8
+           ],
+           "keep_ratio": false,
+           "layer": 7,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": "@voxel_morph.vm_row_glint_move2",
+           "alpha": "@voxel_morph.vm_row_glint_fade2"
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 5,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@voxel_morph.vm_row2"
+       }
+      },
+      {
+       "row3": {
+        "type": "button",
+        "size": [
+         102,
+         30
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_teal",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "emblem": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_entity",
+           "size": [
+            18,
+            18
+           ],
+           "keep_ratio": false,
+           "layer": 4,
+           "offset": [
+            -37,
+            1
+           ]
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            55,
+            12
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "left",
+           "font_scale_factor": 1.326,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            28,
+            1
+           ]
+          }
+         },
+         {
+          "picked": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_picked",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "visible": false,
+           "layer": 3
+          }
+         },
+         {
+          "lock": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_lock",
+           "size": [
+            12,
+            12
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "visible": false,
+           "anchor_from": "right_middle",
+           "anchor_to": "right_middle",
+           "offset": [
+            -6,
+            1
+           ]
+          }
+         },
+         {
+          "glint": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_glint",
+           "size": [
+            18,
+            8
+           ],
+           "keep_ratio": false,
+           "layer": 7,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": "@voxel_morph.vm_row_glint_move3",
+           "alpha": "@voxel_morph.vm_row_glint_fade3"
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 5,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@voxel_morph.vm_row3"
+       }
+      },
+      {
+       "row4": {
+        "type": "button",
+        "size": [
+         102,
+         30
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_teal",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "emblem": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_entity",
+           "size": [
+            18,
+            18
+           ],
+           "keep_ratio": false,
+           "layer": 4,
+           "offset": [
+            -37,
+            1
+           ]
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            55,
+            12
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "left",
+           "font_scale_factor": 1.326,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            28,
+            1
+           ]
+          }
+         },
+         {
+          "picked": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_picked",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "visible": false,
+           "layer": 3
+          }
+         },
+         {
+          "lock": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_lock",
+           "size": [
+            12,
+            12
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "visible": false,
+           "anchor_from": "right_middle",
+           "anchor_to": "right_middle",
+           "offset": [
+            -6,
+            1
+           ]
+          }
+         },
+         {
+          "glint": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_glint",
+           "size": [
+            18,
+            8
+           ],
+           "keep_ratio": false,
+           "layer": 7,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": "@voxel_morph.vm_row_glint_move4",
+           "alpha": "@voxel_morph.vm_row_glint_fade4"
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 5,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@voxel_morph.vm_row4"
+       }
+      },
+      {
+       "row5": {
+        "type": "button",
+        "size": [
+         102,
+         30
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lilac",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "emblem": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_entity",
+           "size": [
+            18,
+            18
+           ],
+           "keep_ratio": false,
+           "layer": 4,
+           "offset": [
+            -37,
+            1
+           ]
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            55,
+            12
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "left",
+           "font_scale_factor": 1.326,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            28,
+            1
+           ]
+          }
+         },
+         {
+          "picked": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_picked",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "visible": false,
+           "layer": 3
+          }
+         },
+         {
+          "lock": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_lock",
+           "size": [
+            12,
+            12
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "visible": false,
+           "anchor_from": "right_middle",
+           "anchor_to": "right_middle",
+           "offset": [
+            -6,
+            1
+           ]
+          }
+         },
+         {
+          "glint": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_glint",
+           "size": [
+            18,
+            8
+           ],
+           "keep_ratio": false,
+           "layer": 7,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": "@voxel_morph.vm_row_glint_move5",
+           "alpha": "@voxel_morph.vm_row_glint_fade5"
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 5,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@voxel_morph.vm_row5"
+       }
+      },
+      {
+       "row6": {
+        "type": "button",
+        "size": [
+         102,
+         30
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lilac",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "emblem": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_entity",
+           "size": [
+            18,
+            18
+           ],
+           "keep_ratio": false,
+           "layer": 4,
+           "offset": [
+            -37,
+            1
+           ]
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            55,
+            12
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "left",
+           "font_scale_factor": 1.326,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            28,
+            1
+           ]
+          }
+         },
+         {
+          "picked": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_picked",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "visible": false,
+           "layer": 3
+          }
+         },
+         {
+          "lock": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_lock",
+           "size": [
+            12,
+            12
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "visible": false,
+           "anchor_from": "right_middle",
+           "anchor_to": "right_middle",
+           "offset": [
+            -6,
+            1
+           ]
+          }
+         },
+         {
+          "glint": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_glint",
+           "size": [
+            18,
+            8
+           ],
+           "keep_ratio": false,
+           "layer": 7,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": "@voxel_morph.vm_row_glint_move6",
+           "alpha": "@voxel_morph.vm_row_glint_fade6"
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 5,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@voxel_morph.vm_row6"
+       }
+      },
+      {
+       "row7": {
+        "type": "button",
+        "size": [
+         102,
+         30
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_teal",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_row_lit",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "emblem": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_entity",
+           "size": [
+            18,
+            18
+           ],
+           "keep_ratio": false,
+           "layer": 4,
+           "offset": [
+            -37,
+            1
+           ]
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            55,
+            12
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "left",
+           "font_scale_factor": 1.326,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            28,
+            1
+           ]
+          }
+         },
+         {
+          "picked": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_picked",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "visible": false,
+           "layer": 3
+          }
+         },
+         {
+          "lock": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_lock",
+           "size": [
+            12,
+            12
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "visible": false,
+           "anchor_from": "right_middle",
+           "anchor_to": "right_middle",
+           "offset": [
+            -6,
+            1
+           ]
+          }
+         },
+         {
+          "glint": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_glint",
+           "size": [
+            18,
+            8
+           ],
+           "keep_ratio": false,
+           "layer": 7,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": "@voxel_morph.vm_row_glint_move7",
+           "alpha": "@voxel_morph.vm_row_glint_fade7"
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 5,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@voxel_morph.vm_row7"
+       }
+      },
+      {
+       "bed": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/drawer_bed",
+        "size": [
+         100,
+         142
+        ],
+        "keep_ratio": false,
+        "layer": 2,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         213,
+         26
+        ]
+       }
+      },
+      {
+       "slab": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/drawer_platform",
+        "size": [
+         48,
+         30
+        ],
+        "keep_ratio": false,
+        "layer": 3,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         239,
+         46
+        ]
+       }
+      },
+      {
+       "book": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/icon_book",
+        "size": [
+         26,
+         26
+        ],
+        "keep_ratio": false,
+        "layer": 4,
+        "visible": false,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         250,
+         31
+        ]
+       }
+      },
+      {
+       "entity": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/icon_entity",
+        "size": [
+         26,
+         26
+        ],
+        "keep_ratio": false,
+        "layer": 4,
+        "visible": false,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         250,
+         31
+        ]
+       }
+      },
+      {
+       "lock": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/icon_lock",
+        "size": [
+         26,
+         26
+        ],
+        "keep_ratio": false,
+        "layer": 4,
+        "visible": false,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         250,
+         31
+        ]
+       }
+      },
+      {
+       "selection": {
+        "type": "label",
+        "text": "",
+        "size": [
+         90,
+         16
+        ],
+        "color": [
+         1.0,
+         0.87,
+         0.52
+        ],
+        "shadow": true,
+        "font_size": "small",
+        "text_alignment": "center",
+        "font_scale_factor": 1.248,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         218,
+         74
+        ]
+       }
+      },
+      {
+       "description": {
+        "type": "label",
+        "text": "",
+        "size": [
+         90,
+         25
+        ],
+        "color": [
+         1.0,
+         0.98,
+         0.95
+        ],
+        "shadow": true,
+        "font_size": "small",
+        "text_alignment": "center",
+        "font_scale_factor": 1.079,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         218,
+         90
+        ]
+       }
+      },
+      {
+       "variant": {
+        "type": "button",
+        "size": [
+         88,
+         18
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_key_88x18",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_88x18",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_88x18",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "换变体",
+           "size": [
+            84,
+            11
+           ],
+           "color": [
+            0.45,
+            0.92,
+            1.0
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "center",
+           "font_scale_factor": 1.3,
+           "layer": 5,
+           "offset": [
+            -1,
+            1
+           ]
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         220,
+         117
+        ]
+       }
+      },
+      {
+       "choose": {
+        "type": "button",
+        "size": [
+         88,
+         26
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_gold_88x26",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_goldhot_88x26",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_goldhot_88x26",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "变身",
+           "size": [
+            84,
+            12
+           ],
+           "color": [
+            0.12,
+            0.08,
+            0.04
+           ],
+           "shadow": false,
+           "font_size": "small",
+           "text_alignment": "center",
+           "font_scale_factor": 1.456,
+           "layer": 5,
+           "offset": [
+            -1,
+            1
+           ]
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         220,
+         140
+        ]
+       }
+      },
+      {
+       "close": {
+        "type": "button",
+        "size": [
+         44,
+         20
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_key_44x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_44x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_44x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "关闭",
+           "size": [
+            30,
+            11
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "center",
+           "font_scale_factor": 1.3,
+           "layer": 5,
+           "offset": [
+            4,
+            1
+           ]
+          }
+         },
+         {
+          "symbol": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_close",
+           "size": [
+            11,
+            11
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            2,
+            1
+           ]
+          }
+         }
+        ],
+        "visible": true,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         6,
+         178
+        ]
+       }
+      },
+      {
+       "discovered": {
+        "type": "label",
+        "text": "",
+        "size": [
+         68,
+         10
+        ],
+        "color": [
+         0.45,
+         0.92,
+         1.0
+        ],
+        "shadow": true,
+        "font_size": "small",
+        "text_alignment": "center",
+        "font_scale_factor": 1.079,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         52,
+         183
+        ]
+       }
+      },
+      {
+       "left": {
+        "type": "button",
+        "size": [
+         22,
+         20
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_key_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            8,
+            11
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "center",
+           "font_scale_factor": 1.3,
+           "layer": 5,
+           "offset": [
+            4,
+            1
+           ]
+          }
+         },
+         {
+          "symbol": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_prev",
+           "size": [
+            11,
+            11
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            2,
+            1
+           ]
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         123,
+         178
+        ]
+       }
+      },
+      {
+       "page": {
+        "type": "label",
+        "text": "",
+        "size": [
+         36,
+         9
+        ],
+        "color": [
+         1.0,
+         0.98,
+         0.95
+        ],
+        "shadow": true,
+        "font_size": "small",
+        "text_alignment": "center",
+        "font_scale_factor": 1.118,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         146,
+         184
+        ]
+       }
+      },
+      {
+       "right": {
+        "type": "button",
+        "size": [
+         22,
+         20
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_key_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_22x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "",
+           "size": [
+            8,
+            11
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "center",
+           "font_scale_factor": 1.3,
+           "layer": 5,
+           "offset": [
+            4,
+            1
+           ]
+          }
+         },
+         {
+          "symbol": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_next",
+           "size": [
+            11,
+            11
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            2,
+            1
+           ]
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         183,
+         178
+        ]
+       }
+      },
+      {
+       "room": {
+        "type": "label",
+        "text": "房间规则",
+        "size": [
+         96,
+         7
+        ],
+        "color": [
+         0.8,
+         0.82,
+         0.98
+        ],
+        "shadow": true,
+        "font_size": "small",
+        "text_alignment": "center",
+        "font_scale_factor": 0.884,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         214,
+         170
+        ],
+        "visible": false
+       }
+      },
+      {
+       "mode": {
+        "type": "button",
+        "size": [
+         32,
+         20
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_key_32x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_32x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_32x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "自动",
+           "size": [
+            28,
+            11
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "center",
+           "font_scale_factor": 1.3,
+           "layer": 5,
+           "offset": [
+            -1,
+            1
+           ]
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         212,
+         178
+        ]
+       }
+      },
+      {
+       "terrain": {
+        "type": "button",
+        "size": [
+         32,
+         20
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_key_32x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_32x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_32x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "地形",
+           "size": [
+            28,
+            11
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "center",
+           "font_scale_factor": 1.3,
+           "layer": 5,
+           "offset": [
+            -1,
+            1
+           ]
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         247,
+         178
+        ]
+       }
+      },
+      {
+       "friendly": {
+        "type": "button",
+        "size": [
+         32,
+         20
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_key_32x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_32x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_32x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "友伤",
+           "size": [
+            28,
+            11
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "center",
+           "font_scale_factor": 1.3,
+           "layer": 5,
+           "offset": [
+            -1,
+            1
+           ]
+          }
+         }
+        ],
+        "visible": false,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         282,
+         178
+        ]
+       }
       }
-    ]
-  }
+     ],
+     "layer": 20
+    }
+   }
+  ]
+ },
+ "entity_cargo": {
+  "type": "screen",
+  "is_showing_menu": true,
+  "render_game_behind": true,
+  "absorbs_input": true,
+  "controls": [
+   {
+    "veil": {
+     "type": "image",
+     "texture": "textures/voxel_morph_ui/wheel_sky",
+     "size": [
+      "100%",
+      "100%"
+     ],
+     "keep_ratio": false,
+     "layer": 1,
+     "alpha": "@voxel_morph.vm_veil"
+    }
+   },
+   {
+    "cargo": {
+     "type": "panel",
+     "size": [
+      320,
+      186
+     ],
+     "controls": [
+      {
+       "column_left": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/wheel_rail",
+        "size": [
+         10.667,
+         140.0
+        ],
+        "keep_ratio": false,
+        "layer": 1,
+        "offset": [
+         -172.0,
+         6.667
+        ],
+        "alpha": 0.5
+       }
+      },
+      {
+       "column_right": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/wheel_rail",
+        "size": [
+         10.667,
+         140.0
+        ],
+        "keep_ratio": false,
+        "layer": 1,
+        "offset": [
+         172.0,
+         6.667
+        ],
+        "alpha": 0.5
+       }
+      },
+      {
+       "badge": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/icon_cargo",
+        "size": [
+         22,
+         22
+        ],
+        "keep_ratio": false,
+        "layer": 4,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         7,
+         2
+        ]
+       }
+      },
+      {
+       "title": {
+        "type": "label",
+        "text": "货仓",
+        "size": [
+         105,
+         13
+        ],
+        "color": [
+         1.0,
+         0.87,
+         0.52
+        ],
+        "shadow": true,
+        "font_size": "normal",
+        "text_alignment": "left",
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         34,
+         7
+        ]
+       }
+      },
+      {
+       "usage": {
+        "type": "label",
+        "text": "",
+        "size": [
+         90,
+         10
+        ],
+        "color": [
+         0.45,
+         0.92,
+         1.0
+        ],
+        "shadow": true,
+        "font_size": "small",
+        "text_alignment": "right",
+        "font_scale_factor": 1.248,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         222,
+         3
+        ]
+       }
+      },
+      {
+       "track": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/hud_mass_track",
+        "size": [
+         68,
+         5
+        ],
+        "keep_ratio": false,
+        "layer": 5,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         244,
+         16
+        ]
+       }
+      },
+      {
+       "fill": {
+        "type": "image",
+        "texture": "textures/voxel_morph_ui/hud_mass",
+        "size": [
+         68,
+         5
+        ],
+        "keep_ratio": false,
+        "layer": 6,
+        "clip_direction": "left",
+        "clip_ratio": 1.0,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         244,
+         16
+        ]
+       }
+      },
+      {
+       "help": {
+        "type": "label",
+        "text": "点空位存入手持的整组物品，点物品取回",
+        "size": [
+         158,
+         12
+        ],
+        "color": [
+         1.0,
+         0.98,
+         0.95
+        ],
+        "shadow": true,
+        "font_size": "small",
+        "text_alignment": "left",
+        "font_scale_factor": 1.274,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         8,
+         168
+        ]
+       }
+      },
+      {
+       "close": {
+        "type": "button",
+        "size": [
+         60,
+         20
+        ],
+        "default_control": "default",
+        "hover_control": "hover",
+        "pressed_control": "pressed",
+        "button_mappings": [],
+        "is_handle_button_move_event": true,
+        "controls": [
+         {
+          "default": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_key_60x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_60x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/drawer_hot_60x20",
+           "size": [
+            "100%",
+            "100%"
+           ],
+           "keep_ratio": false,
+           "layer": 1
+          }
+         },
+         {
+          "caption": {
+           "type": "label",
+           "text": "关闭",
+           "size": [
+            46,
+            11
+           ],
+           "color": [
+            1.0,
+            0.98,
+            0.95
+           ],
+           "shadow": true,
+           "font_size": "small",
+           "text_alignment": "center",
+           "font_scale_factor": 1.274,
+           "layer": 5,
+           "offset": [
+            4,
+            1
+           ]
+          }
+         },
+         {
+          "symbol": {
+           "type": "image",
+           "texture": "textures/voxel_morph_ui/icon_close",
+           "size": [
+            11,
+            11
+           ],
+           "keep_ratio": false,
+           "layer": 5,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "offset": [
+            2,
+            1
+           ]
+          }
+         }
+        ],
+        "visible": true,
+        "layer": 6,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         253,
+         162
+        ]
+       }
+      },
+      {
+       "slot0@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot1@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot2@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot3@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot4@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot5@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot6@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot7@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot8@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot9@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot10@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot11@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot12@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot13@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot14@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot15@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot16@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot17@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot18@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot19@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot20@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot21@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot22@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot23@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot24@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot25@voxel_morph.cargo_cell": {}
+      },
+      {
+       "slot26@voxel_morph.cargo_cell": {}
+      }
+     ],
+     "layer": 20
+    }
+   }
+  ]
+ }
 }

@@ -30,7 +30,8 @@ import java.util.Set;
 final class MimicEntityUtility {
     static final Set<String> SUPPORT = Set.of("rootcrops","bellow","graze","lay_egg","scute","dig_seed","sniff","echo","cargo",
         "collect_filter","carry_item","carry_block","profession","barter","stand_pose","brew","bait","alarm","dolphin_sense",
-        "firework_color","mount_toggle","shoulder","break_door","panda_move","stronghold","llama_decoy");
+        "firework_color","mount_toggle","shoulder","break_door","panda_move","stronghold","llama_decoy",
+        "switches","bind_heart","ominous_drop");
     private static final Map<String, String> PROFESSIONS = Map.ofEntries(
         Map.entry("composter","farmer"),Map.entry("barrel","fisherman"),Map.entry("loom","shepherd"),
         Map.entry("fletching_table","fletcher"),Map.entry("lectern","librarian"),Map.entry("cartography_table","cartographer"),
@@ -62,7 +63,7 @@ final class MimicEntityUtility {
                 yield true;
             }
             case "lay_egg" -> MimicItems.give(p,new ItemStack(Items.EGG));
-            case "scute" -> MimicItems.give(p,new ItemStack(Items.SCUTE));
+            case "scute" -> MimicItems.give(p,new ItemStack(MimicLaterItems.scute));
             case "dig_seed" -> {
                 var ground = level.getBlockState(floor);
                 if (!(ground.is(Blocks.GRASS_BLOCK)||ground.is(Blocks.DIRT)||ground.is(Blocks.MOSS_BLOCK)||ground.is(Blocks.MUD)))
@@ -86,7 +87,7 @@ final class MimicEntityUtility {
                 var data = MimicMemory.traits(p);
                 if (held.isEmpty()) data.remove("AllayFilter");
                 else data.putString("AllayFilter",BuiltInRegistries.ITEM.getKey(held.getItem()).toString());
-                MimicSampling.notify(p,held.isEmpty()?"已清除物品筛选":"只收集当前手持物品类型");
+                MimicSampling.notify(p,held.isEmpty()?"mimic.omniparticles.filter.clear":"mimic.omniparticles.filter.hold");
                 yield true;
             }
             case "carry_item" -> carryItem(p);
@@ -102,7 +103,7 @@ final class MimicEntityUtility {
             }
             case "barter" -> MimicItems.exchange(p,InteractionHand.MAIN_HAND,Items.GOLD_INGOT,
                 new ItemStack(BARTER[p.getRandom().nextInt(BARTER.length)]));
-            case "stand_pose" -> MimicMobility.stance(p,form,"rest".equals(MimicAppearance.posture(form))?"":"rest");
+            case "stand_pose" -> NativeAnchor.cycleStand(p);
             case "brew" -> {
                 if (p.isInWater()) p.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING,300));
                 else if (p.isOnFire()) p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE,300));
@@ -115,10 +116,13 @@ final class MimicEntityUtility {
                 var color = MimicMemory.traits(p).getInt("FireworkColor");
                 color = (color+1)%16;
                 MimicMemory.traits(p).putInt("FireworkColor",color);
-                MimicSampling.notify(p,"焰火颜色：" + DyeColor.byId(color).getName());
+                MimicSampling.notify(p,"mimic.omniparticles.firework.color", net.minecraft.network.chat.Component.translatable("mimic.omniparticles.color." + DyeColor.byId(color).getName()));
                 yield true;
             }
             case "llama_decoy" -> MimicLlamaDecoys.cast(p,form);
+            case "switches" -> MimicCopper.switches(p, form);
+            case "bind_heart" -> MimicCreaking.bind(p);
+            case "ominous_drop" -> MimicOminousDrop.start(p);
             case "mount_toggle" -> MimicRiders.toggle(p);
             case "shoulder" -> MimicRiders.shoulder(p);
             case "break_door" -> breakDoor(p);
@@ -148,17 +152,7 @@ final class MimicEntityUtility {
     }
 
     private static boolean breakDoor(ServerPlayer p) {
-        if (p.level().getDifficulty()!=net.minecraft.world.Difficulty.HARD) return false;
-        var hit=MimicSampling.aimedBlock(p);
-        if (hit==null || p.getEyePosition().distanceToSqr(hit.getLocation())>16) return false;
-        BlockPos pos=hit.getBlockPos();
-        var door=p.level().getBlockState(pos);
-        if (!(door.getBlock() instanceof DoorBlock) || door.is(Blocks.IRON_DOOR)
-                || door.getValue(BlockStateProperties.OPEN)) return false;
-        if (door.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF)==net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER)
-            pos=pos.below();
-        if (!mayChange(p,pos)||!mayChange(p,pos.above())) return false;
-        return p.serverLevel().destroyBlock(pos,true,p);
+        return NativeDoorBash.start(p);
     }
 
     private static boolean carryItem(ServerPlayer p) {

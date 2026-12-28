@@ -39,7 +39,8 @@ final class MimicEntityCombat {
     static boolean hit(ServerPlayer p, LivingEntity target, String action, float damage, double impulse, DamageSource source) {
         if ((!allowed(p,target) && !friendlyBurst(p,target,action)) || !p.hasLineOfSight(target)) return false;
         float prior = target.getHealth()+target.getAbsorptionAmount();
-        if (!target.hurt(source,damage)) return false;
+        damage *= com.whitecloud233.modid.omniparticles.tuning.Tuning.number(p,"damage");
+        if (!(damage > 0) || !Float.isFinite(damage) || !target.hurt(source,damage)) return false;
         float actual = prior-target.getHealth()-target.getAbsorptionAmount();
         if (actual <= 0) return false;
         if (impulse > 0) target.knockback(impulse,p.getX()-target.getX(),p.getZ()-target.getZ());

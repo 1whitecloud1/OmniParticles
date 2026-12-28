@@ -125,6 +125,13 @@ public final class Forms {
 
     public static List<String> baseIds() { return BaseForm.IDS; }
     public static boolean select(ServerPlayer player, String id) { return FormTransitions.select(player, id); }
+    public static boolean freePuddle(ServerPlayer player) { return FormTransitions.freePuddle(player); }
+    public static int plates(ServerPlayer player) { return FormMotion.plates(player); }
+    public static boolean unloadPlate(ServerPlayer player) { return FormMotion.unloadPlate(player); }
+    public static boolean studyGrip(ServerPlayer player) { return FormMotion.studyGrip(player); }
+    public static boolean studyRoll(ServerPlayer player, net.minecraft.world.phys.Vec3 tangent) {
+        return FormMotion.studyRoll(player, tangent);
+    }
 
     /** Optional service ports, set by the composition root or the client bootstrap, not by a form. */
     public static void bindClientState(Function<Player, MorphState> lookup) { clientState = lookup; }

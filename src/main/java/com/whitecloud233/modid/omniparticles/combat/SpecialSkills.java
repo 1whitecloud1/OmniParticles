@@ -75,7 +75,7 @@ public final class SpecialSkills {
         Forms.bindExternalMotion(SpecialSkills::claimsMovement);
     }
 
-    static String hudFocus(ServerPlayer player,String main) {
+    public static String hudFocus(ServerPlayer player,String main) {
         var row=ACTIVE.get(player);
         if(row==null)return main;
         if(row.mobility.selected())return row.mobility.hudFocus();
@@ -92,7 +92,8 @@ public final class SpecialSkills {
         long now=SpecialMotion.now(p); String state, a="",b="";int da=0,db=0;
         if(focus.equals("wings")){
             var w=row.organs.wing;boolean loose=w.feathers.stuck();
-            state=w.gust()?(loose?"coast_recall":"coast"):loose?"recall":"ready";
+            if (w.aiming()) return new HudSync.Buttons("rain_aim",0,0,0,0);
+            state=w.gust()?(loose?"coast_recall":"coast"):loose?"recall":w.rainPhase(p,row.cooldown);
             a="feather_burst";da=SpecialMotion.ticks(18);
             b=w.gust()?"":loose?"feather_recall":"wing_gust";db=SpecialMotion.ticks(loose?30:45);
         }else if(focus.equals("halo")){
@@ -102,7 +103,8 @@ public final class SpecialSkills {
             var c=row.organs.claw;state=c.phase()==OrganClaw.CHARGE?"charge":"ready";a="claw_sweep";b="claw_secondary";
             da=SpecialMotion.ticks(24);db=SpecialMotion.ticks(60);
         }
-        return new HudSync.Buttons(state,row.cooldown.remainingTicks(p,a),row.cooldown.remainingTicks(p,b),da,db);
+        return new HudSync.Buttons(state,row.cooldown.remainingTicks(p,a),row.cooldown.remainingTicks(p,b),
+                row.cooldown.totalTicks(p,a,da),row.cooldown.totalTicks(p,b,db));
     }
 
     static boolean mainAllowed(ServerPlayer player) {
@@ -127,6 +129,30 @@ public final class SpecialSkills {
     }
 
     static String lastOrgan(ServerPlayer p){var row=ACTIVE.get(p);return row==null?"":row.lastOrgan;}
+    static OrganHalo activeHalo(ServerPlayer p) {
+        Session row = ACTIVE.get(p);
+        return row == null || !row.organs.halo.equipped() ? null : row.organs.halo;
+    }
+
+    public static boolean worn(ServerPlayer player, String id) {
+        var row = ACTIVE.get(player);
+        return row != null && worn(row, id);
+    }
+
+    public static java.util.List<net.minecraft.world.phys.Vec3> woundPoints(ServerPlayer player) {
+        var row = ACTIVE.get(player);
+        return row == null ? java.util.List.of() : row.wounds.points(SpecialMotion.now(player));
+    }
+
+    static boolean canEquip(ServerPlayer player, String skill) {
+        if (!com.whitecloud233.modid.omniparticles.growth.Growth.require(player, skill)) return false;
+        if (!OrganArsenal.known(skill) || worn(player, skill)) return true;
+        if (OrganSelection.IDS.stream().filter(id -> worn(player, id)).count() <
+                com.whitecloud233.modid.omniparticles.growth.Growth.organLimit(player)) return true;
+        CombatCooldowns.notice(player, "study.omniparticles.organ_limit");
+        return false;
+    }
+
     private static boolean worn(Session row,String id){return switch(id){
         case "wings"->row.organs.wing.equipped(); case "halo"->row.organs.halo.equipped();
         case "claw"->row.organs.claw.equipped(); default->false;};}
@@ -139,10 +165,37 @@ public final class SpecialSkills {
         var selected=OrganSelection.read(player);
         if(selected.mask()==0)return;
         long now=SpecialMotion.now(player);
-        for(String id:OrganSelection.IDS)if(selected.worn(id))row.organs.equip(player,id,now);
+        int limit = com.whitecloud233.modid.omniparticles.growth.Growth.organLimit(player);
+        for (String id : OrganSelection.IDS) {
+            if (selected.worn(id) && limit > 0 && com.whitecloud233.modid.omniparticles.growth.Growth.known(player, id)) {
+                row.organs.equip(player, id, now);
+                limit--;
+            }
+        }
         row.focus=worn(row,selected.focus())?selected.focus():"";
         row.lastOrgan=worn(row,selected.last())?selected.last():"";
         row.suppressMain=selected.suppressMain();
+    }
+
+    static void revalidate(ServerPlayer p) {
+        var row = ACTIVE.get(p);
+        if (row == null) return;
+        int limit = com.whitecloud233.modid.omniparticles.growth.Growth.organLimit(p);
+        for (String id : OrganSelection.IDS) {
+            if (!worn(row,id)) continue;
+            if (limit > 0 && com.whitecloud233.modid.omniparticles.growth.Growth.known(p,id)) {
+                limit--;
+                continue;
+            }
+            row.organs.detach(p,id,true);
+            if (id.equals(row.focus)) row.focus="";
+            if (id.equals(row.lastOrgan)) row.lastOrgan="";
+        }
+        if (row.mobility.selected() && !com.whitecloud233.modid.omniparticles.growth.Growth.known(p,row.mobility.hudFocus())) {
+            row.mobility.clear(p);
+        }
+        rememberSelection(p,row);
+        publish(p,row);
     }
 
     private static void rememberSelection(ServerPlayer player,Session row) {
@@ -204,6 +257,7 @@ public final class SpecialSkills {
         boolean organ=OrganArsenal.known(id), mobile=Mobility.capable(id);
         if(!organ&&!mobile&&!id.equals("body")&&!id.equals("clear_organs")
                 &&!(id.startsWith("detach:")&&OrganArsenal.known(id.substring(7))))return;
+        if ((organ || mobile) && !canEquip(owner,id)) return;
         String form=organ&&com.whitecloud233.modid.omniparticles.forms.BaseForm.byId(before)!=null?before:
                 (organ||mobile?"human":before);
         if(!DiscreteLoadout.available(owner,form))return;
@@ -216,7 +270,7 @@ public final class SpecialSkills {
         } else if(id.equals("clear_organs")) {
             OmniIntents.cancelHeld(owner);cancel(owner,row);
             row.focus="";row.lastOrgan="";row.suppressMain=row.mobility.selected();
-            row.organs.clear(owner,true);CombatCooldowns.notice(owner,"已卸下全部外件");
+            row.organs.clear(owner,true);CombatCooldowns.notice(owner,"combat.omniparticles.loadout.detached");
         } else if(id.startsWith("detach:")) {
             String off=id.substring(7); if(!worn(row,off))return;
             OmniIntents.cancelHeld(owner);cancel(owner,row);row.organs.detach(owner,off,false);
@@ -245,6 +299,7 @@ public final class SpecialSkills {
         if (edge==Phase.CANCEL) {
             row.held[button]=null;
             if (button==0) row.organs.cancel(SpecialMotion.now(owner));
+            else if (row.focus.equals("wings")) row.organs.wing.cancelRain(owner);
             row.mobility.cancel(owner);
             return !row.focus.isEmpty() || row.mobility.selected();
         }
@@ -254,9 +309,8 @@ public final class SpecialSkills {
         long now=SpecialMotion.now(owner);
         if (edge==Phase.PRESS || edge==Phase.TAP) {
             if (row.held[button]!=null) return true;
-            String route=button==1 && row.focus.equals("wings")
-                    ? row.organs.wing.gust() ? (row.organs.wing.feathers.stuck()?"coast_recall":"coast")
-                    : row.organs.wing.feathers.stuck()?"recall":"launch" : "";
+            if (row.focus.equals("wings") && row.organs.wing.aiming()) return true;
+            String route=button==1 && row.focus.equals("wings") ? row.organs.wing.secondary(owner) : "";
             row.held[button]=new Hold(row.focus,now,route);
             if (button==0&&row.focus.equals("claw")) row.organs.claw.charge(owner,row.cooldown,now);
             if (edge==Phase.PRESS) return true;
@@ -276,7 +330,8 @@ public final class SpecialSkills {
         long duration=now-press.time;
         int threshold=switch(press.organ) {
             case "mixture" -> button==1?18:0;
-            case "wings" -> button==0 || press.alternate.equals("coast_recall") ? 12 : 0;
+            case "wings" -> button==0 || press.alternate.equals("coast_recall") ? 12
+                    : press.alternate.equals("rain") ? WingRainRules.HOLD_SOURCE : 0;
             case "halo" -> 12;
             case "claw" -> button==0?18:8;
             default -> 0;
@@ -287,8 +342,12 @@ public final class SpecialSkills {
         switch(press.organ) {
             case "mixture" -> com.whitecloud233.modid.omniparticles.elements.LoadoutInfusion.sample(owner,false);
             case "wings" -> {
+                if (gear.wing.aiming()) return;
                 if (button==0) gear.wing.shoot(owner,row.cooldown,true,now);
-                else gear.wing.recall(owner,row.cooldown,now);
+                else if (press.alternate.equals("rain")) {
+                    gear.wing.beginRain(owner,row.cooldown,now,gear.claw.launching(now) || row.mobility.movementClaimed());
+                    if (gear.wing.aiming()) row.held[0]=null;
+                } else if (gear.wing.gust() && gear.wing.feathers.stuck()) gear.wing.recall(owner,row.cooldown,now);
             }
             case "halo" -> {
                 if (button==0) gear.halo.volley(owner,row.cooldown,now);
@@ -309,11 +368,18 @@ public final class SpecialSkills {
                 else com.whitecloud233.modid.omniparticles.elements.LoadoutInfusion.sample(owner,true);
             }
             case "wings" -> {
+                if (gear.wing.aiming()) return;
                 if (button==0) gear.wing.shoot(owner,row.cooldown,false,now);
-                else switch(hold.alternate) {
-                    case "coast","coast_recall" -> { if (gear.wing.gust()) gear.wing.coast(now); }
-                    case "recall" -> gear.wing.recall(owner,row.cooldown,now);
-                    case "launch" -> gear.wing.launch(owner,row.cooldown,row.sampled,now);
+                else {
+                    String tap = WingRainRules.tap(hold.alternate);
+                    if (!tap.equals(WingRainRules.tap(gear.wing.secondary(owner)))) return;
+                    switch (tap) {
+                        case "coast" -> gear.wing.coast(now);
+                        case "recall" -> gear.wing.recall(owner,row.cooldown,now);
+                        case "launch" -> {
+                            if (!gear.claw.launching(now)) gear.wing.launch(owner,row.cooldown,now<row.motionUntil?row.sampled:0,now);
+                        }
+                    }
                 }
             }
             case "halo" -> {
@@ -331,7 +397,7 @@ public final class SpecialSkills {
         var row=ACTIVE.get(owner); if (row==null) return;
         if(row.mobility.selected()) row.mobility.recall(owner);
         else if(row.organs.halo.deployed()) row.organs.halo.recall(owner);
-        else if(row.organs.wing.feathers.stuck()) row.organs.wing.recall(owner,row.cooldown,SpecialMotion.now(owner));
+        else if(!row.organs.wing.aiming() && row.organs.wing.feathers.stuck()) row.organs.wing.recall(owner,row.cooldown,SpecialMotion.now(owner));
         publish(owner,row);
     }
 
@@ -351,6 +417,7 @@ public final class SpecialSkills {
 
     private static void cancel(ServerPlayer owner,Session row) {
         row.held[0]=row.held[1]=null;
+        row.organs.wing.cancelRain(owner); // invalidate gather even if focus switches away and back this tick
         row.organs.cancel(SpecialMotion.now(owner));
         row.mobility.cancel(owner); row.sampled=row.previous=row.pendingWingJump=0; row.motionUntil=0;
     }
@@ -399,6 +466,7 @@ public final class SpecialSkills {
         }
         row.mobility.tick(owner,now,bits);
         row.organs.tick(owner,now,bits,edges,row.mobility.movementClaimed()||Forms.transiting(owner));
+        if (row.focus.equals("wings")) row.organs.wing.rainFeedback(owner,row.cooldown,now);
         row.wounds.tick(owner,now);
         if(row.melee!=null && now>row.melee.tick) {
             HitWatch hit=row.melee; row.melee=null;

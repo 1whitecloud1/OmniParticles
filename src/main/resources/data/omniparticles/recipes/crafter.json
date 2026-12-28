@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["III", "ITI", "RDR"],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "T": { "item": "minecraft:crafting_table" },
+    "R": { "item": "minecraft:redstone" },
+    "D": { "item": "minecraft:dropper" }
+  },
+  "result": { "item": "omniparticles:crafter" }
+}

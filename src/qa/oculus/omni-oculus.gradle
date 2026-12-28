@@ -21,9 +21,7 @@ allprojects { p -> p.afterEvaluate {
         def file=new File(root,name+'/1_mapped_official_1.20.1/'+name+'-1_mapped_official_1.20.1.jar')
         verify(file,hash); p.dependencies.add('runtimeOnly',p.files(file))
     }
-    // Override with -PomniOculusPacks=<directory> for external test fixtures.
-    def packs = p.file(p.findProperty('omniOculusPacks') ?: 'shaderpacks')
-    def pack = new File(packs, allowed[profile][0])
+    def pack = new File(p.findProperty('omniOculusPacks') ?: 'E:/java/herobrine companion/shaderpacks',allowed[profile][0])
     verify(pack,allowed[profile][1])
     def game=p.file('run/omni-oculus/omni-qa')
     p.sourceSets.main.java.srcDir 'src/qa/oculus/java'

@@ -28,13 +28,14 @@ final class MimicMobility {
         Vec3 aim = p.getLookAngle(), forward = new Vec3(aim.x, 0, aim.z).normalize();
         return switch (action) {
             case "dash" -> {
-                boolean water = Set.of("cod","salmon","tropicalfish","dolphin","tadpole").contains(species);
+                boolean water = Set.of("cod","salmon","tropicalfish","dolphin","tadpole","nautilus","zombie_nautilus").contains(species);
                 if (water && !p.isInWater()) yield false;
                 yield launch(p, water ? aim.scale(1.27) : forward.scale(1.06).add(0,.22,0));
             }
             case "hop" -> launch(p, forward.scale("rabbit".equals(species) ? .84 : .55)
                 .add(0, "breeze".equals(species) ? 1.23 : "goat".equals(species) ? .86 : .50, 0));
-            case "pounce" -> launch(p, forward.scale(.84).add(0,"fox".equals(species) ? .85 : .52,0));
+            case "pounce" -> "creaking".equals(species) ? MimicCreaking.pounce(p, forward)
+                : launch(p, forward.scale(.84).add(0,"fox".equals(species) ? .85 : .52,0));
             case "dive" -> !p.onGround() && launch(p, forward.scale(1.5).add(0,-.55,0));
             case "mount_jump" -> p.onGround() && launch(p, forward.scale(.55+.45*charge).add(0,.46+.54*charge,0));
             case "blink" -> blink(p, state, "enderman".equals(species) ? 32 : 12, false);
@@ -49,8 +50,10 @@ final class MimicMobility {
                 yield true;
             }
             case "riptide" -> p.isInWaterOrRain() && launch(p, aim.scale(1.8));
-            case "rest" -> toggle(p, state, "rest");
-            case "tuck", "curl", "feign" -> toggle(p, state, "shell");
+            case "rest" -> "camel_husk".equals(species) && !p.onGround() && !"rest".equals(MimicAppearance.posture(state))
+                ? false : toggle(p, state, "rest");
+            case "curl" -> MimicLaterTraits.curl(p, state);
+            case "tuck", "feign" -> toggle(p, state, "shell");
             case "split" -> toggle(p, state, "split");
             case "inflate" -> stance(p, state, switch (MimicAppearance.posture(state)) {
                 case "alert" -> "shell"; case "shell" -> ""; default -> "alert";

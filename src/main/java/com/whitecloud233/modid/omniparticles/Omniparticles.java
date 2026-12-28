@@ -24,9 +24,13 @@ public final class Omniparticles {
         Forms.registerTypes(modBus);
         modBus.addListener(Omniparticles::creativeContents);
         OmniIntents.install();
+        com.whitecloud233.modid.omniparticles.study.Studies.install();
         OmniIntents.registerAction("primary", RescueTether::primary);
         OmniNetwork.install();
         Forms.install();
+        com.whitecloud233.modid.omniparticles.growth.Growth.install();
+        com.whitecloud233.modid.omniparticles.tuning.Tuning.install();
+        com.whitecloud233.modid.omniparticles.awakening.AwakeningFx.install();
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, Config.SPEC);
     }
 

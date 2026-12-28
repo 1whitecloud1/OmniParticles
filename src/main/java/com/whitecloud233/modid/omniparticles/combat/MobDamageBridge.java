@@ -10,8 +10,11 @@ import net.minecraft.world.phys.Vec3;
 /** Measure actual post-hurt HP/absorption loss. Explicit skill receipts consume only
  * their own pending native transaction; an ordinary sword needs no combat loadout. */
 public final class MobDamageBridge {
+    private static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> REACTION =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("omniparticles","reaction"));
     private record Pending(DamageSource source,float before,long at) {}
-    private record Hit(ServerPlayer caster,LivingEntity victim,Vec3 origin,float paid,long at) {}
+    private record Hit(ServerPlayer caster,LivingEntity victim,Vec3 origin,float paid,long at,boolean reaction) {}
     private static final Map<LivingEntity,ArrayDeque<Pending>> WATCH=new IdentityHashMap<>();
     private static final Map<ServerLevel,ArrayList<Hit>> PAID=new IdentityHashMap<>();
     private MobDamageBridge(){}
@@ -30,7 +33,8 @@ public final class MobDamageBridge {
         if(!accepted||!(loss>0)||!Float.isFinite(loss))return;
         var caster=source.getEntity() instanceof ServerPlayer p&&Assimilation.micro(p)?p:null;
         Vec3 where=source.getEntity()==null?null:source.getEntity().position();
-        PAID.computeIfAbsent(level,key->new ArrayList<>()).add(new Hit(caster,target,where,loss,level.getGameTime()));
+        boolean reaction = source.typeHolder().is(REACTION);
+        PAID.computeIfAbsent(level,key->new ArrayList<>()).add(new Hit(caster,target,where,loss,level.getGameTime(),reaction));
     }
     static void semantic(ServerPlayer caster,LivingEntity target){
         var queue=PAID.get(caster.serverLevel());if(queue==null)return;
@@ -39,7 +43,7 @@ public final class MobDamageBridge {
     }
     static void flush(ServerLevel level){
         var queue=PAID.remove(level);
-        if(queue!=null)for(var h:queue)Assimilation.paid(level,h.caster,h.victim,h.origin,h.paid,h.at,false,false,null);
+        if(queue!=null)for(var h:queue)Assimilation.paid(level,h.caster,h.victim,h.origin,h.paid,h.at,false,h.reaction,null);
         if(!WATCH.isEmpty()) WATCH.entrySet().removeIf(e->e.getKey().level()==level);
     }
     static void clear(ServerLevel level){PAID.remove(level);WATCH.keySet().removeIf(a->a.level()==level);}

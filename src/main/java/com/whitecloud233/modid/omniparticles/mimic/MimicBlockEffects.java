@@ -1,6 +1,7 @@
 package com.whitecloud233.modid.omniparticles.mimic;
 
 import com.whitecloud233.modid.omniparticles.form.MorphSessions;
+import com.whitecloud233.modid.omniparticles.growth.Growth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -47,8 +48,12 @@ final class MimicBlockEffects {
     private MimicBlockEffects() {}
 
     static String current(ServerPlayer p) {
-        return MimicAppearance.BLOCK.equals(MorphSessions.current(p).form())
-            ? MimicBlockKinds.of(MimicAppearance.block(MimicMemory.active(p),false)) : "";
+        if (!MimicAppearance.BLOCK.equals(MorphSessions.current(p).form())) return "";
+        var look = MimicMemory.active(p);
+        if (look.getBoolean(MimicGrowth.APPEARANCE_ONLY)) return "";
+        var state = MimicAppearance.block(look, false);
+        String kind = MimicBlockKinds.of(state);
+        return !kind.isEmpty() && Growth.function(p, MimicGrowth.blockId(state)) ? kind : "";
     }
 
     static boolean act(ServerPlayer p,String kind,boolean alt) {
@@ -65,7 +70,7 @@ final class MimicBlockEffects {
                 if(row.fuse>now) return true;
                 if(!p.getMainHandItem().is(Items.FLINT_AND_STEEL)
                   && !net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(p.level(),p)) {
-                    MimicSampling.notify(p,"请手持打火石，或在允许地形互动的世界点燃"); return true;
+                    MimicSampling.notify(p,"mimic.omniparticles.block.ignite"); return true;
                 }
                 if(!p.getAbilities().instabuild && p.getMainHandItem().is(Items.FLINT_AND_STEEL))
                     p.getMainHandItem().hurtAndBreak(1,p,actor->actor.broadcastBreakEvent(InteractionHand.MAIN_HAND));
@@ -88,7 +93,7 @@ final class MimicBlockEffects {
                 if(!alt&&memory.getInt("SpongeWet")>0) {
                     p.serverLevel().sendParticles(ParticleTypes.SPLASH,p.getX(),p.getY()+.4,p.getZ(),28,.55,.30,.55,.06);
                     memory.putInt("SpongeWet",0); p.playSound(SoundEvents.BUCKET_EMPTY,.9F,1);
-                } else MimicSampling.notify(p,"湿海绵可以使用主动作脱水");
+                } else MimicSampling.notify(p,"mimic.omniparticles.block.sponge");
             }
             case "magma" -> { MimicMobility.launch(p,new Vec3(0,alt?-.36:.53,0)); }
             case "dropper","dispenser" -> {
@@ -104,7 +109,7 @@ final class MimicBlockEffects {
                     return true;
                 }
                 p.playSound(SoundEvents.DISPENSER_FAIL,.8F,1);
-                MimicSampling.notify(p,"先用副动作打开私有容器并放入物品");
+                MimicSampling.notify(p,"mimic.omniparticles.block.container");
             }
             case "stonecutter" -> {
                 if(!alt)return false;
@@ -118,12 +123,12 @@ final class MimicBlockEffects {
             }
             case "pointed_dripstone" -> {
                 if(!p.onGround())MimicMobility.launch(p,new Vec3(0,-1.5,0));
-                else MimicSampling.notify(p,"从高处落下才会触发尖刺冲击");
+                else MimicSampling.notify(p,"mimic.omniparticles.block.spikes");
             }
             case "beacon" -> {
                 int mode=(row.beacon+1)%3;
                 RUN.put(p,new Run(kind,0,0,false,mode));
-                MimicSampling.notify(p,switch (mode) {case 0 -> "信标：急速";case 1 -> "信标：急迫";default -> "信标：夜视";});
+                MimicSampling.notify(p,switch (mode) {case 0 -> "mimic.omniparticles.block.beacon.speed";case 1 -> "mimic.omniparticles.block.beacon.haste";default -> "mimic.omniparticles.block.beacon.night_vision";});
             }
             case "conduit" -> { if(p.isInWater())MimicHabitat.grant(p,MobEffects.CONDUIT_POWER,240,0); }
             case "bell" -> {
@@ -136,7 +141,7 @@ final class MimicBlockEffects {
             case "composter" -> compost(p,memory);
             case "cauldron" -> cauldron(p,memory);
             case "lodestone" -> {
-                if(!p.getMainHandItem().is(Items.COMPASS)){MimicSampling.notify(p,"手持指南针以记录当前位置");break;}
+                if(!p.getMainHandItem().is(Items.COMPASS)){MimicSampling.notify(p,"mimic.omniparticles.block.compass");break;}
                 var tag=p.getMainHandItem().getOrCreateTag();
                 tag.put("LodestonePos",net.minecraft.nbt.NbtUtils.writeBlockPos(p.blockPosition()));
                 tag.putString("LodestoneDimension",p.level().dimension().location().toString());
@@ -144,10 +149,10 @@ final class MimicBlockEffects {
                 p.playSound(SoundEvents.LODESTONE_COMPASS_LOCK,.8F,1);
             }
             case "bed" -> {
-                if(!p.level().dimensionType().bedWorks()){MimicSampling.notify(p,"当前维度不能安全设置床");break;}
-                if(!p.onGround()){MimicSampling.notify(p,"先站在安全地面");break;}
+                if(!p.level().dimensionType().bedWorks()){MimicSampling.notify(p,"mimic.omniparticles.block.bed");break;}
+                if(!p.onGround()){MimicSampling.notify(p,"mimic.omniparticles.block.ground");break;}
                 p.setRespawnPosition(p.level().dimension(),p.blockPosition(),p.getYRot(),true,true);
-                if (alt) MimicSampling.notify(p,"已设重生点；睡眠仍须使用世界中的床");
+                if (alt) MimicSampling.notify(p,"mimic.omniparticles.block.respawn");
             }
             case "respawn_anchor" -> anchor(p,memory);
             case "mob_spawner" -> spawn(p,memory);
@@ -262,7 +267,7 @@ final class MimicBlockEffects {
         if(fill>=7){if(MimicItems.give(p,new ItemStack(Items.BONE_MEAL)))memo.putInt("Compost",0);return;}
         var held=p.getMainHandItem();
         float chance=ComposterBlock.COMPOSTABLES.getFloat(held.getItem());
-        if(chance<=0){MimicSampling.notify(p,"手持可堆肥物品");return;}
+        if(chance<=0){MimicSampling.notify(p,"mimic.omniparticles.block.compost");return;}
         if(!p.isCreative())held.shrink(1);
         if(fill==0||p.getRandom().nextFloat()<chance)memo.putInt("Compost",fill+1);
         p.playSound(SoundEvents.COMPOSTER_FILL,.9F,1);
@@ -275,7 +280,7 @@ final class MimicBlockEffects {
         else if(fill==3&&MimicItems.exchange(p,hand,Items.BUCKET,new ItemStack(Items.WATER_BUCKET)))memo.putInt("Cauldron",0);
         else if(fill>0&&MimicItems.exchange(p,hand,Items.GLASS_BOTTLE,net.minecraft.world.item.alchemy.PotionUtils.setPotion(
                 new ItemStack(Items.POTION),net.minecraft.world.item.alchemy.Potions.WATER)))memo.putInt("Cauldron",fill-1);
-        else MimicSampling.notify(p,"使用水桶装水，或用空桶／玻璃瓶取水");
+        else MimicSampling.notify(p,"mimic.omniparticles.block.water");
     }
 
     static boolean visit(ServerPlayer viewer,ServerPlayer station,String kind) {
@@ -297,7 +302,7 @@ final class MimicBlockEffects {
             return;
         }
         var held=p.getMainHandItem();
-        if(!(held.getItem() instanceof RecordItem)){MimicSampling.notify(p,"手持唱片以播放");return;}
+        if(!(held.getItem() instanceof RecordItem)){MimicSampling.notify(p,"mimic.omniparticles.block.disc");return;}
         int record=net.minecraft.world.item.Item.getId(held.getItem());
         memo.put("MusicDisc",held.copyWithCount(1).save(new CompoundTag()));
         if(!p.isCreative())held.shrink(1);else memo.remove("MusicDisc");
@@ -305,7 +310,7 @@ final class MimicBlockEffects {
     }
 
     private static void anchor(ServerPlayer p,CompoundTag memo) {
-        if(!p.level().dimensionType().respawnAnchorWorks()){MimicSampling.notify(p,"只能在允许重生锚的维度设置");return;}
+        if(!p.level().dimensionType().respawnAnchorWorks()){MimicSampling.notify(p,"mimic.omniparticles.block.anchor");return;}
         var held=p.getMainHandItem();
         int charge=memo.getInt("Anchor");
         if(charge<4&&held.is(Items.GLOWSTONE)){if(!p.isCreative())held.shrink(1);memo.putInt("Anchor",charge+1);return;}
@@ -317,7 +322,7 @@ final class MimicBlockEffects {
 
     private static void spawn(ServerPlayer p,CompoundTag memo) {
         var held=p.getMainHandItem();
-        if(!(held.getItem() instanceof SpawnEggItem egg)){MimicSampling.notify(p,"手持对应刷怪蛋才能生成生物");return;}
+        if(!(held.getItem() instanceof SpawnEggItem egg)){MimicSampling.notify(p,"mimic.omniparticles.block.egg");return;}
         var level=p.serverLevel();
         long now=level.getGameTime();
         if(memo.getLong("SpawnerAfter")>now||!p.getAbilities().mayBuild)return;

@@ -2,8 +2,7 @@ package com.whitecloud233.modid.omniparticles.client.ui;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.mojang.logging.LogUtils;
+import com.whitecloud233.modid.omniparticles.client.ui.guide.HandbookText;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -20,7 +19,6 @@ import java.util.List;
  * Native page rectangles, nine-slice, spine and tabs use the engine preset; stock imagery
  * is read locally when present, rather than copied into the mod. */
 public final class GuideScreen extends Screen {
-    private static final ResourceLocation BOOK = new ResourceLocation("omniparticles","guide/book_zh_cn.json");
     private static final ResourceLocation PAPER = new ResourceLocation("minecraft","textures/gui/book.png");
     private static final int W=268,H=200,ROWS=7;
     private enum Level { HOME,CATEGORY,ENTRY }
@@ -35,9 +33,9 @@ public final class GuideScreen extends Screen {
     @Override protected void init(){
         scale=Math.max(.1f,Math.min(1f,Math.min((width-6f)/(W+64),(height-6f)/(H+20))));
         left=Math.round((width-W*scale)/2); top=Math.round((height-H*scale)/2);
-        if(source==null)try(var reader=minecraft.getResourceManager().openAsReader(BOOK)){
-            source=JsonParser.parseReader(reader).getAsJsonObject();
-        }catch(Exception e){LogUtils.getLogger().error("Could not open source handbook",e);}
+        if (source == null) {
+            source = HandbookText.load(minecraft.getResourceManager(), minecraft.getLanguageManager().getSelected());
+        }
     }
     /** Current native-client navigation state for the separate QA fixture. */
     public String artwork(){return BookArtwork.mode();}
@@ -75,6 +73,8 @@ public final class GuideScreen extends Screen {
         while(lines.size()*font.lineHeight*s>height && s>.53f){
             s-=.025f;lines=font.split(Component.literal(text),Math.max(1,(int)(width/s)));
         }
+        // Never let longer translations spill across another row or page footer.
+        if (!lines.isEmpty()) s=Math.min(s,(float)height/(lines.size()*font.lineHeight));
         g.pose().pushPose();g.pose().translate(x,y,0);g.pose().scale(s,s,1);
         int by=0;for(FormattedCharSequence line:lines){g.drawString(font,line,0,by,0xFF21201D,false);by+=font.lineHeight;}
         g.pose().popPose();
@@ -97,9 +97,14 @@ public final class GuideScreen extends Screen {
         prose(g,main,10,18,110,12,1f);
         if(!sub.isEmpty())prose(g,sub,10,31,110,11,.88f);
         if(level==Level.CATEGORY)icon(g,str(intro,"icon"),57,50,18);
-        prose(g,str(intro,"content"),20,level==Level.HOME?51:76,104,level==Level.HOME?120:98,.89f);
+        if(level==Level.HOME){
+            prose(g,Component.translatable("guide.omniparticles.note").getString(),20,51,104,34,.78f);
+        }
+        prose(g,str(intro,"content"),20,level==Level.HOME?90:76,104,level==Level.HOME?85:98,.89f);
         JsonArray rows=level==Level.HOME?cats():cat().getAsJsonArray("entries");
-        print(g,level==Level.HOME?"目录":"章节",144,17,.95f,0xFF673726);
+        String heading=level==Level.HOME?Component.translatable("guide.omniparticles.index").getString()
+                :Component.translatable("guide.omniparticles.chapters").getString();
+        print(g,heading,144,17,Math.min(.95f,104f/Math.max(1,font.width(heading))),0xFF673726);
         int n=leaf*ROWS;
         for(int i=0;i<ROWS&&n+i<rows.size();i++){
             int index=n+i,y=33+i*20;JsonObject r=rows.get(index).getAsJsonObject();
@@ -123,12 +128,20 @@ public final class GuideScreen extends Screen {
             item(g,new ItemStack(GuideItems.HANDBOOK.get()),x+72,body+15,16);
             prose(g,str(pg,"info"),x+4,body+51,96,13,.84f);body+=68;
         }
+        String controls=HandbookText.controls(str(entry(),"name"),index);
+        if(!controls.isEmpty()){
+            g.fill(x-1,body-2,x+104,body+29,0x26705230);
+            prose(g,controls,x,body,104,28,.82f);
+            body+=33;
+            print(g,Component.translatable("guide.omniparticles.bedrock").getString(),x,body,.75f,0xFF673726);
+            body+=10;
+        }
         prose(g,str(pg,"content"),x,body,104,177-body,.89f);
         print(g,Integer.toString(index+1),x+48,183,.7f,0xFF79604E);
     }
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float dt){
         g.fill(0,0,width,height,0x91111111);hits.clear();
-        if(source==null){g.drawCenteredString(font,"无法读取万象微粒手册",width/2,height/2,0xFFFFFFFF);return;}
+        if(source==null){g.drawCenteredString(font,Component.translatable("guide.omniparticles.missing"),width/2,height/2,0xFFFFFFFF);return;}
         int mx=(int)Math.floor((mouseX-left)/scale),my=(int)Math.floor((mouseY-top)/scale);
         g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale(scale,scale,1);
         if(!BookArtwork.slices(g,"panel01",0,0,W,H,128,128,30,30,30,30)){
@@ -139,7 +152,7 @@ public final class GuideScreen extends Screen {
         if(level==Level.ENTRY){drawLeaf(g,0,leaf*2);drawLeaf(g,1,leaf*2+1);}else listing(g,mx,my);
         if(leaf>0)nav(g,"btn06","◀",-10,154,20,20,-31,136,43,61,mx,my,()->turn(-1));
         if(leaf<maxLeaf())nav(g,"btn05","▶",257,154,20,20,256,136,43,61,mx,my,()->turn(1));
-        if(level!=Level.HOME)nav(g,"btn01","返回",-22,0,22,10,-32,-12,42,38,mx,my,this::back);
+        if(level!=Level.HOME)nav(g,"btn01",Component.translatable("gui.back").getString(),-22,0,22,10,-32,-12,42,38,mx,my,this::back);
         BookArtwork.draw(g,"btn04",W-3,14,26,26);
         nav(g,"icon01","×",W-5,14,26,26,W-5,-1,43,56,mx,my,this::onClose);
         g.pose().popPose();

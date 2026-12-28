@@ -209,11 +209,11 @@ tasks.register('decodeOmniAssets') {
             target.parentFile.mkdirs()
             target.bytes = Base64.decoder.decode(file("src/main/asset-sources/${asset}").text.trim())
         }
-        def functions = new ByteArrayOutputStream(5285138)
+        def functions = new ByteArrayOutputStream(5287255)
         bedrockFunctionParts.each { part -> functions.write(Base64.decoder.decode(part.getText('US-ASCII').trim())) }
         def raw = functions.toByteArray()
         def digest = java.security.MessageDigest.getInstance('SHA-256').digest(raw).encodeHex().toString()
-        if (raw.length != 5285138 || digest != '112958071681845fbf2c7b2715b2b77483631db4341f5f090023277590abdb80') {
+        if (raw.length != 5287255 || digest != '3bac23bfb7829546e80447640a822d07fb0f120641d0c8244ac1108c010b28d9') {
             throw new GradleException('Bedrock function atlas failed the original byte-for-byte check.')
         }
         def image = generatedOmniAssets.get().file('assets/omniparticles/textures/grains/bedrock_functions.png').asFile
@@ -329,6 +329,10 @@ dependencies {
 // When "copyIdeResources" is enabled, this will also run before the game launches in IDE environments.
 // See https://docs.gradle.org/current/dsl/org.gradle.language.jvm.tasks.ProcessResources.html
 tasks.named('processResources', ProcessResources).configure {
+    // The 1.20.1 registry has no omniparticles:crafter. Keep its unfinished data out of the runtime pack.
+    exclude 'data/omniparticles/recipes/crafter.json',
+            'data/omniparticles/advancements/recipes/redstone/crafter.json',
+            'data/omniparticles/loot_tables/blocks/crafter.json'
     var replaceProperties = [minecraft_version   : minecraft_version, minecraft_version_range: minecraft_version_range,
                              forge_version       : forge_version, forge_version_range: forge_version_range,
                              loader_version_range: loader_version_range,
@@ -368,3 +372,17 @@ apply from: 'gradle/bedrock-ui.gradle'
 if (nativeQa) {
     apply from: 'gradle/qa-external-mods.gradle'
 }
+
+// The source regression checks are standalone Java programs, not JUnit fixtures.
+// Hook them into check so a successful build cannot silently skip those assertions.
+def omniChecks = tasks.register('omniChecks', JavaExec) {
+    group = 'verification'
+    description = 'Run the headless OmniParticles logic and vertex replay regressions.'
+    dependsOn(tasks.named('testClasses'))
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = "${mod_group_id}.omniparticles.OmniRegressionSuite"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    maxHeapSize = '512m'
+    enableAssertions = true
+}
+tasks.named('check') { dependsOn(omniChecks) }

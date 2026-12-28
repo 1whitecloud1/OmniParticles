@@ -37,6 +37,7 @@ final class MimicHabitat {
     }
 
     static void body(ServerPlayer p, MimicDefinitions.Species species, boolean replay, boolean persisted) {
+        MimicLaterTraits.body(p, species);
         var max=p.getAttribute(Attributes.MAX_HEALTH);
         var knock=p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         float before=p.getMaxHealth(), health=p.getHealth();
@@ -65,6 +66,7 @@ final class MimicHabitat {
         if (species==null || !p.isAlive()) return;
         var level=p.serverLevel();
         long now=level.getGameTime();
+        MimicLaterTraits.tick(p, species, now);
         MimicMemory.traits(p).putFloat("BodyRatio",Math.min(1F,p.getHealth()/p.getMaxHealth()));
         if (species.has("fireproof") && p.isOnFire()) p.clearFire();
         if (species.has("glide") && !p.onGround() && p.getDeltaMovement().y < -.11 && p.isShiftKeyDown()) {
@@ -80,7 +82,7 @@ final class MimicHabitat {
             p.setDeltaMovement(p.getDeltaMovement().multiply(1,0,1).add(0,.19,0));
         if (now%20!=0) return;
         boolean water=p.isInWater(), sun=level.isDay() && level.canSeeSky(p.blockPosition()) && !p.isInWaterOrRain();
-        if (water && (species.has("swim") || species.has("waterbreath"))) {
+        if (water && !species.has("nautilus_ride") && (species.has("swim") || species.has("waterbreath"))) {
             p.setAirSupply(p.getMaxAirSupply());
             if (species.has("swim") && !species.id().equals("turtle"))
                 grant(p,MobEffects.CONDUIT_POWER,45,0);
@@ -129,17 +131,21 @@ final class MimicHabitat {
 
     static boolean disguised(ServerPlayer p,Mob mob) {
         var s=active(p);
-        if (s==null) return false;
+        if (s==null) return MimicAppearance.ENTITY.equals(MorphSessions.current(p).form())
+            && MimicAppearance.type(MimicMemory.active(p))==mob.getType();
+        if (NativeDisguise.object(s.id())) return mob instanceof net.minecraft.world.entity.monster.Enemy
+            || mob.getType().getCategory()==net.minecraft.world.entity.MobCategory.MONSTER;
         var nativeSpecies=MimicDefinitions.species(mob);
         if (nativeSpecies==null) return false;
+        // Retaliation exposes a faction disguise, never the player's own species.
+        if (NativeDisguise.same(s.id(),nativeSpecies.id())) return true;
         if (s.has("scare_creeper")&&nativeSpecies.id().equals("creeper")
             ||s.has("scare_phantom")&&nativeSpecies.id().equals("phantom")
             ||s.has("scare_skeleton")&&nativeSpecies.id().equals("skeleton")) return true;
         if (REVEALED.getOrDefault(p,0L)>p.serverLevel().getGameTime()) return false;
-        if (nativeSpecies.id().equals(s.id())) return true;
         for (String family: new String[]{"undead","illager","village","piglin_faction","spider_faction","ender"})
             if (s.has(family)&&nativeSpecies.has(family)) return true;
-        return s.has("boat_transport")||s.has("rails")||s.has("display_gear")||s.has("display_frame");
+        return false;
     }
 
     static void damage(LivingAttackEvent event) {

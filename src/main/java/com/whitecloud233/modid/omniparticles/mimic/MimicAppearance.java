@@ -48,9 +48,10 @@ public final class MimicAppearance {
 
     /** Equipment is a cosmetic overlay, not part of the authoritative morph-style identity. */
     public static String visualVersion(CompoundTag tag) {
-        if (!tag.contains(VISITOR_ARMOR)) return Integer.toHexString(tag.hashCode());
+        if (!tag.contains(VISITOR_ARMOR) && !tag.contains("Native")) return Integer.toHexString(tag.hashCode());
         var identity = tag.copy();
         identity.remove(VISITOR_ARMOR);
+        identity.remove("Native");
         return Integer.toHexString(identity.hashCode());
     }
 
@@ -107,7 +108,7 @@ public final class MimicAppearance {
         var definition = MimicDefinitions.species(species(tag));
         if (definition != null && (definition.id().equals("shield") || definition.id().equals("moving_block")
                 || definition.id().equals("killer_rabbit") || definition.id().endsWith("_dangerous")))
-            return net.minecraft.network.chat.Component.literal(definition.label());
+            return definition.title();
         var type = type(tag);
         return type == null ? net.minecraft.network.chat.Component.literal(species(tag)) : type.getDescription();
     }
@@ -182,7 +183,8 @@ public final class MimicAppearance {
         if (entity instanceof ItemFrame frame) {
             itemAppearance(tag, frame.getItem());
             tag.putInt("Rotation", frame.getRotation());
-        } else if (entity instanceof ItemSupplier item) itemAppearance(tag, item.getItem());
+        } else if (entity instanceof ItemEntity drop) itemAppearance(tag, drop.getItem());
+        else if (entity instanceof ItemSupplier item) itemAppearance(tag, item.getItem());
         if (entity instanceof AreaEffectCloud cloud) tag.putInt("CloudColor", cloud.getColor() & 0xffffff);
         return tag;
     }
@@ -292,7 +294,12 @@ public final class MimicAppearance {
         return EntityDimensions.fixed(width, height);
     }
 
+    static boolean bounded(CompoundTag tag) {
+        return tag.size() <= 40 && tag.sizeInBytes() <= 16_384;
+    }
+
     static boolean usable(CompoundTag tag) {
+        if (!bounded(tag)) return false;
         float width = tag.getFloat("Width"), height = tag.getFloat("Height"), eye = tag.getFloat("Eye");
         if (!(width >= .05F && width <= 16 && height >= .05F && height <= 16 && eye > 0 && eye <= height)) return false;
         if (BLOCK.equals(form(tag))) {
@@ -301,7 +308,10 @@ public final class MimicAppearance {
             return !tag.contains("Upper", Tag.TAG_COMPOUND) || block(tag, true).is(state.getBlock());
         }
         EntityType<?> type = type(tag);
-        return ENTITY.equals(form(tag)) && type != null && type != EntityType.PLAYER;
+        if (!ENTITY.equals(form(tag)) || type == null || type == EntityType.PLAYER || tag.getString("Type").length() > 238) return false;
+        var definition = MimicDefinitions.species(species(tag));
+        if (definition != null) return definition.type() != null && definition.type().equals(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+        return !tag.contains("Species") && !"minecraft".equals(BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace());
     }
 
     static String key(CompoundTag tag) {

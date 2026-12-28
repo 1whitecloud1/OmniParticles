@@ -42,6 +42,7 @@ public final class HudSync {
             OmniIntents.register("set_body_size",(p,arg,edge)->{if(edge!=OmniIntents.Phase.TAP||!p.isAlive()||p.isSpectator())return;
                 var preset=com.whitecloud233.modid.omniparticles.forms.BodySizePreset.byId(arg);if(preset==null)return;
                 float size=preset.scale();
+                if (!com.whitecloud233.modid.omniparticles.growth.Growth.resize(p,size)) return;
                 var current=MorphSessions.current(p);if(BaseForm.byId(current.form())!=null&&MorphSessions.transition(p,current.form(),size,current.style()))return;
                 p.displayClientMessage(Component.translatable("wheel.omniparticles.size_blocked"),true);});
         });}

@@ -11,6 +11,6 @@ import org.lwjgl.glfw.GLFW;
 public final class RescueKeys {
     private RescueKeys(){}
     @SubscribeEvent public static void registerRescueKey(RegisterKeyMappingsEvent e) {
-        OmniInput.register("coop_tow",GLFW.GLFW_KEY_O,"coop_tow");
+        OmniInput.register("coop_tow",GLFW.GLFW_KEY_APOSTROPHE,"coop_tow");
     }
 }

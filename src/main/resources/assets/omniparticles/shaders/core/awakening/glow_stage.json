@@ -1,0 +1,9 @@
+{
+  "vertex": "omniparticles:awakening/project",
+  "fragment": "omniparticles:awakening/glow_stage",
+  "attributes": ["Position", "UV0"],
+  "samplers": [{"name": "Sampler0"}],
+  "uniforms": [
+    {"name":"SourceSize","type":"float","count":4,"values":[0]}
+  ]
+}

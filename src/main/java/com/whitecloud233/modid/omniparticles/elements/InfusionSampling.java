@@ -26,20 +26,24 @@ final class InfusionSampling {
         var block = state.getBlock();
         String id = BuiltInRegistries.BLOCK.getKey(block).toString();
         if (!LoadoutInfusion.maySample(player,state,id)) {
-            player.displayClientMessage(Component.literal("请先获得或解锁这种功能方块"), true);
+            player.displayClientMessage(Component.translatable("element.omniparticles.sample.locked"), true);
             return;
         }
 
-        boolean ready = ElementLoadout.setSample(player, shell, id);
-        if (ready) {
+        var result = ElementLoadout.setSample(player, shell, id);
+        if (result == ElementLoadout.Sample.REFUSED) return;
+        boolean ready = result != ElementLoadout.Sample.WAITING;
+        if (result == ElementLoadout.Sample.APPLIED) {
             InfusionActions.reset(player);
             ElementPackets.changed(player);
         }
-        player.displayClientMessage(Component.literal((shell ? "外皮：" : "内核：") + id
-                + (ready ? "｜已装配" : "｜等待另一种材料")), true);
+        player.displayClientMessage(Component.translatable(
+                shell ? "element.omniparticles.sample.shell" : "element.omniparticles.sample.core",
+                block.getName(), Component.translatable(ready
+                        ? "element.omniparticles.sample.ready" : "element.omniparticles.sample.waiting")), true);
     }
 
     private static void refuse(ServerPlayer player) {
-        player.displayClientMessage(Component.literal("请对准六格内已加载的可取样方块"), true);
+        player.displayClientMessage(Component.translatable("element.omniparticles.sample.aim"), true);
     }
 }

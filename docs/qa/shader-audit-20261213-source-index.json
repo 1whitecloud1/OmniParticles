@@ -1,0 +1,1381 @@
+{
+  "scope": "Live Bedrock @2d resource pack lexical include graph, not runtime completeness. Material inheritance resolved only within this pack. Shared source files are not independent effects; use umbrella and family audit reports for runtime status.",
+  "pack": "resource_pack_2c9bd536",
+  "stats": {
+    "materials": 13,
+    "local_shader_entrypoints": 10,
+    "local_support_files": 95,
+    "unique_include_edges": 153,
+    "unreachable_glsl_files": [],
+    "prior_vendor_files_byte_identical": 50
+  },
+  "materials": {
+    "voxel_morph_echo_mask": {
+      "inherits": "netease_entity_alphatest_outline_base",
+      "defines": [],
+      "vertexShader": null,
+      "fragmentShader": null
+    },
+    "voxel_morph_echo_edge": {
+      "inherits": "netease_entity_outline",
+      "defines": [],
+      "vertexShader": null,
+      "fragmentShader": null
+    },
+    "voxel_morph_particles": {
+      "inherits": "entity_alphatest",
+      "defines": [
+        "USE_UV_ANIM"
+      ],
+      "vertexShader": "voxel_morph.vertex",
+      "fragmentShader": "voxel_morph.fragment"
+    },
+    "voxel_morph_grains": {
+      "inherits": "entity_alphatest",
+      "defines": [
+        "USE_UV_ANIM"
+      ],
+      "vertexShader": "voxel_morph_grains.vertex",
+      "fragmentShader": "voxel_morph_grains.fragment"
+    },
+    "voxel_morph_reaction_icon": {
+      "inherits": "entity_alphatest",
+      "defines": [],
+      "vertexShader": "voxel_morph_reaction_icon.vertex",
+      "fragmentShader": "voxel_morph_reaction_icon.fragment"
+    },
+    "voxel_morph_remains": {
+      "inherits": "voxel_morph_grains",
+      "defines": [],
+      "vertexShader": "voxel_morph_remains.vertex",
+      "fragmentShader": "voxel_morph_grains.fragment"
+    },
+    "voxel_morph_mob": {
+      "inherits": "voxel_morph_grains",
+      "defines": [],
+      "vertexShader": "voxel_morph_mob.vertex",
+      "fragmentShader": "voxel_morph_grains.fragment"
+    },
+    "voxel_morph_attachments": {
+      "inherits": "voxel_morph_grains",
+      "defines": [],
+      "vertexShader": "voxel_morph_attachments.vertex",
+      "fragmentShader": "voxel_morph_grains.fragment"
+    },
+    "voxel_morph_fx": {
+      "inherits": "voxel_morph_grains",
+      "defines": [
+        "VM_FX_BASE"
+      ],
+      "vertexShader": "voxel_morph_fx.vertex",
+      "fragmentShader": "voxel_morph_grains.fragment"
+    },
+    "voxel_morph_fx_combat": {
+      "inherits": "voxel_morph_grains",
+      "defines": [
+        "VM_FX_COMBAT"
+      ],
+      "vertexShader": "voxel_morph_fx.vertex",
+      "fragmentShader": "voxel_morph_grains.fragment"
+    },
+    "voxel_morph_fx_forms": {
+      "inherits": "voxel_morph_grains",
+      "defines": [
+        "VM_FX_FORMS"
+      ],
+      "vertexShader": "voxel_morph_fx.vertex",
+      "fragmentShader": "voxel_morph_grains.fragment"
+    },
+    "voxel_morph_fx_organs": {
+      "inherits": "voxel_morph_grains",
+      "defines": [
+        "VM_FX_ORGANS"
+      ],
+      "vertexShader": "voxel_morph_fx.vertex",
+      "fragmentShader": "voxel_morph_grains.fragment"
+    },
+    "voxel_morph_screen": {
+      "inherits": "voxel_morph_fx",
+      "defines": [],
+      "vertexShader": "voxel_morph_fx.vertex",
+      "fragmentShader": "voxel_morph_grains.fragment"
+    }
+  },
+  "files": [
+    {
+      "file": "voxel_morph.fragment",
+      "sha256": "6d829c603098785ae7a87c4e2ed252e3adbea1b0c23463ad946ed925ef17e28a",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [
+        "entityFragmentUtil.h",
+        "voxel_morph_atlas.h",
+        "voxel_morph_skin.h",
+        "voxel_morph_tile.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph.fragment"
+      ]
+    },
+    {
+      "file": "voxel_morph.vertex",
+      "sha256": "62fae9a3094186261301d4aed410155e2f741fa39220a303e197f86ecade0d81",
+      "crlf_lines": 375,
+      "audited_prior_vendor_file": false,
+      "includes": [
+        "entityVertexUtil.h",
+        "voxel_morph_layout.h",
+        "voxel_morph_decode.h",
+        "voxel_morph_grain.h",
+        "voxel_morph_attachment_flow.h",
+        "voxel_morph_body_force.h",
+        "voxel_morph_atlas.h",
+        "voxel_morph_plants.h",
+        "voxel_morph_function_ids.h",
+        "voxel_morph_block_light.h",
+        "voxel_morph_functions.h",
+        "voxel_morph_boat.h",
+        "voxel_morph_entity_profiles.h",
+        "voxel_morph_entity.h",
+        "voxel_morph_pose.h",
+        "voxel_morph_shell_body.h",
+        "voxel_morph_base_phase.h",
+        "voxel_morph_recipe.h",
+        "voxel_morph_variant_body.h",
+        "voxel_morph_swell.h",
+        "voxel_morph_shapes.h",
+        "voxel_morph_transition.h",
+        "voxel_morph_color.h",
+        "voxel_morph_surface.h",
+        "voxel_morph_first_person.h",
+        "voxel_morph_auto.h",
+        "voxel_morph_auto_wear.h",
+        "voxel_morph_auto_guard.h",
+        "voxel_morph_auto_motion.h",
+        "voxel_morph_auto_company.h",
+        "voxel_morph_auto_apply.h",
+        "voxel_morph_transfer.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_arm_motion.h",
+      "sha256": "138b86eb5ea021bc6f2162562ba0666e5b98520641ddfd05c37a471e00f81db7",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_atlas.h",
+      "sha256": "962a06f3ee69bea54d6b7dd5dacae6ca94619cddd763f0a86ec515e50202cea3",
+      "crlf_lines": 7,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.fragment",
+        "voxel_morph.vertex",
+        "voxel_morph_grains.fragment",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_attachment_flow.h",
+      "sha256": "99283292ae2ac5a611e0b4488e042c8d90c9e4ca018d50cb6fe4ba74ffc87525",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_attachments.vertex",
+      "sha256": "ef9107220c37cbf16c6f67bc595ddd766c76513cbc372c8be358a4e5d20bb788",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [
+        "entityVertexUtil.h",
+        "voxel_morph_layout.h",
+        "voxel_morph_decode.h",
+        "voxel_morph_grain.h",
+        "voxel_morph_recipe.h",
+        "voxel_morph_grain_frame.h",
+        "voxel_morph_arm_motion.h",
+        "voxel_morph_organ_shapes.h",
+        "voxel_morph_grain_organs.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_attachments.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_auto.h",
+      "sha256": "5e4053601c3a1192862e3affa440601a7c09afbab43d5f31a2923f7095c7c8c0",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_auto_apply.h",
+      "sha256": "9534c0df9f6e00e7554fb33a6c84f990847e005a36a569e08e364ce973ad490c",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_auto_company.h",
+      "sha256": "da5c2222f0c1681c8b64b9b359a5504261fde411b60bd60c343de504a43752ec",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_auto_guard.h",
+      "sha256": "71928fb130c153df58a49dad698b2be46c5a0a2f3f4a7446694aa00327d4bac3",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_auto_motion.h",
+      "sha256": "1e14a014e6e13c301cf255e20d8665816385fd4aab5e213bde9b7d89f721abcb",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_auto_wear.h",
+      "sha256": "548905cff3ef1c5a28332c87bc7491d1dfc11a03a81a7246a49465033647b343",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_base_phase.h",
+      "sha256": "2d48071d0911a247e8f8f3f02d52b3fb893d2de34c3cf7a549fb942b2fe2d367",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_block_light.h",
+      "sha256": "dbc5bae0fc5c815e74e6e9080e8c07760eee3d873eba114033d7ecad66f60c7c",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_boat.h",
+      "sha256": "a159d2c805fcb7e2d84405a0d21a8aef5f3e26d60a6df12106bb6ca9b761f5a1",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_body_force.h",
+      "sha256": "902ffa2cddf36c4cdcc89a0883b1081e4390d0e1924d313286cd03cd147caf6c",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_claw_skin.h",
+      "sha256": "9c1be0399147668d58fd34e2bca845bc3a83bfc44898a73a6d345f3a942bcc52",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_claw_sweep.h",
+      "sha256": "60dd79e947dbfbffe44bfd647d768375366ce49f6956f82a7ef5e5afee706220",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_color.h",
+      "sha256": "7b08ff310b0736578f1dc5e7a1d539d20e833a1890b7dcf3fb8553397b9c039f",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_fx.vertex",
+        "voxel_morph_grains.vertex",
+        "voxel_morph_remains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_decode.h",
+      "sha256": "f82c03564ba39722a590686b91916297d69ac3bf04c86a41814a7e093dc865d6",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_fx.vertex",
+        "voxel_morph_grains.vertex",
+        "voxel_morph_mob.vertex",
+        "voxel_morph_reaction_icon.vertex",
+        "voxel_morph_remains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_entity.h",
+      "sha256": "36e203d957a61b8be201e48c0d6a7fe85272a7b46a822144a63505010e3890e7",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [
+        "voxel_morph_joints.h",
+        "voxel_morph_entity_gear.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_mob.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_entity_gear.h",
+      "sha256": "a884f784be4ef5ccbbfef7562093ee799ce0381371f12aeac7379683e329a3f8",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_mob.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_entity_profiles.h",
+      "sha256": "4b2aff05530d8c036fb08d45d9b97de0ec81223f36a37ab6aac68516edf0e3ef",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_mob.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_first_person.h",
+      "sha256": "47cd4c86c2998266dd05f8fe2ca7a74019188bb91377840809d5162156499717",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_function_ids.h",
+      "sha256": "3b96aa6b55fc13896d7cb7f2df6c6923c3f7544513e8cafbbba3e76c4579f1e6",
+      "crlf_lines": 306,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_functions.h",
+      "sha256": "79132b0dfec44849da579b68770af07d6ab94ac2a188b7705184a82d918c4f7d",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx.vertex",
+      "sha256": "0668aab4987a9ec08d4a9dfadb62a46616589a4041127be3d10bdef8d55edd51",
+      "crlf_lines": 272,
+      "audited_prior_vendor_file": true,
+      "includes": [
+        "entityVertexUtil.h",
+        "voxel_morph_layout.h",
+        "voxel_morph_decode.h",
+        "voxel_morph_grain.h",
+        "voxel_morph_color.h",
+        "voxel_morph_recipe.h",
+        "voxel_morph_grain_frame.h",
+        "voxel_morph_fx_core.h",
+        "voxel_morph_fx_objects.h",
+        "voxel_morph_fx_rope.h",
+        "voxel_morph_fx_bursts.h",
+        "voxel_morph_variant_fx.h",
+        "voxel_morph_puddle_fx.h",
+        "voxel_morph_fx_glyphs.h",
+        "voxel_morph_fx_swell_purge.h",
+        "voxel_morph_fx_swell.h",
+        "voxel_morph_fx_combat_rounds.h",
+        "voxel_morph_fx_combat_beams.h",
+        "voxel_morph_fx_combat_wells.h",
+        "voxel_morph_fx_combat.h",
+        "voxel_morph_fx_combat_bursts.h",
+        "voxel_morph_fx_combat_zones.h",
+        "voxel_morph_fx_reaction_bursts.h",
+        "voxel_morph_fx_ternary.h",
+        "voxel_morph_fx_aura.h",
+        "voxel_morph_fx_alchemy.h",
+        "voxel_morph_fx_combo.h",
+        "voxel_morph_fx_screen.h",
+        "voxel_morph_fx_potion.h",
+        "voxel_morph_fx_forms_kit.h",
+        "voxel_morph_fx_forms_shell_element.h",
+        "voxel_morph_fx_forms_shell.h",
+        "voxel_morph_fx_forms_swarm.h",
+        "voxel_morph_fx_forms_ribbon.h",
+        "voxel_morph_fx_forms_ball.h",
+        "voxel_morph_fx_forms_ground.h",
+        "voxel_morph_fx_forms_parry.h",
+        "voxel_morph_fx_forms_handoff.h",
+        "voxel_morph_fx_forms.h",
+        "voxel_morph_organ_shapes.h",
+        "voxel_morph_relic_forms.h",
+        "voxel_morph_fx_organs.h",
+        "voxel_morph_fx_stardust.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_alchemy.h",
+      "sha256": "7ec513b3a520ad0df6db332221631974253a837bab0cd88ef3873f2121706045",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_aura.h",
+      "sha256": "715b1994837b745a478989052bbb38398aa5e4c3d8b4c52604ec115f6e824abc",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_bursts.h",
+      "sha256": "595b332d70c75c64c2e3a0042ad3ad571f5e55d72fdeae496a4269b54ed085fc",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_combat.h",
+      "sha256": "49fb9014e025ba24091608090aaca7632d08a0a7ce870997a964d3f3598be9a5",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_combat_beams.h",
+      "sha256": "3dbd474d1ca73999c614f5ecf51650db3d7b6fad8430e97508219e6b015852da",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_combat_bursts.h",
+      "sha256": "aa05e7bd30dcd70f7abe2ecb175019d2a2e3583dac682a394e31b29d52c5ea8c",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_combat_rounds.h",
+      "sha256": "3b52edbd3e421c7853eb9ce03edd4c34bf9a896460449b82b6c93c0bc6deb51e",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_combat_wells.h",
+      "sha256": "5dc867a04df00a85f2eb5b4934a47f82ad5dfb5d8a9e8cdcfc23969dcbc6c67c",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_combat_zones.h",
+      "sha256": "1feb93d3c7b90288598a1c0ef4da13f755fef512f802a746655f6434a4ae0f19",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_combo.h",
+      "sha256": "97ea30332f943c7d082945340248091297c0344fa8da637d1fbc61d0e6b01784",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_core.h",
+      "sha256": "cf65da456e539ecafa5d2f43d8ed6a24c42e6d2f0575ac2beb32ab7eb1b0503d",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_forms.h",
+      "sha256": "44e87be370856080e4051b3f685c182270849ee7c8be5400f4b914cbb3921264",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_forms_ball.h",
+      "sha256": "5357559ddf4072b65d62219785cac4ec181a5e7718faebd849620d27b9e26876",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_forms_ground.h",
+      "sha256": "c07021209a561ff1a2185f80a7e384a74d474ccff6d5295e60f75769bac69aee",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_forms_handoff.h",
+      "sha256": "812361f826a6c1419250331cd9d71e208a2660a41030a975c4897a5b336fde2e",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_forms_kit.h",
+      "sha256": "229325478778382b68c2a3eb9198ca07360d01dd465a6c96c9db6b52a24cfa89",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_forms_parry.h",
+      "sha256": "a028717d0d64b03a9fa7cc113c136159c563edf95b87752a8de791b875d41217",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_forms_ribbon.h",
+      "sha256": "ff684f05595540dc0261d45bb21d48ef4003af2fa8fcf3eea54d5f6dd8a6e840",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_forms_shell.h",
+      "sha256": "02c7be98419fd70f9c7cd6e3c37fb49b2f86456e0edc407995eacb8933f8fd40",
+      "crlf_lines": 368,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_forms_shell_element.h",
+      "sha256": "bbd73271ff971388a06b33cf37c5f436968a3ab758816c82f165cc6b4e6261ee",
+      "crlf_lines": 266,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_forms_swarm.h",
+      "sha256": "17b62c804b9f8a98bb8cdd0183577b199dd336817f8dc1061032cc817e8889cb",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_glyphs.h",
+      "sha256": "11af5cb09e5f1783994a82b4c31153de919ace1908cb27ad07b3b02be158e71a",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_objects.h",
+      "sha256": "f71f05f153668314f1af4f234095e6cc35fcd7c1c8ed25f2e91a813ad7c61d98",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_organs.h",
+      "sha256": "edc9ce04b0ca99174e0c844290efa5ab8cac2ca3adda8a20b8d1d3b2d8a8d70a",
+      "crlf_lines": 1088,
+      "audited_prior_vendor_file": true,
+      "includes": [
+        "voxel_morph_wing_wake.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_potion.h",
+      "sha256": "dd808af1625578977fa36cbf23650b787db884bcfd58499500a80f4ec9cbb55c",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_reaction_bursts.h",
+      "sha256": "3a5a2dc71496fd497ebcea55dec664121c6024c5ea55f56ae5bc66465318a06f",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_rope.h",
+      "sha256": "04f7570064c5d94dbcbac09ba13e4c0caa5f2572e44e4dba571270203a9166ae",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_screen.h",
+      "sha256": "83ab7873c91f02f76965f60308b20bc8f9c9bd188993852a55cf91af29d5eadc",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_stardust.h",
+      "sha256": "b4e5d9002f08bc27f65fc9f215273922da7a7a1ff345c798cfc7ab1b83a882bb",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_swell.h",
+      "sha256": "b83cd44bfc9a17a311062b6b442c7872b130040acbd658b7dd0ab05eda21f84c",
+      "crlf_lines": 188,
+      "audited_prior_vendor_file": true,
+      "includes": [
+        "voxel_morph_storm_stars.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_swell_purge.h",
+      "sha256": "5245d0a5267a503a3c7bd34cc0ed0ac33064938673ec64c0588ca8da66962c76",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_fx_ternary.h",
+      "sha256": "321dbf72adcc11bbddd969f8067a3756aeaf192b739451e400ddfd6768df7f34",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain.h",
+      "sha256": "ca8ad5872898a600b2f84054e663816357b6babc5bd9b04cd36f9a1efd0cd635",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_fx.vertex",
+        "voxel_morph_grains.vertex",
+        "voxel_morph_mob.vertex",
+        "voxel_morph_remains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_armament.h",
+      "sha256": "971b5e2665d343f0b5ec522c24f1171379df2441c483f87ff22ae7ed10cae5c8",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_camo.h",
+      "sha256": "e7a5d4f9767ce4ff07d3e112839774f9e4d21f00ff4e581ec208495fed4c1b7d",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_claims.h",
+      "sha256": "b2d04dedc12add69d75097f945117b9796a0212c37c785b043badead9930fb7a",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_decoy.h",
+      "sha256": "8ef45feb09ef1a7edc23102c0ecd6995d8370d3a76ff60ca88c8e68e3a157358",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_ferro.h",
+      "sha256": "024dd4ff25c3b87d9b3dc23a26da19c2f27439048b949cecf1852b64d6f3cd1a",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_frame.h",
+      "sha256": "1f85adcdb1333b60882ebcef84c75db186e55d651ac932ab516574ee9b6e278e",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_fx.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_mixture.h",
+      "sha256": "f827b46fa00ccd5506550cdb0abe456d5f7e7e18fb2e40d48c18a6f18314e6f3",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_organs.h",
+      "sha256": "44a0a835d9f21f779a7135af8008f7221b9faedb4d568d04a4e4b9f7e19d9748",
+      "crlf_lines": 833,
+      "audited_prior_vendor_file": false,
+      "includes": [
+        "voxel_morph_wing_forms.h",
+        "voxel_morph_wing_motion.h",
+        "voxel_morph_relic_forms.h",
+        "voxel_morph_claw_sweep.h",
+        "voxel_morph_claw_skin.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_reach.h",
+      "sha256": "563cdaa8ed2e6da57b976f18e57ba4070f23b59fa19dd9545e85e5a9031ebaca",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_scout.h",
+      "sha256": "230177cfc55bf4ece2131cc999215bbfa9ddd02582f006bda4cc5e8474fcd442",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_view.h",
+      "sha256": "956968d55c70f4e2192a438bc2244514022c7b70eebed1f8718ef1ce893e0d98",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grain_wounds.h",
+      "sha256": "9a892ac0813f34faf413df6291d0462f922ffd7036f691c5bc7a7333c56fd49c",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_grains.fragment",
+      "sha256": "8e5d87cd9feb9bbdc8f77054e02837267135f54769a9521ec56281eacc911ae4",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [
+        "entityFragmentUtil.h",
+        "voxel_morph_atlas.h",
+        "voxel_morph_skin.h",
+        "voxel_morph_tile.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_grains.fragment"
+      ]
+    },
+    {
+      "file": "voxel_morph_grains.vertex",
+      "sha256": "4cc1753491edb21324222180497c043c1486ee6c50ed6deea915c83c957bf791",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [
+        "entityVertexUtil.h",
+        "voxel_morph_layout.h",
+        "voxel_morph_decode.h",
+        "voxel_morph_grain.h",
+        "voxel_morph_attachment_flow.h",
+        "voxel_morph_body_force.h",
+        "voxel_morph_atlas.h",
+        "voxel_morph_function_ids.h",
+        "voxel_morph_pose.h",
+        "voxel_morph_shell_body.h",
+        "voxel_morph_base_phase.h",
+        "voxel_morph_recipe.h",
+        "voxel_morph_variant_body.h",
+        "voxel_morph_swell.h",
+        "voxel_morph_transition.h",
+        "voxel_morph_color.h",
+        "voxel_morph_first_person.h",
+        "voxel_morph_grain_claims.h",
+        "voxel_morph_grain_frame.h",
+        "voxel_morph_grain_wounds.h",
+        "voxel_morph_arm_motion.h",
+        "voxel_morph_grain_armament.h",
+        "voxel_morph_grain_reach.h",
+        "voxel_morph_grain_ferro.h",
+        "voxel_morph_grain_decoy.h",
+        "voxel_morph_grain_scout.h",
+        "voxel_morph_grain_camo.h",
+        "voxel_morph_grain_mixture.h",
+        "voxel_morph_organ_shapes.h",
+        "voxel_morph_grain_organs.h",
+        "voxel_morph_grain_view.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_joints.h",
+      "sha256": "2d71d1ae117be24b3fd71d39439678bd38bda91904cddce549863c25a59f6432",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_mob.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_layout.h",
+      "sha256": "093e99ffefda7d63410a04a17ac10148a75266876a67e5380b63e5114a05359a",
+      "crlf_lines": 54,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_fx.vertex",
+        "voxel_morph_grains.vertex",
+        "voxel_morph_mob.vertex",
+        "voxel_morph_reaction_icon.vertex",
+        "voxel_morph_remains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_mob.vertex",
+      "sha256": "c0fd0e57eada04891100d07156b62d369ca5837938cd084a46bd0c9bb25fe008",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [
+        "entityVertexUtil.h",
+        "voxel_morph_layout.h",
+        "voxel_morph_decode.h",
+        "voxel_morph_grain.h",
+        "voxel_morph_entity_profiles.h",
+        "voxel_morph_entity.h",
+        "voxel_morph_mob_cells.h",
+        "voxel_morph_mob_live.h",
+        "voxel_morph_mob_shell.h",
+        "voxel_morph_mob_debris.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_mob.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_mob_cells.h",
+      "sha256": "0c87549daeb105152f066ba12de5ad6ce954db9b2922b113042a16c0f21d900f",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_mob.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_mob_debris.h",
+      "sha256": "7f6e12072f755f5a59ae178984b9088760d0c9104ab2e9debaaa1232f989f88b",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_mob.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_mob_live.h",
+      "sha256": "10ac7aef2950000b600f939d7c6dd1bee7aefd86dd8ab3d9a9ede876712106a2",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_mob.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_mob_shell.h",
+      "sha256": "c81a1d43d15485528a25f967c19fde2ee165c0a9b332888aa28272a8932a6063",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_mob.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_organ_shapes.h",
+      "sha256": "69d506457c6a641b0381d85204dd34838f0fed2e9102c2b1b8106b15b6c60039",
+      "crlf_lines": 106,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_fx.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_plants.h",
+      "sha256": "c552ca0a14f5f683f3e1719e5567c00127613d9fd50dc28ac46a48199d1862c5",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_pose.h",
+      "sha256": "7b1232b9b31e0431bfd45f53fcc45dadbdc3bbdb394f2f2fa60c0090fb6abc6b",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_puddle_fx.h",
+      "sha256": "a2e9f3cd11555343957d4b7b7f55a3b358af956df4bb176f03e1c414b6a88477",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_reaction_icon.fragment",
+      "sha256": "496511daccccb67f79d95f0cc12de3aa5b7c1993c7b7584dd4a0763104174190",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [
+        "entityFragmentUtil.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_reaction_icon.fragment"
+      ]
+    },
+    {
+      "file": "voxel_morph_reaction_icon.vertex",
+      "sha256": "5a98102b24bea921dfd0992118d7ea49f699b9908f7e675f9a4c0beb81cd1ff9",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [
+        "entityVertexUtil.h",
+        "voxel_morph_layout.h",
+        "voxel_morph_decode.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_reaction_icon.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_recipe.h",
+      "sha256": "e8b523aff33fb533467f60fcbecec537087ea0475fde47e2468940a43964e106",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_fx.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_relic_forms.h",
+      "sha256": "e4976b14ac898bb0d9ba0190b93bed60cc0cae20674ffdf9a8aa9a176dc3acdf",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_fx.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_remains.vertex",
+      "sha256": "8aee86ff6838ec0ce2cb4b64cd31be83050a9074d07ec1e012a9cda597fa5a0b",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [
+        "entityVertexUtil.h",
+        "voxel_morph_layout.h",
+        "voxel_morph_decode.h",
+        "voxel_morph_grain.h",
+        "voxel_morph_color.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_remains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_sand_fx.h",
+      "sha256": "9d77761742f3bd633fb17288723d2aa34ced82f96a403e3c8496f7f6acc8339e",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_shapes.h",
+      "sha256": "c8ca62988ebdcdaec59c42541438d1b31f5bbd7d8907e8d0f92ad61387b2d593",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_shell_body.h",
+      "sha256": "9619ae4c915e5d01b8e5421f05d095c18391e3b108c29a7ff451369de71169e6",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_skin.h",
+      "sha256": "9bfab8d085010ffcc832311e3ec795ddbf74d030c06b4b751563f6d941640bb3",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.fragment",
+        "voxel_morph_grains.fragment"
+      ]
+    },
+    {
+      "file": "voxel_morph_storm_stars.h",
+      "sha256": "9ff227d3b3792c738f901767682172d6a48d4879b34781a71aa418aec6a11c5f",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_fx.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_surface.h",
+      "sha256": "a4470d1ca7818f8652b03c7022e6fa1573282773324fc91f7f84a82a2cf55223",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_swell.h",
+      "sha256": "a0289808322cf162083c9971df598b98c17fed5ad8834b4942670a25816cb7b9",
+      "crlf_lines": 194,
+      "audited_prior_vendor_file": false,
+      "includes": [
+        "voxel_morph_storm_stars.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_tile.h",
+      "sha256": "d76ac300a827dc96ce3d676a87e80961cc37e30379deaa0d967e40f4cf6d9455",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.fragment",
+        "voxel_morph_grains.fragment"
+      ]
+    },
+    {
+      "file": "voxel_morph_transfer.h",
+      "sha256": "1f56108a241111cfe28875d3fa5c68a813a073e374163c9d9729a6f05550dfad",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_transition.h",
+      "sha256": "edbad3e15a87f79d3a9d6b659ec64271748655aeee646510b4ba58edb3678c13",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_variant_body.h",
+      "sha256": "7da6c0e72324d5f5ec59c3cedf77906b2a22942701ec2f4511562ef4bd38474b",
+      "crlf_lines": 672,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_variant_fx.h",
+      "sha256": "f92f31506b7b467fe7fda7c49e579ba7049524b36d5d0745a6de30d59b54c393",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [
+        "voxel_morph_sand_fx.h"
+      ],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_wing_forms.h",
+      "sha256": "ab8ace67a3bed5fb75594420602042b37dc4fe124a20cd2ebeb8826eb6fbc847",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_wing_motion.h",
+      "sha256": "02a65c0ce025802fc99d3b04d07de8cbab1e8c52cdcf69b0570ea4f0640fa7d5",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": false,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_attachments.vertex",
+        "voxel_morph_grains.vertex"
+      ]
+    },
+    {
+      "file": "voxel_morph_wing_wake.h",
+      "sha256": "ddac8fe87f08d7039801a6a9bbae0ad93c073ffcc1aa73e35353cc58bbb5db41",
+      "crlf_lines": 0,
+      "audited_prior_vendor_file": true,
+      "includes": [],
+      "lexical_entries": [
+        "voxel_morph_fx.vertex"
+      ]
+    }
+  ]
+}

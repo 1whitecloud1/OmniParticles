@@ -44,6 +44,23 @@ final class MimicVisitorActions {
             if (!visitor.getAbilities().instabuild) held.hurtAndBreak(1, visitor, p -> p.broadcastBreakEvent(hand));
             return true;
         }
+        if (species.has("copper_scrape") && held.getItem() instanceof net.minecraft.world.item.AxeItem)
+            return MimicCopper.scrape(owner, shape);
+        if (species.has("bog_shear") && held.getItem() instanceof ShearsItem) {
+            var traits = MimicMemory.traits(owner);
+            if (traits.getBoolean("BogSheared") || "sheared".equals(MimicAppearance.posture(shape))) return false;
+            var mushroom = owner.getRandom().nextBoolean() ? Items.BROWN_MUSHROOM : Items.RED_MUSHROOM;
+            if (!MimicMobility.stance(owner, shape, "sheared")) return false;
+            if (!MimicItems.give(visitor, new ItemStack(mushroom))) {
+                MimicForms.enter(owner, shape);
+                return false;
+            }
+            traits.putBoolean("BogSheared", true);
+            if (!com.whitecloud233.modid.omniparticles.settings.RoomRules.party(visitor))
+                held.hurtAndBreak(1, visitor, p -> p.broadcastBreakEvent(hand));
+            owner.playSound(net.minecraft.sounds.SoundEvents.SHEEP_SHEAR, .8F, 1F);
+            return true;
+        }
         if (species.has("stew")) return stew(owner, visitor, hand, shape);
         if (species.has("cure") && held.is(Items.GOLDEN_APPLE) && owner.hasEffect(MobEffects.WEAKNESS)
                 && !CURING.containsKey(owner) && !SPONSORS.containsKey(visitor)

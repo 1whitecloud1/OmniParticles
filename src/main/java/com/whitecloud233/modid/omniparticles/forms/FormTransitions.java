@@ -3,6 +3,8 @@ package com.whitecloud233.modid.omniparticles.forms;
 import com.whitecloud233.modid.omniparticles.combat.MorphResources;
 import com.whitecloud233.modid.omniparticles.form.MorphSessions;
 import com.whitecloud233.modid.omniparticles.form.MorphState;
+import com.whitecloud233.modid.omniparticles.growth.Growth;
+import com.whitecloud233.modid.omniparticles.settings.RoomRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,7 +62,7 @@ final class FormTransitions {
         }
 
         BaseForm form = BaseForm.byId(id);
-        if (form == null) return false;
+        if (form == null || !Growth.require(player, id)) return false;
         float manual = BaseForm.byId(state.form()) != null ? state.scale() : 1f;
         int charge = 0;
         if (form == BaseForm.PUDDLE) {
@@ -68,7 +70,8 @@ final class FormTransitions {
                 Forms.notice(player, "puddle_hot");
                 return false;
             }
-            if (!freePuddle(player)) charge = 4;
+            // Expanded survival includes dry film in its single body quote. Legacy still buys film only.
+            if (!Growth.enabled(player) && !RoomRules.party(player) && !freePuddle(player)) charge = 4;
         }
         boolean wasBoat = Forms.BOAT.equals(state.form());
         if (wasBoat && !FormBoats.mayLeave(player)) {
@@ -110,6 +113,12 @@ final class FormTransitions {
         }
         int index = BaseForm.MANUAL_SIZES.indexOf(current.scale());
         float next = BaseForm.MANUAL_SIZES.get((index + 1) % BaseForm.MANUAL_SIZES.size());
+        if (next != 1f && !Growth.known(player, next < 1f ? "small" : "big")) {
+            if (next < 1f && Growth.known(player, "big")) next = 2f;
+            else if (current.scale() != 1f) next = 1f;
+            else { Growth.require(player, next < 1f ? "small" : "big"); return; }
+        }
+        if (!Growth.resize(player, next)) return;
         if (!MorphSessions.transition(player, current.form(), next, current.style())) {
             Forms.notice(player, "no_room");
         }

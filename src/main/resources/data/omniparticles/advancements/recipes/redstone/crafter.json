@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_dropper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": ["minecraft:dropper"] }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "omniparticles:crafter" }
+    }
+  },
+  "requirements": [["has_dropper", "has_the_recipe"]],
+  "rewards": { "recipes": ["omniparticles:crafter"] }
+}

@@ -1,0 +1,9 @@
+{
+  "vertex": "omniparticles:awakening/project",
+  "fragment": "omniparticles:awakening/project",
+  "attributes": ["Position", "UV0"],
+  "samplers": [{"name": "Sampler0"}],
+  "uniforms": [
+    {"name":"Opacity","type":"float","count":1,"values":[0]}
+  ]
+}

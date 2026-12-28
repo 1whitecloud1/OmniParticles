@@ -155,9 +155,24 @@ public final class MobParticleRenderer {
             }
         }finally{ExternalMobParticles.finishFrame();}
     }
+    public static void drawPractice(RenderLevelStageEvent event, Row row, double tick) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || !ready() || BodyFxFrame.shadowPass() || tick>=row.until()) return;
+        var pos = row.pos();
+        var at = BlockPos.containing(pos.add(0,.3,0));
+        if (!mc.level.hasChunkAt(at)) return;
+        var eye = event.getCamera().getPosition();
+        var matrix = new Matrix4f(event.getPoseStack().last().pose()).translate((float)(pos.x-eye.x),(float)(pos.y-eye.y),(float)(pos.z-eye.z));
+        var frame = MobParticleFrames.frame(row,null,new MobParticleFrames.Track(),pos,row.yaw(),tick,
+                event.getPartialTick(),mc.player.getPosition(event.getPartialTick()).add(0,1.15,0));
+        renderFrame(row,frame,row.yaw(),LevelRenderer.getLightColor(mc.level,at),matrix,false);
+    }
     private static boolean submit(Row r,LivingEntity a,Vec3 pos,float yaw,float pt,int light,Matrix4f origin,boolean replaced){
         var owner=level.getPlayerByUUID(r.owner());Vec3 chest=owner==null?null:owner.getPosition(pt).add(0,1.15,0);
         var frame=MobParticleFrames.frame(r,a,TRACKS.computeIfAbsent(r.victim(),k->new MobParticleFrames.Track()),pos,yaw,time(pt),pt,chest);
+        return renderFrame(r,frame,yaw,light,origin,replaced);
+    }
+    private static boolean renderFrame(Row r, MobParticleFrames.Frame frame, float yaw, int light, Matrix4f origin, boolean replaced) {
         var view=origin.mul(BodyCoatGeometry.modelFromRaw(yaw));var proj=new Matrix4f(RenderSystem.getProjectionMatrix());
         var fog=BodyFxFrame.fog();
         BodyFxFrame.world(() -> {

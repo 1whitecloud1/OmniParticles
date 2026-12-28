@@ -10,6 +10,7 @@ import java.util.Map;
 
 /** Bedrock functional families are identified by actual sampled Java blocks, not client names. */
 public final class MimicBlockKinds {
+    private static final ResourceLocation CRAFTER = ResourceLocation.fromNamespaceAndPath("omniparticles", "crafter");
     private static final Map<String, String> DIRECT = new HashMap<>();
     private static final Map<String, String> ALIASES = Map.ofEntries(
         Map.entry("slime_block", "slime"), Map.entry("magma_block", "magma"), Map.entry("cobweb", "web"),
@@ -32,7 +33,8 @@ public final class MimicBlockKinds {
 
     public static String of(BlockState state) {
         var key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        if (!"minecraft".equals(key.getNamespace())) return "";
+        if (CRAFTER.equals(key)) return "crafter";
+        if (!"minecraft".equals(key.getNamespace()) || "crafter".equals(key.getPath())) return "";
         String path = key.getPath();
         String direct = DIRECT.getOrDefault(path, ALIASES.get(path));
         if (direct != null) return direct;
@@ -41,6 +43,7 @@ public final class MimicBlockKinds {
     }
 
     static ResourceLocation example(String member) {
+        if ("crafter".equals(member)) return CRAFTER;
         String key = switch (member) {
             case "slime" -> "slime_block";
             case "magma" -> "magma_block";

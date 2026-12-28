@@ -47,7 +47,8 @@ public final class ExternalSurfaceCheck {
         require(s.fill(q,cutout,b,true)&&b.count==ears,"transparent hidden body not painted");
         q.reset();require(!q.good(),"empty output");q.vertex(0,0,0).uv(0,0).endVertex();
         require(!q.good(),"incomplete quad");
-        animal(q,0);face(q,0,0,0,1,1,2,0,WHITE);require(!q.good(),"out-of-atlas coordinates");
+        animal(q,0);face(q,0,0,0,1,1,2,0,WHITE);require(q.good(),"repeat/clamp belongs to the texture for sane overscan");
+        animal(q,0);face(q,0,0,0,1,1,65,0,WHITE);require(!q.good(),"unreasonable UV magnitude");
         animal(q,0);q.vertex(Double.NaN,0,0).uv(0,0).endVertex();require(!q.good(),"nonfinite geometry");
         q.reset();for(int i=0;i<=PosedQuads.MAX_FACES;i++)face(q,0,0,0,1,1,0,0,WHITE);
         require(!q.good(),"overbudget collector cannot hide native model");

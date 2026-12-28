@@ -56,6 +56,20 @@ final class OrganShaderFx {
         fx(owner,-1,GUST,at,axis(heading,px(radius)),point(end,at,kind),v(word(mod),0,0,0),lifetime);
     }
 
+    /** One world-aligned curtain. Remaining lifetime doubles as an age stamp for late observers. */
+    static void rain(ServerPlayer owner, Vec3 eye, Vec3 aim, CombatTuning mod, int age, WingRainSweep sweep) {
+        double reach = sweep == null ? WingRainRules.REACH : sweep.reach;
+        float[] a = axis(aim, px(WingRainRules.HALF_WIDTH) + 128 * (mod.visual() + 1));
+        float[] b = new float[4], c = new float[4];
+        for (int i = 0; i < WingRainRules.LANES; i++) {
+            float distance = px(sweep == null ? reach : sweep.stop(i));
+            if (i < 4) b[i] = distance;
+            else c[i - 4] = distance;
+        }
+        c[3] = px(reach) + 1024 * px(WingRainRules.HALF_HEIGHT);
+        fx(owner, WingRainRules.SLOT, WingRainRules.PARAMETER, eye, a, b, c, (WingRainRules.LIFETIME - age) / 20f);
+    }
+
     /** Match the shoulder heights of the source attachment table; unmapped forms get a detached cone. */
     private static float shoulder(ServerPlayer owner) {
         float pixels = switch(MorphSessions.current(owner).form()) {

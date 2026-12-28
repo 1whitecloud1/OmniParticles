@@ -237,6 +237,7 @@
       "height": 2.375,
       "eye": 2.12,
       "health": 32,
+      "type": "omniparticles:camel_husk",
       "main": "dash",
       "alt": "rest",
       "traits": [
@@ -273,6 +274,7 @@
       "height": 0.65,
       "eye": 0.5,
       "health": 12,
+      "type": "omniparticles:armadillo",
       "main": "curl",
       "alt": "scute",
       "traits": [
@@ -553,6 +555,7 @@
       "height": 0.9,
       "eye": 0.63,
       "health": 15,
+      "type": "omniparticles:nautilus",
       "main": "dash",
       "alt": "",
       "traits": [
@@ -590,6 +593,7 @@
       "height": 4,
       "eye": 3.12,
       "health": 20,
+      "type": "omniparticles:happy_ghast",
       "main": "mount_toggle",
       "alt": "",
       "traits": [
@@ -607,6 +611,7 @@
       "height": 0.9,
       "eye": 0.65,
       "health": 10,
+      "type": "omniparticles:ghastling",
       "main": "dash",
       "alt": "",
       "traits": [
@@ -692,6 +697,7 @@
       "height": 1.23,
       "eye": 1.04,
       "health": 12,
+      "type": "omniparticles:copper_golem",
       "main": "switches",
       "alt": "",
       "traits": [
@@ -975,6 +981,7 @@
       "height": 0.9,
       "eye": 0.63,
       "health": 15,
+      "type": "omniparticles:zombie_nautilus",
       "main": "dash",
       "alt": "",
       "traits": [
@@ -1031,6 +1038,7 @@
       "height": 1.99,
       "eye": 1.74,
       "health": 16,
+      "type": "omniparticles:bogged",
       "main": "bow_shot",
       "alt": "",
       "traits": [
@@ -1049,6 +1057,7 @@
       "height": 1.99,
       "eye": 1.74,
       "health": 20,
+      "type": "omniparticles:parched",
       "main": "bow_shot",
       "alt": "",
       "traits": [
@@ -1486,6 +1495,7 @@
       "height": 2.43,
       "eye": 2.11,
       "health": 20,
+      "type": "omniparticles:creaking",
       "main": "pounce",
       "alt": "bind_heart",
       "traits": [
@@ -2259,6 +2269,7 @@
       "height": 0.67,
       "eye": 0.47,
       "health": 20,
+      "type": "omniparticles:ominous_item_spawner",
       "main": "ominous_drop",
       "alt": "",
       "traits": [
@@ -2305,6 +2316,7 @@
       "height": 0.82,
       "eye": 0.6,
       "health": 20,
+      "type": "omniparticles:elder_guardian_ghost",
       "main": "fatigue",
       "alt": "dash",
       "traits": [

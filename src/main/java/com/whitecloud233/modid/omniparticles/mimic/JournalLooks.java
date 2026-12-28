@@ -49,33 +49,32 @@ final class JournalLooks {
         if(out.isEmpty())out.add(base);
         return out;
     }
-    static String label(CompoundTag tag,int i){
-        if(tag.contains("VisualBlock"))return MimicAppearance.visualBlock(tag).getBlock().getName().getString();
-        if(tag.contains("VisualItem"))return MimicAppearance.visualItem(tag).getHoverName().getString();
-        if(tag.contains("Wool"))return List.of("白","橙","品红","淡蓝","黄","黄绿","粉红","灰","淡灰","青","紫","蓝","棕","绿","红","黑").get(Math.floorMod(tag.getInt("Wool"),16));
-        if(tag.contains("Charged"))return tag.getBoolean("Charged")?"高压":"普通";
-        if(tag.contains("Puff"))return List.of("未膨胀","半膨胀","完全膨胀").get(Math.min(2,Math.max(0,tag.getInt("Puff"))));
-        if(tag.contains("Slime"))return "体型 "+tag.getInt("Slime");
-        for(String key:List.of("Cat","Frog","Gene","Coat","Profession","Painting","VillageType")){
-            if(!tag.contains(key))continue;
-            String val=tag.getString(key).replace("minecraft:","").toLowerCase(Locale.ROOT);
-            String species=MimicAppearance.species(tag);
-            var names=switch(species){
-                case "cat" -> "white 白猫|black 黑白猫|red 橘猫|siamese 暹罗猫|british_shorthair 英国短毛猫|calico 三花猫|persian 波斯猫|ragdoll 布偶猫|tabby 虎斑猫|all_black 黑猫|jellie Jellie";
-                case "frog" -> "temperate 温带|warm 暖带|cold 寒带";
-                case "fox" -> "red 红狐|snow 雪狐";case "mooshroom"->"red 红色|brown 棕色";
-                case "horse","llama","trader_llama"->"white 白色|creamy 奶油色|chestnut 栗色|brown 棕色|black 黑色|gray 灰色|dark_brown 深棕色";
-                case "rabbit","killer_rabbit"->"brown 棕色|white 白色|black 黑色|white_splotched 白底黑斑|gold 金色|salt 灰褐色|evil 杀手兔";
-                case "axolotl"->"lucy 粉色|cyan 青色|gold 金色|wild 棕色|blue 蓝色";
-                case "parrot"->"red_blue 红蓝|blue 蓝色|green 绿色|yellow_blue 黄蓝|gray 灰色";
-                case "panda"->"normal 普通|lazy 懒惰|worried 忧郁|playful 顽皮|brown 棕色|weak 虚弱|aggressive 好斗";
-                case "boat","chest_boat"->"oak 橡木|spruce 云杉|birch 白桦|jungle 丛林|acacia 金合欢|dark_oak 深色橡木|mangrove 红树|bamboo 竹筏|cherry 樱花";
-                default->"";};
-            String text=val; for(var s:names.split("\\|"))if(s.startsWith(val+" ")){text=s.substring(val.length()+1);break;}
-            if(tag.contains("Markings"))text+=switch(tag.getString("Markings")){case "WHITE"->"白袜";case "WHITE_FIELD"->"白斑";case "WHITE_DOTS"->"白点";case "BLACK_DOTS"->"黑点";default->"";};
-            if(tag.contains("Strength"))text+=" · 力量"+tag.getInt("Strength");return text;
+    /** Keep this display descriptor small enough for the existing 256-character journal slot.
+     * The recipient resolves names, not the server's language or the server host's client. */
+    static String label(CompoundTag tag,int i) {
+        if (tag.contains("VisualBlock")) return translated(MimicAppearance.visualBlock(tag).getBlock().getDescriptionId(), i);
+        if (tag.contains("VisualItem")) return translated(MimicAppearance.visualItem(tag).getDescriptionId(), i);
+        if (tag.contains("Wool")) return "@color|" + DyeColor.byId(Math.floorMod(tag.getInt("Wool"),16)).getName();
+        if (tag.contains("Charged")) return tag.getBoolean("Charged") ? "@look|charged" : "@look|normal";
+        if (tag.contains("Puff")) return "@look|puff." + Math.min(2,Math.max(0,tag.getInt("Puff")));
+        if (tag.contains("Slime")) return "@size|" + tag.getInt("Slime");
+        for (String key : List.of("Cat","Frog","Gene","Coat","Profession","Painting","VillageType")) {
+            if (!tag.contains(key)) continue;
+            String value = tag.getString(key).toLowerCase(Locale.ROOT);
+            String mark = tag.getString("Markings").toLowerCase(Locale.ROOT);
+            String strength = tag.contains("Strength") ? Integer.toString(tag.getInt("Strength")) : "";
+            String text = String.join("|", "@variant", key, value, mark, strength);
+            return text.length() <= 256 ? text : fallback(i);
         }
-        if(tag.contains("Dye"))return tag.getInt("Dye")==-1?"原色":DyeColor.byId(tag.getInt("Dye")).getName();
-        return i==0?"默认":"变体 "+(i+1);
+        if (tag.contains("Dye")) return tag.getInt("Dye") == -1 ? "@look|original" : "@color|" + DyeColor.byId(tag.getInt("Dye")).getName();
+        return fallback(i);
+    }
+
+    private static String translated(String key, int i) {
+        return key.length() <= 250 ? "@name|" + key : fallback(i);
+    }
+
+    private static String fallback(int i) {
+        return i == 0 ? "@look|default" : "@index|" + (i+1);
     }
 }

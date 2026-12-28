@@ -14,7 +14,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Standalone targeted transfer; source charges no 25-point scout fee and accepts no coordinates. */
+/** Only a server-verified destination can settle a survival transfer. */
 @Mod.EventBusSubscriber(modid="omniparticles")
 public final class PointTransfer {
     static final class Aim {
@@ -39,8 +39,12 @@ public final class PointTransfer {
             &&!p.isPassenger()&&!p.isSleeping()&&!p.isChangingDimension()&&!Forms.transiting(p)&&!SpecialSkills.claimsMovement(p);
     }
     private static void aim(ServerPlayer p){
-        if(flying(p))return;
-        if(!ready(p)){CombatCooldowns.notice(p,"请站直，并在可自由活动的微粒人形或虫群形态下转移");return;}
+        if(flying(p) || com.whitecloud233.modid.omniparticles.awakening.Awakening.active(p))return;
+        if (!com.whitecloud233.modid.omniparticles.growth.Growth.require(p,"transfer")) return;
+        if (com.whitecloud233.modid.omniparticles.growth.Growth.enabled(p) && MorphResources.mass(p)<25) {
+            CombatCooldowns.notice(p,"combat.omniparticles.scout.mass"); return;
+        }
+        if(!ready(p)){CombatCooldowns.notice(p,"combat.omniparticles.transfer.stand");return;}
         var a=AIMS.computeIfAbsent(p,k->{var n=new Aim();n.id=++seq;n.gen=MorphSessions.current(p).since();n.dim=p.level().dimension();return n;});
         preview(p,a,PointLanding.aim(p));
     }
@@ -58,7 +62,7 @@ public final class PointTransfer {
         if(cancel||!ready(p)||p.level().dimension()!=a.dim||MorphSessions.current(p).since()!=a.gen){clearAim(p);return;}
         var seen=a.seen.get(version);Vec3 current=PointLanding.aim(p);
         if(seen==null||current==null||seen.distanceToSqr(current)>.0625||!PointLanding.supports(p,seen)){
-            preview(p,a,current);CombatCooldowns.notice(p,"请对准可站立的地面，看到落点后再确认");return;
+            preview(p,a,current);CombatCooldowns.notice(p,"combat.omniparticles.transfer.aim");return;
         }
         Vec3 from=p.position();int sourceTicks=Math.min(60,(int)Math.ceil(30*(.95+from.distanceTo(seen)/60.)));
         var f=new Flight(session,a.gen,a.dim,from,seen,p.level().getGameTime(),sourceTicks);
@@ -82,8 +86,16 @@ public final class PointTransfer {
                 ||p.position().distanceToSqr(f.from)>.16){end(p);return;}
         p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
         if((now-f.start)*1.5<f.duration){if(now%8==0)publish(p,f);return;}
-        if(PointLanding.supports(p,f.to)){p.connection.teleport(f.to.x,f.to.y,f.to.z,p.getYRot(),p.getXRot());p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;}
-        else CombatCooldowns.notice(p,"落点已改变，微粒在原处重聚");
+        if (PointLanding.supports(p,f.to)) {
+            boolean paid = com.whitecloud233.modid.omniparticles.growth.Growth.enabled(p);
+            if (paid && (!com.whitecloud233.modid.omniparticles.growth.Growth.known(p,"transfer") || !MorphResources.spend(p,25))) {
+                CombatCooldowns.notice(p,"combat.omniparticles.scout.mass");
+            } else {
+                p.connection.teleport(f.to.x,f.to.y,f.to.z,p.getYRot(),p.getXRot());
+                if (paid && p.position().distanceToSqr(f.to) > .25) MorphResources.refund(p,25);
+                p.setDeltaMovement(Vec3.ZERO);p.fallDistance=0;
+            }
+        } else CombatCooldowns.notice(p,"combat.omniparticles.transfer.changed");
         end(p);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){clearAim(p);end(p);}}

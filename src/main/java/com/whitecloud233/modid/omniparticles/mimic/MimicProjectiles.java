@@ -101,7 +101,12 @@ final class MimicProjectiles {
                 arrow.setEffectsFromItem(cost.one());
                 speed = bow ? 1.8F : 2F;
                 // Native arrows scale damage by speed. Preserve source's 6/7 damage budget at launch.
-                arrow.setBaseDamage((bow ? 6D : 7D) / speed);
+                double damage = (bow ? 6D : 7D) / speed;
+                if (definition != null && (definition.has("toxic_arrow") || definition.has("weak_arrow"))) {
+                    damage *= com.whitecloud233.modid.omniparticles.tuning.Tuning.number(p, "damage");
+                    if (!(damage > 0) || !Double.isFinite(damage)) return false;
+                }
+                arrow.setBaseDamage(damage);
                 arrow.pickup = p.isCreative() ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
                 if (definition != null) {
                     if (definition.has("slow_arrow")) arrow.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 600));

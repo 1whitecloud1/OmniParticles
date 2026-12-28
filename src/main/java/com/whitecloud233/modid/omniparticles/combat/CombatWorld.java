@@ -1,5 +1,6 @@
 package com.whitecloud233.modid.omniparticles.combat;
 
+import com.whitecloud233.modid.omniparticles.tuning.Tuning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -22,22 +23,23 @@ import java.util.Set;
 import java.util.UUID;
 
 /** One authority for world collision, targeting and confirmed combat receipts. */
-final class CombatWorld {
+public final class CombatWorld {
     private static final ResourceKey<DamageType> BEAM = ResourceKey.create(Registries.DAMAGE_TYPE,
             new ResourceLocation("omniparticles", "deconstruct"));
 
     private static final ResourceKey<DamageType> SEGMENT = ResourceKey.create(Registries.DAMAGE_TYPE,
             new ResourceLocation("omniparticles", "organ_segment"));
 
-    record Trace(Vec3 point, LivingEntity target, BlockHitResult wall, boolean unloaded) {}
+    public record Trace(Vec3 point, LivingEntity target, BlockHitResult wall, boolean unloaded) {}
+    private enum Settlement { NORMAL, PULSE, SEPARATE_CONTACT }
 
     private CombatWorld() {}
 
-    static boolean canHit(ServerPlayer owner, LivingEntity target, boolean direct) {
+    public static boolean canHit(ServerPlayer owner, LivingEntity target, boolean direct) {
         return CombatRelations.eligible(owner, target, direct);
     }
 
-    static boolean loaded(ServerPlayer owner, Vec3 start, Vec3 end) {
+    public static boolean loaded(ServerPlayer owner, Vec3 start, Vec3 end) {
         // A diagonal can cross two chunk boundaries nearly simultaneously. Check the
         // small chunk rectangle, not a few samples that might skip the corner.
         int ax = BlockPos.containing(start).getX() >> 4, az = BlockPos.containing(start).getZ() >> 4;
@@ -48,19 +50,19 @@ final class CombatWorld {
         return true;
     }
 
-    static BlockHitResult blockClip(ServerPlayer owner, Vec3 start, Vec3 end) {
+    public static BlockHitResult blockClip(ServerPlayer owner, Vec3 start, Vec3 end) {
         return owner.serverLevel().clip(new ClipContext(start, end,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
     }
 
-    static boolean clear(ServerPlayer owner, Vec3 start, Vec3 end) {
+    public static boolean clear(ServerPlayer owner, Vec3 start, Vec3 end) {
         if (!loaded(owner, start, end)) return false;
         if (start.distanceToSqr(end) < 1e-8) return true;
         return blockClip(owner, start, end).getType() == HitResult.Type.MISS;
     }
 
     /** Clip geometry first, then choose the nearest intersecting body on the visible segment. */
-    static Trace sweep(ServerPlayer owner, Vec3 start, Vec3 end, double margin,
+    public static Trace sweep(ServerPlayer owner, Vec3 start, Vec3 end, double margin,
                        boolean direct, Set<UUID> excluded) {
         if (!loaded(owner, start, end)) return new Trace(start, null, null, true);
         var hit = blockClip(owner, start, end);
@@ -84,7 +86,7 @@ final class CombatWorld {
         return new Trace(point, body, body == null ? wall : null, false);
     }
 
-    static List<LivingEntity> enemies(ServerPlayer owner, Vec3 center, double radius) {
+    public static List<LivingEntity> enemies(ServerPlayer owner, Vec3 center, double radius) {
         var accepted = new ArrayList<LivingEntity>();
         for (var target : owner.serverLevel().getEntitiesOfClass(LivingEntity.class,
                 new AABB(center, center).inflate(radius))) {
@@ -96,7 +98,7 @@ final class CombatWorld {
         return accepted.subList(0, Math.min(48, accepted.size()));
     }
 
-    static LivingEntity aimed(ServerPlayer owner, double reach, double cosine) {
+    public static LivingEntity aimed(ServerPlayer owner, double reach, double cosine) {
         Vec3 start = owner.getEyePosition(), aim = owner.getLookAngle(), end = start.add(aim.scale(reach));
         LivingEntity picked = null;
         double best = cosine;
@@ -113,33 +115,46 @@ final class CombatWorld {
         return picked;
     }
 
-    static Vec3 center(LivingEntity actor) { return actor.getBoundingBox().getCenter(); }
+    public static Vec3 center(LivingEntity actor) { return actor.getBoundingBox().getCenter(); }
 
-    static boolean damage(ServerPlayer owner, LivingEntity target, String skill,
+    public static boolean damage(ServerPlayer owner, LivingEntity target, String skill,
                           float amount, Vec3 at, boolean direct, boolean beam) {
-        return damage(owner, target, skill, amount, at, direct, beam ? BEAM : null, null, false);
+        return damage(owner, target, skill, amount, at, direct, beam ? BEAM : null, null, Settlement.NORMAL,
+                Tuning.number(owner, "damage"));
     }
 
-    static boolean segment(ServerPlayer owner, LivingEntity target, String skill,
+    static boolean delayed(ServerPlayer owner, LivingEntity target, String skill,
+                           float amount, Vec3 at, boolean direct, CombatTuning cast) {
+        return damage(owner, target, skill, amount, at, direct, null, null, Settlement.NORMAL, cast.damageScale());
+    }
+
+    public static boolean segment(ServerPlayer owner, LivingEntity target, String skill,
                            float amount, Vec3 at, boolean direct) {
-        return damage(owner, target, skill, amount, at, direct, SEGMENT, null, false);
+        return damage(owner, target, skill, amount, at, direct, SEGMENT, null, Settlement.NORMAL, Tuning.number(owner, "damage"));
+    }
+
+    /** A pre-priced segment. The owning action handles its own element after a confirmed loss. */
+    public static boolean pricedSegment(ServerPlayer owner, LivingEntity target, String skill,
+                                        float amount, Vec3 at, boolean direct) {
+        return damage(owner, target, skill, amount, at, direct, SEGMENT, null, Settlement.SEPARATE_CONTACT, 1);
     }
 
     static boolean coated(ServerPlayer owner, LivingEntity target, String skill, float unscaled, Vec3 at,
                           boolean direct, boolean separate, CombatTuning cast) {
-        return damage(owner,target,skill,cast.damage(unscaled),at,direct,separate ? SEGMENT : null,cast,false);
+        return damage(owner,target,skill,cast.damage(unscaled),at,direct,separate ? SEGMENT : null,cast,Settlement.NORMAL,cast.damageScale());
     }
 
-    static boolean gravityPulse(ServerPlayer owner, LivingEntity target, Vec3 at) {
+    static boolean gravityPulse(ServerPlayer owner, LivingEntity target, Vec3 at, CombatTuning cast) {
         // Bedrock runs the neutral pull through its segmented settlement, not
         // the normal nova damage path. This call still uses native mitigation,
         // protections, knockback, deaths and Forge hooks like ordinary hits.
-        return damage(owner,target,"singularity",2f,at,false,null,null,true);
+        return damage(owner,target,"singularity",cast.damage(2f),at,false,null,cast,Settlement.PULSE,cast.damageScale());
     }
 
     private static boolean damage(ServerPlayer owner, LivingEntity target, String skill,
                                   float amount, Vec3 at, boolean direct, ResourceKey<DamageType> type,
-                                  CombatTuning coating, boolean ownPulseWindow) {
+                                  CombatTuning coating, Settlement settlement, double damageScale) {
+        amount *= damageScale;
         if (amount <= 0 || !Float.isFinite(amount) || !canHit(owner, target, direct)) return false;
         DamageSource source = type != null
                 ? new DamageSource(owner.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
@@ -154,15 +169,16 @@ final class CombatWorld {
         // cutoff. Retire only that NEW window, before P5 receipt callbacks.
         // Never bypass an existing hit window, a shield, or a mod-granted
         // longer protection; no health/NBT writes or dead-actor mutation.
-        if (ownPulseWindow && target.isAlive() && incomingWindow <= 10
+        if (settlement == Settlement.PULSE && target.isAlive() && incomingWindow <= 10
                 && target.invulnerableTime == 20 && target.getLastDamageSource() == source) {
             target.invulnerableTime = incomingWindow;
         }
-        MinecraftForge.EVENT_BUS.post(new CombatHit(owner, target, skill, lost, at, coating));
+        MinecraftForge.EVENT_BUS.post(new CombatHit(owner, target, skill, lost, at, coating,
+                settlement == Settlement.SEPARATE_CONTACT));
         return true;
     }
 
-    static void push(LivingEntity target, Vec3 origin, double strength, double lift) {
+    public static void push(LivingEntity target, Vec3 origin, double strength, double lift) {
         Vec3 away = target.position().subtract(origin).multiply(1, 0, 1).normalize().scale(strength);
         target.push(away.x, lift, away.z);
         target.hurtMarked = true;

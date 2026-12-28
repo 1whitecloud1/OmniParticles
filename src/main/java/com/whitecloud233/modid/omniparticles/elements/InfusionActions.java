@@ -1,8 +1,10 @@
 package com.whitecloud233.modid.omniparticles.elements;
 
+import com.whitecloud233.modid.omniparticles.combat.CombatCooldowns;
 import com.whitecloud233.modid.omniparticles.combat.MorphResources;
 import com.whitecloud233.modid.omniparticles.form.MorphSessions;
 import com.whitecloud233.modid.omniparticles.network.OmniIntents;
+import com.whitecloud233.modid.omniparticles.tuning.Tuning;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,12 +26,17 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid="omniparticles")
 public final class InfusionActions {
     private static final Map<ServerPlayer, Charge> CHARGE = new WeakHashMap<>();
+    // Changing the shell resets charge, never an already committed burst clock.
+    private static final Map<ServerPlayer, CombatCooldowns> BURST_CLOCKS = new WeakHashMap<>();
+    private static final String BURST = "mixture_burst";
+    private static CombatCooldowns clock(ServerPlayer p) {
+        return BURST_CLOCKS.computeIfAbsent(p, ignored -> new CombatCooldowns());
+    }
     private static final class Charge {
         Element element;
         float value;
         double fallSpeed;
-        long ready, opened, lastLand = -100;
-        int readyTicks;
+        long opened, lastLand = -100;
     }
 
     private InfusionActions() {}
@@ -170,29 +177,31 @@ public final class InfusionActions {
             a.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,!free && element==Element.AMBER ? 40 : 20,1));
     }
 
-    public static int cooldownTicks(ServerPlayer p){var c=CHARGE.get(p);return c==null?0:(int)Math.max(0,c.ready-p.level().getGameTime());}
-    public static int cooldownTotal(ServerPlayer p){var c=CHARGE.get(p);return c==null?0:c.readyTicks;}
+    public static int cooldownTicks(ServerPlayer p) { return clock(p).remainingTicks(p, BURST); }
+    public static int cooldownTotal(ServerPlayer p) { return clock(p).totalTicks(p, BURST, 60); }
     public static void burst(ServerPlayer p) {
         if (!MorphSessions.current(p).form().equals("human")) {
-            notice(p,"先切换微粒人形"); return;
+            notice(p,"element.omniparticles.burst.human"); return;
         }
         var element = ElementLoadout.equipped(p).orElse(null);
-        if (element == null) { notice(p,"先装配双元素外皮和内核"); return; }
+        if (element == null) { notice(p,"element.omniparticles.burst.coat"); return; }
+        if (!Tuning.require(p, BURST)) return;
+        if (cooldownTicks(p) > 0) { notice(p,"element.omniparticles.burst.cooldown"); return; }
         var row = row(p,element);
         var now = p.serverLevel().getGameTime();
-        if (row.ready > now) { notice(p,"内核尚未冷却"); return; }
         boolean preset = !ElementLoadout.free(p);
         if (preset && (element == Element.STORM || element == Element.WATER) && row.value < .999f) {
-            notice(p,"内核尚未蓄满"); return;
+            notice(p,"element.omniparticles.burst.charging"); return;
         }
-        if (!MorphResources.spend(p,4)) { notice(p,"需要 4 点体素质量"); return; }
+        if (!MorphResources.spend(p,4)) { notice(p,"element.omniparticles.burst.mass"); return; }
         float captured = row.value;
         row.value = 0; row.opened = now + (element == Element.LANTERN && preset ? 100 : 14);
-        row.readyTicks=Math.max(1,Math.round(60*CrossFormChain.cooldownFactor(p)));
-        row.ready=now+row.readyTicks;
+        clock(p).startTicks(p, BURST, 60);
         MixtureBurstVisual.emit(p,element,preset);
         ElementBurstEffects.cast(p,element,preset,captured);
     }
 
-    static void notice(ServerPlayer p,String content) { p.displayClientMessage(Component.literal(content),true); }
+    static void notice(ServerPlayer p, String key) {
+        p.displayClientMessage(Component.translatable(key), true);
+    }
 }

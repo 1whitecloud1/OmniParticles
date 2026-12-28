@@ -42,10 +42,10 @@ public final class StationVisitors {
         if (!owner.isShiftKeyDown() || !MimicForms.locked(owner) || !supported(kind)) return false;
         if (GRANTS.containsKey(owner)) {
             revoke(owner);
-            MimicSampling.notify(owner,"已关闭工作站共享");
+            MimicSampling.notify(owner,"mimic.omniparticles.station.closed");
         } else {
             GRANTS.put(owner,new Grant(owner,owner.level(),owner.blockPosition().immutable(),kind));
-            MimicSampling.notify(owner,"已共享当前站点，明确同队的玩家可右键使用；解锁或再次潜行按副动作可关闭");
+            MimicSampling.notify(owner,"mimic.omniparticles.station.open");
         }
         return true;
     }

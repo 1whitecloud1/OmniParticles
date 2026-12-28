@@ -135,7 +135,7 @@ public final class MobParticleSpecies {
 
     // Native appearance.sample excludes stand/display assets, unknown vanilla types, and
     // synthetic journal-only forms (such as the illusioner). Java naming is normalized here.
-    private static int slot(String key) {
+    public static int slot(String key) {
         return switch(key) {
             case "pig" -> 0;
             case "cow" -> 1;

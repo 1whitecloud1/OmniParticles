@@ -12,7 +12,8 @@ import net.minecraft.world.phys.Vec3;
 final class ReactionEffects {
     private ReactionEffects() {}
 
-    static int perform(ReactionEffect e, ElementCombat.World state, boolean emit, ElectricConduct.Plan electric) {
+    static int perform(ReactionEffect e, ElementCombat.World state, boolean emit, ElectricConduct.Plan electric,
+                       java.util.function.Predicate<LivingEntity> movement) {
         var timeline = state.timeline;
         int bonus = 0;
         switch (e.reaction()) {
@@ -26,14 +27,16 @@ final class ReactionEffects {
             case OVERLOAD_ARC -> {
                 for (var a : e.enemies(e.at(),e.radius())) {
                     e.hit(a,4.5f);
-                    e.outward(a,e.at(),1.15 * e.strength(),.55 * e.strength());
+                    if (movement.test(a)) e.outward(a,e.at(),1.15 * e.strength(),.55 * e.strength());
                     a.setSecondsOnFire(3);
                 }
             }
             case PISTON_BURST -> {
                 e.hit(e.target(),3);
-                e.impulse(e.target(),e.aim().scale(1.35).add(0,.42,0));
-                timeline.launchCollision(e);
+                if (movement.test(e.target())) {
+                    e.impulse(e.target(),e.aim().scale(1.35).add(0,.42,0));
+                    timeline.launchCollision(e);
+                }
                 com.whitecloud233.modid.omniparticles.combat.CombatHooks.refundPrimary(e.owner(),20);
             }
             case PYRO_SPORE -> {
@@ -65,7 +68,7 @@ final class ReactionEffects {
                     double distance = Math.abs(delta.x * e.aim().z - delta.z * e.aim().x);
                     if (depth >= -.15 && depth <= e.radius() && Math.abs(delta.y) <= width && distance <= width) {
                         e.hit(a,3f);
-                        e.impulse(a,end.subtract(a.position()).normalize().scale(1.15).add(0,.2,0));
+                        if (movement.test(a)) e.impulse(a,end.subtract(a.position()).normalize().scale(1.15).add(0,.2,0));
                         a.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,40,1));
                     }
                 }
@@ -83,7 +86,7 @@ final class ReactionEffects {
                 double distance = track.length();
                 if (distance > .1) {
                     for (var a : e.enemies(start,distance+1)) if (a != e.target() && along(a.position(),start,end,1)) e.hit(a,3f);
-                    if (e.enemy(e.target())) e.target().teleportTo(end.x,end.y,end.z);
+                    if (e.enemy(e.target()) && movement.test(e.target())) e.target().teleportTo(end.x,end.y,end.z);
                 }
                 e.owner().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,60,2));
                 com.whitecloud233.modid.omniparticles.combat.CombatHooks.refundPrimary(e.owner(),60);

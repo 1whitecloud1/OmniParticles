@@ -15,10 +15,10 @@ args = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
 parts = sorted((root/'src/main/asset-sources/bedrock_ui').glob('*.b64'))
 raw = b''.join(base64.b64decode(x.read_bytes().strip(),validate=True) for x in parts)
-assert len(raw)==2408111 and hashlib.sha256(raw).hexdigest()=='4a9ce79b9a16c1274d24611d8e1955586784b0452d72cffb6fe3237a248148f3'
+assert len(raw)==2471393 and hashlib.sha256(raw).hexdigest()=='73316bffb4266e3e786a6c01c5a3dc997a48a76f46d4c4da4dcd688665bb3faf'
 z=zipfile.ZipFile(io.BytesIO(raw))
 names=[n for n in z.namelist() if n.endswith('.png')]
-assert len(names)==199
+assert len(names)==246
 d=json.loads(z.read('ui/bedrock_morph.json')); dims=json.loads(z.read('ui/bedrock_dimensions.json'))
 child=lambda p,k:next(v for row in p['controls'] for name,v in row.items() if name.split('@')[0]==k)
 def walk(node):

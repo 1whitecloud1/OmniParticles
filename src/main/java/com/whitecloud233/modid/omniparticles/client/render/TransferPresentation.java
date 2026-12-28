@@ -76,7 +76,7 @@ public final class TransferPresentation {
         scope();
         float pt=e.getPartialTick();double now=mc.level.getGameTime()+pt;
         scouts.entrySet().removeIf(it->!it.getValue().dim().equals(mc.level.dimension().location())
-            ||now-it.getValue().start()>(it.getValue().mode()==TransitWire.SCOUT?910:30));
+            ||now-it.getValue().start()>(it.getValue().mode()==TransitWire.SCOUT?it.getValue().duration()+10:30));
         flights.entrySet().removeIf(it->!it.getValue().dim().equals(mc.level.dimension().location())||now-it.getValue().start()>it.getValue().duration()/1.5+4);
         if(aim!=null&&!aim.dim().equals(mc.level.dimension().location()))aim=null;
         if(aim!=null&&aim.distance()>=0&&BodyCoatRenderer.linked()&&drawPath(mc.player,e,aim,0,true))draws[0]++;

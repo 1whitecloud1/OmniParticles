@@ -30,17 +30,40 @@ public final class CombatHooks {
         var row=ACTIVE.get(p);return row==null?HudSync.Buttons.EMPTY:row.buttons(p,id);
     }
 
+    public static boolean beaming(ServerPlayer p) {
+        var row = ACTIVE.get(p);
+        return row != null && row.beaming();
+    }
+
+    @SubscribeEvent
+    public static void feather(CombatHit hit) {
+        String skill = hit.getSkill();
+        if (!skill.equals("wings_feather") && !skill.equals("wings_rain")) return;
+        var p = hit.getAttacker();
+        var row = ACTIVE.get(p);
+        if (row != null && main(p).equals("deconstruct") && SpecialSkills.worn(p,"wings")
+                && CombatWorld.canHit(p,hit.getTarget(),false)) {
+            row.extendMark(hit.getTarget(),p.level().getGameTime());
+        }
+    }
+
     static boolean brittleTarget(ServerPlayer target,long now){
         for(var entry:ACTIVE.entrySet())if(entry.getKey().level()==target.level()&&entry.getValue().hasBrittleMark(target,now)
             &&CombatWorld.canHit(entry.getKey(),target,true))return true;
         return false;
     }
 
-    static String main(ServerPlayer p) {
+    public static String main(ServerPlayer p) {
         if(!"human".equals(MorphSessions.current(p).form()))return "";
         String id=com.whitecloud233.modid.omniparticles.persistence.PlayerRecords.read(p)
                 .getCompound("omniparticles:combat").getString("selected");
-        return CombatLoadout.HINTS.containsKey(id)?id:"";
+        return CombatLoadout.HINTS.containsKey(id) && com.whitecloud233.modid.omniparticles.growth.Growth.known(p,id) ? id : "";
+    }
+
+    public static void revalidate(ServerPlayer p) {
+        String id = CombatCooldowns.stored(p).getString("selected");
+        if (!id.isEmpty() && !com.whitecloud233.modid.omniparticles.growth.Growth.known(p,id)) forgetMain(p);
+        SpecialSkills.revalidate(p);
     }
 
     static void forgetMain(ServerPlayer p) {
@@ -53,12 +76,13 @@ public final class CombatHooks {
         if("off".equals(id)) {
             if(!main(player).isEmpty() && DiscreteLoadout.available(player,"human")) {
                 SpecialSkills.bodyFocus(player);
-                CombatCooldowns.notice(player,"已卸下主战，保留外件");
+                CombatCooldowns.notice(player,"combat.omniparticles.loadout.disarmed");
                 forgetMain(player);
             }
             return;
         }
-        if(!CombatLoadout.HINTS.containsKey(id)||!DiscreteLoadout.available(player,"human"))return;
+        if(!CombatLoadout.HINTS.containsKey(id)||!DiscreteLoadout.available(player,"human")
+                || !com.whitecloud233.modid.omniparticles.growth.Growth.require(player,id))return;
         if(!"human".equals(MorphSessions.current(player).form())
                 &&!com.whitecloud233.modid.omniparticles.forms.Forms.select(player,"human"))return;
         String current=main(player);
@@ -73,8 +97,12 @@ public final class CombatHooks {
         return row!=null && row.refundPrimary(player, Math.min(120,ticks));
     }
 
+    static CombatLoadout equipped(ServerPlayer p, String skill) {
+        return main(p).equals(skill) ? ACTIVE.get(p) : null;
+    }
+
     static net.minecraft.world.phys.Vec3 aimedCore(ServerPlayer player) {
-        var row=ACTIVE.get(player);
+        var row=equipped(player,"singularity");
         return row==null ? null : row.aimedCore(player);
     }
 
@@ -106,12 +134,13 @@ public final class CombatHooks {
             return;
         }
         long now = player.serverLevel().getGameTime();
-        if (now % 40 == 0) MorphResources.refund(player, 1);
+        if (now % 40 == 0 && com.whitecloud233.modid.omniparticles.growth.Growth.refill(player)
+                && !com.whitecloud233.modid.omniparticles.mimic.MimicForms.heavy(player)) MorphResources.refund(player, 1);
         var row = ACTIVE.get(player);
         if (row != null) row.tick(player, now, MorphSessions.current(player).form().equals("human"));
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.HIGH)
     public static void intercept(ProjectileImpactEvent event) {
         if (!(event.getRayTraceResult() instanceof EntityHitResult hit)
                 || !(hit.getEntity() instanceof ServerPlayer player)
@@ -122,6 +151,7 @@ public final class CombatHooks {
                 || !CombatWorld.canHit(player, shooter, false)) return;
         var row = ACTIVE.get(player);
         if (row != null && row.intercept(player)) {
+            com.whitecloud233.modid.omniparticles.study.ArmsStudies.blocked(player,shooter.position().subtract(player.position()));
             event.setCanceled(true);
             projectile.discard();
         }

@@ -3,6 +3,7 @@ package com.whitecloud233.modid.omniparticles.client.render;
 import com.whitecloud233.modid.omniparticles.combat.CombatLook.Payload;
 import com.whitecloud233.modid.omniparticles.combat.OrganTelemetry.WingPhase;
 import com.whitecloud233.modid.omniparticles.form.MorphState;
+import com.whitecloud233.modid.omniparticles.render.bedrock.BedrockFxRenderer;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -15,10 +16,11 @@ public final class WingPilotPose {
     private WingPilotPose(){}
 
     static final class Frame {
-        final int lane, twist,tips,joints,spread,drive,pitch,bank,flash;
+        final int lane, twist,tips,joints,spread,drive,pitch,bank,flash,opening;
         final boolean beat,thrust;
         final float[] uniform;
-        Frame(int lane,int[] packed,AttachmentWingStroke s){
+        Frame(int lane,int[] packed,AttachmentWingStroke s,int opening){
+            this.opening=opening;
             this.lane=lane;twist=packed[0];tips=packed[1];joints=packed[2];
             spread=AttachmentWingStroke.unit(s.spread,31);
             drive=AttachmentWingStroke.unit(s.drive,15);
@@ -45,7 +47,8 @@ public final class WingPilotPose {
         if(t.equip!=equip){t.stroke=new AttachmentWingStroke();t.equip=equip;}
         var phase=worn?row.pose().wingPhase():WingPhase.READY;
         int lane=row.wings()==0?3:phase==WingPhase.SHIELD?2:phase.airbornePose()?1:0;
-        t.frame=new Frame(lane,t.stroke.sample(row,m,now,yaw,lane),t.stroke);
+        int opening = worn ? BedrockFxRenderer.wingRainOpening(p, now) : 0;
+        t.frame=new Frame(lane,t.stroke.sample(row,m,now,yaw,lane,opening > 0),t.stroke,opening);
         t.row=row;t.now=now;t.yaw=yaw;t.worn=worn;
         return t.frame;
     }

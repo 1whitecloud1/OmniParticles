@@ -1,5 +1,6 @@
 package com.whitecloud233.modid.omniparticles.form;
 
+import com.whitecloud233.modid.omniparticles.growth.Growth;
 import com.whitecloud233.modid.omniparticles.network.OmniIntents;
 import com.whitecloud233.modid.omniparticles.network.OmniNetwork;
 import com.whitecloud233.modid.omniparticles.persistence.MorphRecord;
@@ -60,10 +61,12 @@ public final class MorphSessions {
         if (!allowed(player, row.value, candidate)) {
             return false;
         }
-        row.restoreAt = -1;
-        MorphRecord.write(player, candidate);
-        update(player, row, candidate);
-        return true;
+        return Growth.change(player, row.value, candidate, () -> {
+            row.restoreAt = -1;
+            MorphRecord.write(player, candidate);
+            update(player, row, candidate);
+            return true;
+        });
     }
 
     public static void joined(ServerPlayer player) {
@@ -109,9 +112,11 @@ public final class MorphSessions {
             row.restoreAt = -1;
             return;
         }
-        MorphState candidate = new MorphState(record.form(), record.scale(), record.style(), tick);
+        MorphState permitted = Growth.resume(player, record);
+        MorphState candidate = new MorphState(permitted.form(), permitted.scale(), permitted.style(), tick);
         if (allowed(player, row.value, candidate)) {
             row.restoreAt = -1;
+            if (permitted != record) MorphRecord.write(player, permitted);
             update(player, row, candidate);
         } else {
             // At a cramped destination or with a missing content extension, preserve the
